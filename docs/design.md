@@ -107,6 +107,9 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 | CI | `ci` | GitHub の Secret `DATABASE_URL` |
 
 - すべてのブランチは、自分の Neon のアカウントの同じ1つのプロジェクトにある。Vercel とは、Vercel の Marketplace から入れた「Neon が管理する Vercel 連携」でつなぐ
+- Neon のプロジェクトはシンガポール（AWS `ap-southeast-1`）にあり、Vercel の関数も同じシンガポール（`sin1`）で動かす（`vercel.json` の `regions`。本番と確かめ用の公開の両方）
+  - 理由：画面を開くたびに、proxy のセッションの確かめと画面のデータで、関数から DB へ何度も問い合わせる。関数と DB が離れていると、問い合わせのたびに遠くを往復して、どの画面も遅くなるため（#142。既定の米国東部では、1往復に約200ms かかっていた）
+  - 前提（崩れたら見直す）：Neon のプロジェクトの場所を変えたら、`regions` も同じ場所に合わせ直す。関数を置く場所は1か所だけ
 - `dev`・`test`・`ci` は、Neon の画面で main から作ったブランチ。テストは自分で入れたデータだけを使い、始める前に表を空にする（main から写した本番のデータを当てにしない）
   - Vitest は、テストのファイルを並べずに1つずつ動かす（`vitest.config.mts` の `fileParallelism: false`）。データベースを使うファイルどうしが、同じデータベースの表を互いに空にしてぶつかるため
 - Preview のブランチは、Git のブランチが消えたあと、次の Preview の公開のときに連携が消す（連携の「Automatically delete obsolete Neon branches」）。Git のブランチは、PR をマージすると GitHub が消す（リポジトリの「Automatically delete head branches」）
