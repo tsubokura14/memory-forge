@@ -66,11 +66,22 @@ export function Study({
 
   async function start() {
     const { topic, order, count } = choices;
-    const expected = startNotice(topicStats(setup.topics, topic), order, count);
+    const expected = startNotice(
+      topicStats(setup.topics, topic),
+      "all",
+      order,
+      count,
+    );
     setPhase({ kind: "loading", expected: expected.count });
     let questions: SolveQuestion[];
     try {
-      questions = await startSessionAction(subjectId, topic, order, count);
+      questions = await startSessionAction(
+        subjectId,
+        topic,
+        "all",
+        order,
+        count,
+      );
     } catch (error) {
       unstable_rethrow(error);
       // サーバーにつながらないなど。理由は画面に出さない

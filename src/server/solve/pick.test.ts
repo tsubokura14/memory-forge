@@ -102,9 +102,13 @@ describe("pickQuestions", () => {
       expect(
         ids(pickQuestions(candidates, "wrong", "lowest-accuracy", 5)),
       ).toEqual([4, 3]);
-      expect(ids(pickQuestions(candidates, "answered", "in-order", 2))).toEqual(
-        [2, 3],
+      // 奇数は未出題、偶数は最後が不正解。間違いの6問から5問
+      const many = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((id) =>
+        id % 2 === 0 ? candidate(id, 0, 1, false) : candidate(id),
       );
+      expect(ids(pickQuestions(many, "wrong", "in-order", 5))).toEqual([
+        2, 4, 6, 8, 10,
+      ]);
     });
   });
 });

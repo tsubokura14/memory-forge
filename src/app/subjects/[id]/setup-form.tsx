@@ -47,7 +47,7 @@ export function SetupForm({
 }) {
   const { topic, order, count } = choices;
   const stats = topicStats(setup.topics, topic);
-  const start = startNotice(stats, order, count);
+  const start = startNotice(stats, "all", order, count);
   // All のときは、Topic の名前の代わりに Subject の名前で案内する
   const scope = topic ?? setup.name;
 
