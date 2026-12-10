@@ -61,6 +61,13 @@ function start(page: Page) {
   return page.getByRole("button", { name: /解きはじめる$/ });
 }
 
+// 「すべて」は「対象」と「問題数」の両方にあるので、選ぶものの組（radiogroup）の中で選ぶ
+function segment(page: Page, group: "対象" | "順番" | "問題数", name: string) {
+  return page
+    .getByRole("radiogroup", { name: group })
+    .getByRole("radio", { name, exact: true });
+}
+
 test("setup-default：印の付いた問題があると、除いたことを start の上に出す。スマホの幅では数が折り返す", async ({
   page,
 }) => {
@@ -72,6 +79,10 @@ test("setup-default：印の付いた問題があると、除いたことを sta
   await expect(
     page.getByText("問は不備の印があるので出しません"),
   ).toBeVisible();
+  await expect(page.getByRole("radio", { name: "All" })).toBeChecked();
+  await expect(segment(page, "対象", "すべて")).toBeChecked();
+  await expect(segment(page, "順番", "順番どおり")).toBeChecked();
+  await expect(segment(page, "問題数", "10問")).toBeChecked();
   await expect(page).toHaveScreenshot("setup-default.png", { fullPage: true });
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -140,6 +151,100 @@ test("setup-unanswered：lowest accuracy で解いた問題がないと、理由
   await expect(page).toHaveScreenshot("setup-unanswered.png", {
     fullPage: true,
   });
+});
+
+// setup-default と同じ Python（dec1 に印）
+const flaggedPython = python.map((q) =>
+  q.id === "dec1" ? { ...q, flagged: true } : q,
+);
+
+test("setup-target-wrong：間違いで絞ると、最後に間違えた問題の数で出せる数を出す", async ({
+  page,
+}) => {
+  await openSetup(page, flaggedPython, pythonAnswers);
+  await page.getByRole("radio", { name: "Decorators" }).click();
+  await segment(page, "対象", "間違い").click();
+  await segment(page, "順番", "ばらばら").click();
+  await expect(
+    page.getByText("Decorators で出せるのは 3 問だけです。"),
+  ).toBeVisible();
+  await expect(start(page)).toHaveText("3問を解きはじめる");
+  await expect(page).toHaveScreenshot("setup-target-wrong.png", {
+    fullPage: true,
+  });
+});
+
+test("setup-target-empty：間違いで絞ると0問なら、理由を出し、start を押せない", async ({
+  page,
+}) => {
+  await openSetup(page, flaggedPython, pythonAnswers);
+  await page.getByRole("radio", { name: "Typing" }).click();
+  await segment(page, "対象", "間違い").click();
+  await expect(
+    page.getByText(
+      "Typing には最後に間違えた問題がないので、出せる問題がありません。",
+    ),
+  ).toBeVisible();
+  await expect(start(page)).toHaveText("解きはじめる");
+  await expect(start(page)).toBeDisabled();
+  await expect(page).toHaveScreenshot("setup-target-empty.png", {
+    fullPage: true,
+  });
+});
+
+test("setup-target-unanswered-lowest：未出題と苦手な順を選ぶと、理由を出し、start を押せない", async ({
+  page,
+}) => {
+  await openSetup(page, flaggedPython, pythonAnswers);
+  await segment(page, "対象", "未出題").click();
+  await segment(page, "順番", "苦手な順").click();
+  await expect(
+    page.getByText("未出題の問題は、苦手な順では出せません。"),
+  ).toBeVisible();
+  await expect(start(page)).toBeDisabled();
+  await expect(page).toHaveScreenshot("setup-target-unanswered-lowest.png", {
+    fullPage: true,
+  });
+});
+
+test("未出題・復習で絞ると0問なら、それぞれの理由を出す", async ({ page }) => {
+  await openSetup(page, python, pythonAnswers);
+  await page.getByRole("radio", { name: "Basics" }).click();
+  await segment(page, "対象", "未出題").click();
+  await expect(
+    page.getByText(
+      "Basics にはまだ解いていない問題がないので、出せる問題がありません。",
+    ),
+  ).toBeVisible();
+  await expect(start(page)).toBeDisabled();
+
+  await page.getByRole("radio", { name: "Typing" }).click();
+  await segment(page, "対象", "復習").click();
+  await expect(
+    page.getByText(
+      "Typing にはまだ解いた問題がないので、出せる問題がありません。",
+    ),
+  ).toBeVisible();
+  await expect(start(page)).toBeDisabled();
+});
+
+test("対象を選んでやめると、選んだ対象のまま Setup に戻り、読み込み直すと「すべて」に戻る", async ({
+  page,
+}) => {
+  await openSetup(page, topicQuestions("Async", 3));
+  await segment(page, "対象", "未出題").click();
+  await start(page).click();
+  await expect(page.getByText("1 / 3", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "やめる" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "やめる" })
+    .click();
+  await expect(segment(page, "対象", "未出題")).toBeChecked();
+
+  await page.reload();
+  await expect(page.getByTestId("setup-loading")).toHaveCount(0);
+  await expect(segment(page, "対象", "すべて")).toBeChecked();
 });
 
 // setup-many の Topic ごとの [correct, wrong, new]。30の Topic でくり返す
@@ -567,7 +672,7 @@ test("result-many：間違えた問題が多いと、一覧の行が続く", asy
     ...topicQuestions("Decorators", 10),
     ...topicQuestions("Generators", 10),
   ]);
-  await page.getByRole("radio", { name: "すべて", exact: true }).click();
+  await segment(page, "問題数", "すべて").click();
   await page.getByRole("radio", { name: "20問", exact: true }).click();
   await start(page).click();
   for (let i = 1; i <= 20; i++) {
@@ -711,7 +816,7 @@ test("solve-many：問題が多いと、37 / 100 のように出す", async ({ p
       i === 36 ? { ...decorators[3], id: "many37" } : testQuestion(`n${i + 1}`),
     ),
   );
-  await page.getByRole("radio", { name: "すべて", exact: true }).click();
+  await segment(page, "問題数", "すべて").click();
   await start(page).click();
   for (let i = 1; i <= 36; i++) {
     await button(page, "飛ばす").click();
