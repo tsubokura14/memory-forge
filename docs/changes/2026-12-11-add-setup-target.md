@@ -100,15 +100,76 @@
 
 ## 設計
 
+データベースの形は変えない。今ある答えの記録（`answers`）と、問題ごとの最後の答え（`src/server/mastery/last-answer.ts` の `lastAnswer`）から絞る。
+
+### 中の決まり（`src/server/solve/pick.ts`。データベースを使わない。Setup の画面からも読む）
+
+- `Target = "all" | "unanswered" | "answered" | "wrong"` を足す（画面の すべて・未出題・復習・間違い）
+- `Candidate` に、最後の答えが正解か（`lastCorrect: boolean | null`。null は一度も答えていない）を足す
+- `pickQuestions(candidates, target, order, count, random)`：先に対象で絞り、そのあとに今の並べ方と数の切り方を当てる
+  - unanswered：`answerCount === 0`、answered：`answerCount > 0`、wrong：`lastCorrect === false`
+- `startNotice(stats, target, order, count)`：stats は今の `TopicTotals`（total・answered・correct・flagged。correct も使うようになる）
+  - 対象で絞ったあとの数：all は total、unanswered は total − answered、answered は answered、wrong は answered − correct
+  - 苦手な順では、そのうち解いた問題だけ：all は answered、unanswered は 0、answered は answered、wrong は answered − correct
+  - 0問のときの案内の種類を、受け入れ条件の1〜6の順で1つだけ返す：`flagged`・`unanswered-lowest`（未出題×苦手な順）・`no-unanswered`・`no-answered`・`no-wrong`・`unanswered`（今の、すべて×苦手な順で解いた問題がない）。足りないときの `few` と、`none` は今のまま
+  - 復習・間違い×苦手な順で0問になるのは、復習・間違いの0問（`no-answered`・`no-wrong`）と同じ（絞ったあとの問題はどれも解いた問題なので、苦手な順で減らない）
+- 文言（Topic の名前か Subject の名前か、文）は、今と同じく画面で決める
+
+### start（`src/server/solve/start.ts`・`src/app/subjects/[id]/actions.ts`）
+
+- `startSession(subjectId, topic, target, order, count)`・`startSessionAction` に target を足す
+- 問題ごとの最後の答えは、Setup の数（`src/server/solve/setup.ts`）と同じ `lastAnswer` を left join して読む（問題ごとに1行なので、行は増えない）。Setup に出した数と、解きはじめたときに絞る問題の数え方を、1つの決まりにそろえるため
+- 押した時点の記録で絞るので、別の端末で答えて数が変わっても、ある分だけ出す（今の印と同じ。出せる問題がなくなったら、今と同じく「問題を読み込めませんでした。」の帯）
+
+### 画面（`src/app/subjects/[id]/setup-form.tsx`・`study.tsx`）
+
+- `Choices` に `target` を足し、`study.tsx` が持つ（開いたときは `"all"`）。やめる・もう一度解くで Setup に戻っても残り、読み込み直すと最初に戻る（「解く画面の状態」のとおり。決まりは変わらない）
+- Topic の一覧の下・「順番」の上に、今の `Field` と `Segmented` で「対象」を置く（すべて・未出題・復習・間違い）
+- Topic の行の線・数・% は今のまま `setup.topics` から出し、対象で変えない
+- 「⚑N 問は不備の印があるので出しません」は今の条件のまま（印があり、出せる問題が1問以上）。「出せるのは N 問だけです。」も今の文言のまま
+- 新しい案内（warning の文字）
+  - `unanswered-lowest`：「未出題の問題は、苦手な順では出せません。」
+  - `no-unanswered`：「{scope} にはまだ解いていない問題がないので、出せる問題がありません。」
+  - `no-answered`：「{scope} にはまだ解いた問題がないので、出せる問題がありません。」
+  - `no-wrong`：「{scope} には最後に間違えた問題がないので、出せる問題がありません。」
+
+### 理由を残す場所
+
+- 対象で絞ってから並べる・苦手な順で数える問題・0問の案内の順：`pick.ts` のコメント
+- `lastAnswer` を Setup と start でそろえて使う：`start.ts` のコメント
+- `docs/design.md` は変えない（「解く画面の状態」の決まりのままで、対象もブラウザにだけ持つ）
+- 動きは `docs/specs/solve.md`、`docs/overview.md` の「解く」「あとで作る機能」「用語」に、仕上げで書く
+
 ## AIが決めたこと
 
 - 「対象」の置き場所は、Topic の一覧の下・「順番」の上。理由：絞ってから並べ、数を決める、という順に上から読める
 - 選択肢に数を出さない。理由：今の選び方の部品のまま作れ、スマホの幅でも4つが1行に収まる（Issue の話し合いで合意）
 - 出せる問題がない理由が重なるときは、受け入れ条件の1〜6の順で1つだけ出す。理由：直す手がかりとして、いちばん根っこの理由を見せるため
+- 最後の答えは、start でも Setup と同じ `lastAnswer` の副問い合わせで読む。比べた案：start の中で、問題ごとの答えを日時の順に並べて最後を取る。選ばなかった理由：Setup の「間違い」の数と、解きはじめたときに絞る問題の数え方が、2か所に分かれるため
+- 案内の種類の名前は、今の `unanswered`（すべて×苦手な順）を変えず、新しいものを足す。理由：今の画面とテストの意味を変えずに済む
+
 ## 確かめ方
 
--
+| 受け入れ条件 | 確かめ方 |
+| --- | --- |
+| 「順番」の上に「対象」を置き、4つから選べる。見た目は同じ選び方 | テスト（画面のテスト・画像 `setup-default`・`setup-default-mobile`） |
+| すべて・未出題・復習・間違いの絞り方（スキップは不正解として入る） | テスト（`pick.test.ts` の `pickQuestions`、`start.test.ts` で記録から絞る） |
+| 答える前の印は記録に残らず、印を外した問題は記録のとおりに入る | テスト（`start.test.ts`：答えのある問題の印を外すと、その記録で絞られる） |
+| 順番と問題数は絞ったあとに使う。苦手な順は絞ったあとの解いた問題 | テスト（`pick.test.ts`） |
+| 開いたときは All・すべて・順番どおり・10問 | テスト（画面のテスト `setup-default`） |
+| やめる・もう一度解くで戻ると選び方が残り、読み込み直すと最初に戻る | テスト（画面のテスト：対象を選んでやめると残る、読み込み直すと「すべて」） |
+| 出せる問題の数は絞ったあとの数 | テスト（`pick.test.ts` の `startNotice`、画面のテスト `setup-target-wrong` の「3問を解きはじめる」） |
+| Topic の行の線・数・% は対象で変わらない | コードを見て確かめる（`setup-form.tsx` の Topic の行が `setup.topics` だけから作られる） |
+| 「⚑N 問は不備の印があるので出しません」は今と同じ条件 | コードを見て確かめる（`setup-form.tsx` の出す条件） |
+| 「出せるのは N 問だけです。」は今の文言 | テスト（画面のテスト `setup-target-wrong`） |
+| 0問の案内の1〜6と順、「解きはじめる」を押せない | テスト（`pick.test.ts` の `startNotice` で6つと重なったときの順。画面のテストで `setup-target-empty`・`setup-target-unanswered-lowest` の画像と、未出題・復習の0問の文言） |
+| 押した時点の記録で絞り、ある分だけ出す | テスト（`start.test.ts`：start は呼んだ時点の記録で絞る） |
+| ログインしていないと見られない | コードを見て確かめる（`actions.ts` の `requireSession()`。画面は今の proxy のまま） |
 
 ## タスク
 
-- [ ]
+- [ ] 中の決まりと start：`pick.ts` の対象（絞り方と0問の案内の種類）、`start.ts`・`startSessionAction` が対象を受け取って記録で絞る。画面はまだ `"all"` を渡すだけで、今と同じに動けば完了
+- [ ] 画面：Setup に「対象」を置き、選び方を残し、新しい案内を出す。画面のテストを足し、画像を撮れたら完了
+  - 合わせるスクリーンショット：`setup-default.png`・`setup-default-mobile.png`・`setup-target-wrong.png`・`setup-target-empty.png`・`setup-target-unanswered-lowest.png`（`docs/changes/2026-12-11-add-setup-target/`）
+  - 撮る画像：`docs/specs/screens/` の `setup-target-wrong`・`setup-target-empty`・`setup-target-unanswered-lowest` を足し、「対象」の行が増える `setup-default`・`setup-default-mobile`・`setup-none`・`setup-few`・`setup-unanswered`・`setup-many` を撮り直す
+  - 「すべて」は「対象」と「問題数」の両方にあるので、画面のテストでは radiogroup（「対象」「問題数」）の中で選ぶ
