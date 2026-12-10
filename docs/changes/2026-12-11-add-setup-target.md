@@ -169,7 +169,7 @@
 ## タスク
 
 - [x] 中の決まりと start：`pick.ts` の対象（絞り方と0問の案内の種類）、`start.ts`・`startSessionAction` が対象を受け取って記録で絞る。画面はまだ `"all"` を渡すだけで、今と同じに動けば完了
-- [ ] 画面：Setup に「対象」を置き、選び方を残し、新しい案内を出す。画面のテストを足し、画像を撮れたら完了
+- [x] 画面：Setup に「対象」を置き、選び方を残し、新しい案内を出す。画面のテストを足し、画像を撮れたら完了
   - 合わせるスクリーンショット：`setup-default.png`・`setup-default-mobile.png`・`setup-target-wrong.png`・`setup-target-empty.png`・`setup-target-unanswered-lowest.png`（`docs/changes/2026-12-11-add-setup-target/`）
   - 撮る画像：`docs/specs/screens/` の `setup-target-wrong`・`setup-target-empty`・`setup-target-unanswered-lowest` を足し、「対象」の行が増える `setup-default`・`setup-default-mobile`・`setup-none`・`setup-few`・`setup-unanswered`・`setup-many` を撮り直す
   - 「すべて」は「対象」と「問題数」の両方にあるので、画面のテストでは radiogroup（「対象」「問題数」）の中で選ぶ
