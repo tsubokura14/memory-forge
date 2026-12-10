@@ -8,18 +8,19 @@ import {
   skipQuestion,
 } from "@/server/solve/answer";
 import { flagQuestion } from "@/server/solve/flag";
-import type { Count, Order } from "@/server/solve/pick";
+import type { Count, Order, Target } from "@/server/solve/pick";
 import { retryQuestions } from "@/server/solve/retry";
 import { type SolveQuestion, startSession } from "@/server/solve/start";
 
 export async function startSessionAction(
   subjectId: number,
   topic: string | null,
+  target: Target,
   order: Order,
   count: Count,
 ): Promise<SolveQuestion[]> {
   await requireSession();
-  return startSession(subjectId, topic, order, count);
+  return startSession(subjectId, topic, target, order, count);
 }
 
 export async function answerAction(

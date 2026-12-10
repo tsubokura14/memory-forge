@@ -1,4 +1,4 @@
-// 少しの中から1つ選ぶもの（docs/ui.md の「選ぶもの」の、横に並べたボタン）。Setup の順番と問題数で使う
+// 少しの中から1つ選ぶもの（docs/ui.md の「選ぶもの」の、横に並べたボタン）。Setup の対象・順番・問題数で使う
 export function Segmented<T>({
   label,
   options,
