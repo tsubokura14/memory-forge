@@ -54,6 +54,7 @@ export function Study({
   const router = useRouter();
   const [choices, setChoices] = useState<Choices>({
     topic: null,
+    target: "all",
     order: "in-order",
     count: 10,
   });
@@ -65,10 +66,10 @@ export function Study({
   }, [phase.kind]);
 
   async function start() {
-    const { topic, order, count } = choices;
+    const { topic, target, order, count } = choices;
     const expected = startNotice(
       topicStats(setup.topics, topic),
-      "all",
+      target,
       order,
       count,
     );
@@ -78,7 +79,7 @@ export function Study({
       questions = await startSessionAction(
         subjectId,
         topic,
-        "all",
+        target,
         order,
         count,
       );
