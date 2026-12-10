@@ -13,9 +13,9 @@ export type Candidate = {
   lastCorrect: boolean | null;
 };
 
-// 0問のときの案内は、受け入れ条件の順に1つだけ（startNotice）。
+// 0問のときの案内は、下の startNotice の順に1つだけ。
 // flagged：全部に印。unanswered-lowest：未出題×苦手な順。no-unanswered・no-answered・no-wrong：対象で絞ると0問。
-// unanswered：すべて×苦手な順で解いた問題がない（名前は対象を足す前のまま）
+// unanswered：すべて×苦手な順で解いた問題がない
 export type Notice =
   | "none"
   | "few"
@@ -61,7 +61,7 @@ function inTarget(q: Candidate, target: Target): boolean {
   }
 }
 
-// 一度も解いていない問題は出さない（復習に使うため）。同じ正答率の問題は、その中で混ぜる
+// 一度も解いていない問題は出さない（正答率がないため）。同じ正答率の問題は、その中で混ぜる
 function lowestAccuracyFirst<T extends Candidate>(
   candidates: T[],
   random: () => number,
