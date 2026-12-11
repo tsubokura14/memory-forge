@@ -22,7 +22,7 @@ import { ReviewView } from "./review-view";
 import { type Choices, SetupForm } from "./setup-form";
 import { SolveSkeleton, SolveView } from "./solve-view";
 
-// Setup・Solve・Result を、ブラウザの中の状態だけで切り替える（docs/design.md の「画面の中で切り替える手順は、隠れるときに最初に戻す」）
+// Setup・Solve・Result を、ブラウザの中の状態だけで切り替える（docs/design.md の「解く画面の状態」）
 type Phase =
   // failed は、start で問題を読めなかったあと
   | { kind: "setup"; failed: boolean }
