@@ -24,9 +24,10 @@ for (const path of ["/icon", "/icon/64", "/icon/192/x", "/apple-icon-x"]) {
   });
 }
 
+// Next.js は /icon の3つの大きさをどれも link rel="icon" で出す。タブはいちばん小さい 32x32 を使う
 test("ブラウザのタブのアイコンは /icon/32", async ({ page }) => {
   await page.goto("/login");
-  await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
+  await expect(page.locator('link[rel="icon"][sizes="32x32"]')).toHaveAttribute(
     "href",
     /^\/icon\/32(\?|$)/,
   );

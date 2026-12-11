@@ -32,6 +32,9 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Next.js が配るファイル（JavaScript、CSS、書体）と、Google からの戻り先（/api/auth/）には動かさない
-  matcher: ["/((?!_next/|favicon.ico|api/auth/).*)"],
+  // Next.js が配るファイル（JavaScript、CSS、書体）と、Google からの戻り先（/api/auth/）には動かさない。
+  // アプリのアイコンは、ブラウザが cookie を付けずに読むので、決まった URL だけを外す（$ で終わりを決め、その下や似た URL は守る）
+  matcher: [
+    "/((?!_next/|favicon.ico|api/auth/|icon/(?:32|192|512)$|apple-icon$).*)",
+  ],
 };
