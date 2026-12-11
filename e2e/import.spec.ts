@@ -197,6 +197,25 @@ test("import all で取り込み、取り込んだという知らせを出す", 
   await expect(page).toHaveScreenshot("import-done.png", { fullPage: true });
 });
 
+test("取り込んだあと、問題の管理から取り込みを開き直すと、ファイルを選ぶところから始まる", async ({
+  page,
+}) => {
+  await openImport(page);
+  await chooseFile(page, "python-decorators.json", json(next));
+  await page.getByRole("button", { name: "すべて取り込む" }).click();
+  await expect(page.getByText("Python に取り込みました")).toBeVisible();
+
+  // 画面の中のリンクで移る（読み込み直さないので、隠れて残った前の画面が出るかを確かめられる）
+  await page.getByRole("link", { name: "問題の管理で見る" }).click();
+  await expect(page.getByRole("heading", { name: "問題の管理" })).toBeVisible();
+  await page.getByRole("link", { name: "取り込む" }).click();
+
+  await expect(
+    page.getByRole("button", { name: "ファイルを選ぶ" }),
+  ).toBeVisible();
+  await expect(page.getByText("Python に取り込みました")).toBeHidden();
+});
+
 test("サーバーにつながらないと、帯と retry を出し、ファイルを選び直せる", async ({
   page,
 }) => {
