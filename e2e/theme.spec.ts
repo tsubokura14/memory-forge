@@ -4,12 +4,10 @@ import { extractAppColors } from "../src/server/app-colors";
 import { expect, test } from "./fixtures";
 import { SIGNED_IN_STATE } from "./test-user";
 
-// 明るさの仕組み（docs/design.md の「テーマ」）。ログインしていない状態の Login で確かめる
+// 明るさの仕組み（docs/design.md の「テーマ」）。Settings で選ぶところのほかは、ログインしていない状態の Login で確かめる
 
 // 上の帯の色（theme-color）に合わせる地の色。値を書き写さず、トークンから取り出す
-const colors = extractAppColors(
-  readFileSync("src/styles/tokens.css", "utf8"),
-);
+const colors = extractAppColors(readFileSync("src/styles/tokens.css", "utf8"));
 
 function themeColor(page: Page) {
   return page.locator('meta[name="theme-color"]');

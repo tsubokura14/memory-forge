@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Noto_Sans_JP, Noto_Serif_JP } from "next/font/google";
 import { themeScript } from "@/components/theme";
+import { readAppColors } from "@/server/app-colors";
 import "@/styles/globals.css";
 
 // 書体の CSS 変数（--font-noto-sans-jp など）は、tokens.css の --font-* の並びの最後から使う。
@@ -27,6 +28,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const colors = readAppColors();
   return (
     <html
       lang="ja"
@@ -35,7 +37,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: themeScript({
+              light: colors.light.bg,
+              dark: colors.dark.bg,
+            }),
+          }}
+        />
       </head>
       <body className="bg-bg font-ui text-text">{children}</body>
     </html>

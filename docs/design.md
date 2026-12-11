@@ -80,6 +80,8 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 - 選んだテーマ（`system`・`light`・`dark`）は、ブラウザの `localStorage` の `theme` に持つ。ないとき・知らない値のときは `system`
 - 明るさは `<html>` の `data-theme`（`light`・`dark`）で決める。`src/app/layout.tsx` の `<head>` に直に書いたスクリプトが、画面を描く前に付け、OS の設定が変わったときも付け直す
 - 値を読み書きし `data-theme` を付ける処理は、`src/components/theme.ts` にだけ書く。`<head>` のスクリプトも、そこの関数を文字列にして作る
+- スマホの画面のいちばん上の帯の色（`<meta name="theme-color">`）も、同じスクリプトが `data-theme` に合わせて、ライト・ダークの地（bg）にする。`data-theme` の付け直しを見張って書き換えるので、開いたとき・OS の設定が変わったとき・Settings で選んだときのどれも合う。地の色は、`layout.tsx` が `src/server/app-colors.ts` から読んでスクリプトに渡す（下の「CSS の外で使う色も、トークンから取り出す」）
+  - 理由：帯の色を、上のバーの地（bg）とつなげて見せるため。Next.js の `viewport.themeColor` では OS の設定にしか合わせられない
 - 理由：開いた瞬間から選んだ明るさで出すため（サーバーは値を知らないので、描く前にブラウザで付ける）。cookie にしてサーバーで読むと、Cache Components でルートから下の全画面が開くたびに組み立てる画面になる
 - 前提（崩れたら見直す）：選んだテーマを、ほかの端末と分け合わない（アカウントに持つなら、サーバーで読む作りに変える）。直に書いたスクリプトを CSP で止めるようにしたら、nonce が要る
 
@@ -255,6 +257,13 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 - 理由：`docs/ui.md` の「トークンにない値を使わない」を、人の目に頼らずに守るため。`src/styles/tokens.css` の先頭で Tailwind の既定の色・文字などを `initial` で消しているので、トークンにない色や文字の大きさのクラスは `no-unknown-classes` で止まる。`p-[13px]` のような書いた値は Tailwind では正しいクラスなので、`[` を含むクラスを `no-restricted-classes` で止める（`eslint.config.mjs`）
 - 前提（崩れたら見直す）：`tokens.css` の先頭の `--color-*: initial` などの行がある。プロトタイプから写し直してこの行が消えると、Lint は何も言わずに止めなくなる。止めるのは `className` の中だけで、`style` や CSS ファイルに書いた値は止まらない
 - 当てはまる場所：`src/` のすべての `.ts`・`.tsx`
+
+### CSS の外で使う色も、トークンから取り出す
+
+- 決まり：CSS の `var()` を使えないところ（上の帯の色の `<meta name="theme-color">` など）で使う色は、値を TS に書き写さず、`src/server/app-colors.ts` の `readAppColors()` で読む。ビルドのときに `next.config.ts` が `src/styles/tokens.css` を読み、`extractAppColors` で取り出した色（ライト・ダークの bg・accent）を環境変数 `APP_COLORS` として埋め込む
+- 理由：トークンを変えたときに、CSS の外の色だけが古いまま残らないため。開くたびに `tokens.css` を読むと、Vercel の関数にファイルを含める設定が要る
+- 前提（崩れたら見直す）：`tokens.css` の書き方が今のまま（ライトは `@theme { }`、ダークは `[data-theme="dark"] { }` の中に、`--color-bg: <値>;` の形で書く。区切りの中に入れ子の `{ }` がない）。崩れると、取り出せずにビルドが止まるので気づける。`app-colors.ts` は `next.config.ts` から読み込むので、ほかのファイルを読み込まない。色を足すときは `extractAppColors` に足す
+- 当てはまる場所：`next.config.ts`、`src/server/app-colors.ts`、CSS の外で色を使うすべての場所
 
 ### 依存パッケージの中の版を、`overrides` で上書きする
 
