@@ -101,7 +101,56 @@
 
 ## 設計
 
+Next.js の、ホーム画面に追加するための情報とアイコンを作る仕組み（`app/manifest.ts`・`app/icon.tsx`・`app/apple-icon.tsx`・`metadata.appleWebApp`）を使う。md-leaf と同じ作り。データベースの変更はない。
+
+### 色をトークンから取り出す
+
+- マニフェスト・アイコンの画像・上の帯の色（`<meta name="theme-color">`）は CSS の `var()` を使えないので、色の値が要る。値を TS に書き写さず、ビルドのときに `next.config.ts` が `src/styles/tokens.css` を読み、取り出した色（ライトの bg・accent、ダークの bg・accent）を環境変数 `APP_COLORS`（JSON）として埋め込む
+  - 取り出す関数（CSS の文字列を受け取る、データベースを使わない関数）：`src/server/app-colors.ts` の `extractAppColors`。ライトは `@theme { ... }` の `--color-bg`・`--color-accent`、ダークは `[data-theme="dark"] { ... }` の同じ名前。見つからなければ例外を投げて、ビルドを止める（違う色のまま出さないため）
+  - 読む関数：同じファイルの `readAppColors()`（`process.env.APP_COLORS` を読む。ないときは例外）
+  - `next.config.ts` は、設定を返す関数にして、`readFile` で `tokens.css` を読み、`env.APP_COLORS` に入れる。読み込みは拡張子付きの相対パス（`./src/server/app-colors.ts`）
+  - 理由と前提は `docs/design.md` に書く（「どこでも守る決まり」に「CSS の外で使う色も、トークンから取り出す」を足す。前提：`tokens.css` の書き方が今のまま）
+
+### 上の帯の色（テーマ）
+
+- `src/components/theme.ts` の `<head>` のスクリプト（`themeScript`）が、`<meta name="theme-color">` を `<head>` に作り、`<html>` の `data-theme` を `MutationObserver` で見張って、変わるたびに `content` をライト・ダークの bg に書き換える。開いたとき・OS の設定が変わったとき・Settings で選んだとき（`setTheme`）のどれも `data-theme` の付け直しを通るので、1か所で済む
+  - `themeScript` は、色を受け取る関数（`themeScript(colors)` か、`layout.tsx` で色を渡して作る形）にする。`applyTheme` の中で外の変数を使わない決まりは今のまま（色は引数で渡す）
+  - Next.js の `viewport.themeColor` は使わない（OS の設定にしか合わせられず、Settings で選んだものに合わせられない。React が出す `<meta>` を書き換えると、画面を移ったときに React に戻されうる）。理由はコメントに書く
+- `docs/design.md` の「テーマ」に、上の帯の色も同じスクリプトが合わせることを足す
+
+### アイコン
+
+- `src/components/app-icon.tsx`：`appIconImage(size, { hammerRatio = 0.5, transparent = false })` が `next/og` の `ImageResponse` を返す
+  - 地あり：四角の全面をダークの bg で塗り、ダークの accent の hammer の線（線の太さ 2、端と角は丸）を、幅 `size * 0.5` で置く
+  - 透明（タブ）：地を塗らず、ライトの accent の hammer を `size * 0.875` で置く
+  - hammer の形は `src/components/icons.tsx` の `hammer` と同じパスを使う（形を1か所にするため。`icons.tsx` から path の文字列を export する。JSX の `SHAPES` はそのパスから作る）
+  - 見た目で真ん中に来るように、hammer の線（線の太さを含む）の外枠の中心が、24×24 の方眼の中心に来るように `viewBox` をずらす。ずらす量は、パスから外枠を測って決め、コメントに外枠の値を書く
+- `src/app/icon.tsx`：`generateImageMetadata` で id `32`・`192`・`512` の3つ（URL は `/icon/32`・`/icon/192`・`/icon/512`）。32 は透明のタブのアイコン、192・512 は地ありのホーム画面のアイコン
+- `src/app/apple-icon.tsx`：180×180 の地ありのアイコン（iPhone はマニフェストではなくこれを使う。URL は `/apple-icon`）
+
+### ホーム画面に追加するための情報と、全画面で開く設定
+
+- `src/app/manifest.ts`（URL は `/manifest.webmanifest`）：`name`・`short_name` は「memory-forge」、`start_url`・`scope` は `/`、`display` は `standalone`、`background_color`・`theme_color` はダークの bg、`icons` は `/icon/192`・`/icon/512`（`any`）と `/icon/512`（`maskable`）。`orientation` は書かない（AIが決めたこと）
+- `src/app/layout.tsx` の `metadata` に `appleWebApp: { capable: true, title: "memory-forge", statusBarStyle: "default" }`（iPhone の Safari が全画面で開くために読む）。`viewport-fit=cover` は付けない（付けると上のバーが時刻や電池の部分の下にもぐる）。`statusBarStyle` は `default`（`black-translucent` は本文が下にもぐり、時刻の文字がいつも白になる）。理由はコメントに書く
+- オフラインは作らないので、service worker は置かない
+
+### ログインしていなくても読めるもの
+
+- `src/proxy.ts` の `matcher` から、`/manifest.webmanifest`・`/icon/32`・`/icon/192`・`/icon/512`・`/apple-icon` を外す。決まった URL だけを外す（`$` で終わりを決め、その下や似た URL は守ったまま）
+  - ブラウザはこれらを cookie を付けずに読むので、Login に移すと、ホーム画面に追加したときに名前とアイコンが出ない
+- `docs/design.md` の「ログインの確かめ」に、ログインしていなくても読めるもの（上の URL。中身はアプリの名前・色・アイコンだけ）を足す
+
+### 今の仕様
+
+- 新規：`docs/specs/home-screen-app.md`（追加する・ホーム画面から開く・アイコン。アイコンの基準の画像は `docs/specs/screens/app-icon-home.png`・`app-icon-tab.png`）
+- `docs/specs/sign-in.md` の「ログインしていないとき」に、ログインしていなくても読めるものを足す
+
 ## AIが決めたこと
+
+- 色の値をビルドのときにトークンから取り出して埋め込む（md-leaf と同じ）。比べた案：値を TS に書き写す（トークンを変えたときにずれる）／サーバーで開くたびに `tokens.css` を読む（Vercel でファイルを関数に含める設定が要る）
+- 取り出す関数は `src/server/app-colors.ts` に置く（決まりは `src/server/` に置く決まりのため。md-leaf は `src/lib/`）
+- Next.js の既定の 404（ない Subject の URL を開いたときなど）は、「今あるすべての画面」に含めない。そこから戻るリンクはないが、作るなら新しい画面になるので、この Issue では作らない（PR で確かめてもらう）
+- アイコンの画像は、画面の画像と同じく、Docker の中で撮った基準の画像と比べる（`docs/specs/screens/app-icon-home.png` は `/icon/512`、`app-icon-tab.png` は `/icon/32`）
 
 - 開いたときの最初の画面は Home（`/`）。ログインしていなければ、今と同じく Login に移る
 - 画面の向きは固定しない（PC でも使い、スマホを横にしたときも今の画面が崩れないため）
@@ -112,8 +161,22 @@
 
 ## 確かめ方
 
--
+| 受け入れ条件 | 確かめ方 |
+| --- | --- |
+| ホーム画面に追加でき、名前は「memory-forge」 | テスト（`e2e/home-screen-app.spec.ts`：ログインせずにマニフェストを読み、`name`・`short_name` を見る。Login の `<head>` に iPhone 用の全画面の印とタイトル「memory-forge」がある）。実機での追加は触って確かめる |
+| ホーム画面とタブに hammer のアイコンが出る | テスト（アイコンの画像を基準の画像と比べる。`/icon/32` が Login の `<head>` の `link rel="icon"` から指されている。マニフェストのアイコンがすべて PNG で読める）。実機のホーム画面は触って確かめる |
+| ホーム画面から開くと全画面で Home。ログインしていなければ Login、Google でログインするとアプリの中のまま Home | テスト（マニフェストの `display`・`start_url`・`scope`）。Login → Google → Home がアプリの中のままかは、触って確かめる（iPhone・Android の実機） |
+| Android の開いた直後と下の帯はダークの地 | テスト（マニフェストの `background_color`・`theme_color` がダークの bg） |
+| 画面の中のリンクとボタンだけで、行き止まりなく行き来できる | 触って確かめる（実機のホーム画面から開き、Home・Setup・Solve・Result・Manage・Import・Settings・Login を行き来する） |
+| 上の帯の色は、そのときのテーマの地。Settings で変えるとその場で合わせ直す | テスト（`e2e/theme.spec.ts`：OS の設定に合わせた bg になり、OS を変えると変わる。Settings でダーク・ライトを選ぶと変わり、画面を移ってもそのまま） |
+| Import の GitHub のリンクはアプリの外で開き、戻ると Import のまま | 触って確かめる（今のリンクは `target="_blank"`。実機で確かめる） |
+| アイコンと情報はログインしていなくても読める。ほかは Login に移る | テスト（ログインせずに `/manifest.webmanifest`・`/icon/32`・`/icon/192`・`/icon/512`・`/apple-icon` が 200。似た URL（`/manifest.json`・`/icon/192/x`・`/apple-icon-x` など）は Login に移る） |
+| 電波がないときは、ブラウザの「つながらない」表示 | コードを見て確かめる（service worker を置いていない） |
+| PC の Chrome でも今と同じ | 画像を比べるテスト（今ある画面の基準の画像が変わらない）。タブのアイコンは触って確かめる |
+| 色をトークンから取り出す | テスト（`src/server/app-colors.test.ts`：ライト・ダークの bg・accent を取り出す。見つからなければ例外） |
 
 ## タスク
 
-- [ ]
+- [ ] 上の帯の色をテーマの地に合わせる（`src/server/app-colors.ts` とそのテスト、`next.config.ts` の埋め込み、`src/components/theme.ts`・`src/app/layout.tsx` の theme-color、`e2e/theme.spec.ts`、`docs/design.md` の「テーマ」と「CSS の外で使う色も、トークンから取り出す」）ができたら完了
+- [ ] アイコン（タブとホーム画面）を、ログインしていなくても読める形で出す（`src/components/app-icon.tsx`・`src/app/icon.tsx`・`src/app/apple-icon.tsx`、`src/proxy.ts` の `matcher` のアイコンの分、`e2e/home-screen-app.spec.ts` のアイコンのテストと基準の画像 `docs/specs/screens/app-icon-home.png`・`app-icon-tab.png`）ができたら完了。合わせるスクリーンショット：`app-icon-home-light.png`・`app-icon-home-dark.png`・`app-icon-tab.png`
+- [ ] ホーム画面に追加するための情報と全画面で開く設定（`src/app/manifest.ts`、`src/app/layout.tsx` の `appleWebApp`、`src/proxy.ts` の `matcher` のマニフェストの分、`e2e/home-screen-app.spec.ts` のマニフェストのテスト、`docs/specs/home-screen-app.md`・`docs/specs/sign-in.md`・`docs/design.md` の「ログインの確かめ」）ができたら完了
