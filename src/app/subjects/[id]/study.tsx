@@ -22,7 +22,7 @@ import { ReviewView } from "./review-view";
 import { type Choices, SetupForm } from "./setup-form";
 import { SolveSkeleton, SolveView } from "./solve-view";
 
-// Setup・Solve・Result を、ブラウザの中の状態だけで切り替える（docs/design.md の「解く画面の状態」）
+// Setup・Solve・Result を、ブラウザの中の状態だけで切り替える（docs/design.md の「画面の中で切り替える手順は、隠れるときに最初に戻す」）
 type Phase =
   // failed は、start で問題を読めなかったあと
   | { kind: "setup"; failed: boolean }
@@ -62,7 +62,7 @@ export function Study({
   const [choices, setChoices] = useState<Choices>(INITIAL_CHOICES);
   const [phase, setPhase] = useState<Phase>({ kind: "setup", failed: false });
 
-  // 隠れるときに、最初の選び方の Setup へ戻す（docs/design.md の「解く画面の状態」）
+  // 隠れるときに、最初の選び方の Setup へ戻す（docs/design.md の「画面の中で切り替える手順は、隠れるときに最初に戻す」）
   useLayoutEffect(
     () => () => {
       setChoices(INITIAL_CHOICES);

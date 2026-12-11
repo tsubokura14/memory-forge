@@ -45,7 +45,7 @@ type Phase =
 export function ImportFlow() {
   const [phase, setPhase] = useState<Phase>({ kind: "select" });
 
-  // 隠れるときに、ファイルを選ぶところへ戻す（docs/design.md の「解く画面の状態」）
+  // 隠れるときに、ファイルを選ぶところへ戻す（docs/design.md の「画面の中で切り替える手順は、隠れるときに最初に戻す」）
   useLayoutEffect(() => () => setPhase({ kind: "select" }), []);
 
   async function check(fileName: string, content: string) {
