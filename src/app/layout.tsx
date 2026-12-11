@@ -25,6 +25,14 @@ const notoSerifJp = Noto_Serif_JP({
 
 export const metadata: Metadata = {
   title: "memory-forge",
+  // iPhone の Safari は、マニフェストではなくこれを読んで、ホーム画面から全画面で開く。
+  // viewport-fit=cover は付けない（上のバーが時刻や電池の部分の下にもぐるため）。
+  // statusBarStyle は default（black-translucent は本文が帯の下にもぐり、時刻の文字がいつも白になるため）
+  appleWebApp: {
+    capable: true,
+    title: "memory-forge",
+    statusBarStyle: "default",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
