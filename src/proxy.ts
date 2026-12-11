@@ -33,8 +33,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Next.js が配るファイル（JavaScript、CSS、書体）と、Google からの戻り先（/api/auth/）には動かさない。
-  // ホーム画面に追加するための情報（マニフェスト）とアプリのアイコンは、ブラウザが cookie を付けずに読むので、
-  // 決まった URL だけを外す（$ で終わりを決め、その下や似た URL は守る）
+  // マニフェストとアイコンを外す理由は docs/design.md の「ログインの確かめ」
   matcher: [
     "/((?!_next/|favicon.ico|api/auth/|manifest\\.webmanifest$|icon/(?:32|192|512)$|apple-icon$).*)",
   ],

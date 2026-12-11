@@ -1,5 +1,4 @@
-// CSS の外で使う色（docs/design.md の「CSS の外で使う色も、トークンから取り出す」）。
-// next.config.ts から読み込むので、ほかのファイルを読み込まない
+// CSS の外で使う色（決まりと前提は docs/design.md の「CSS の外で使う色も、トークンから取り出す」）
 
 export type AppColors = {
   light: { bg: string; accent: string };

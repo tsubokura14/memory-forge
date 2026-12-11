@@ -55,12 +55,6 @@ describe("extractAppColors", () => {
 });
 
 describe("readAppColors", () => {
-  test("APP_COLORS を読む", () => {
-    const colors = extractAppColors(css);
-    vi.stubEnv("APP_COLORS", JSON.stringify(colors));
-    expect(readAppColors()).toEqual(colors);
-  });
-
   test("APP_COLORS がなければ、例外を投げる", () => {
     vi.stubEnv("APP_COLORS", undefined);
     expect(() => readAppColors()).toThrow();

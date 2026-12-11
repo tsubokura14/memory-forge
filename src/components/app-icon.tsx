@@ -6,11 +6,8 @@ import { readAppColors } from "@/server/app-colors";
 // 中心（12.503, 13.127）が方眼の中心（12, 12）に来るように viewBox をずらし、見た目で真ん中に置く
 const VIEW_BOX = "0.5 1.13 24 24";
 
-// アプリのアイコンの画像（docs/changes/2026-12-12-add-home-screen-app.md の「画面」）。md-leaf のアイコンと同じ作り。
-// - 地あり（ホーム画面）：全面をダークの bg で塗り、ダークの accent の hammer を幅の半分で置く。
-//   端末が角の丸い四角や丸に切り抜いても、hammer が切れないようにするため（Android は真ん中の直径 80% を残す）
-// - 透明（ブラウザのタブ）：地を塗らず、ライトの accent の hammer を大きく描く。
-//   タブの地はライトにもダークにもなるので、どちらでも見える中ほどの明るさの色にする
+// アプリのアイコンの画像（docs/specs/home-screen-app.md の「アイコン」）。md-leaf のアイコンと同じ作り。
+// 見た目（地あり：ホーム画面、透明：ブラウザのタブ）と理由は docs/ui.md の「アプリのアイコン」
 export function appIconImage(
   size: number,
   {
