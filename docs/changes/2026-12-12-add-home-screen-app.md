@@ -179,4 +179,4 @@ Next.js の、ホーム画面に追加するための情報とアイコンを作
 
 - [x] 上の帯の色をテーマの地に合わせる（`src/server/app-colors.ts` とそのテスト、`next.config.ts` の埋め込み、`src/components/theme.ts`・`src/app/layout.tsx` の theme-color、`e2e/theme.spec.ts`、`docs/design.md` の「テーマ」と「CSS の外で使う色も、トークンから取り出す」）ができたら完了
 - [x] アイコン（タブとホーム画面）を、ログインしていなくても読める形で出す（`src/components/app-icon.tsx`・`src/app/icon.tsx`・`src/app/apple-icon.tsx`、`src/proxy.ts` の `matcher` のアイコンの分、`e2e/home-screen-app.spec.ts` のアイコンのテストと基準の画像 `docs/specs/screens/app-icon-home.png`・`app-icon-tab.png`）ができたら完了。合わせるスクリーンショット：`app-icon-home-light.png`・`app-icon-home-dark.png`・`app-icon-tab.png`
-- [ ] ホーム画面に追加するための情報と全画面で開く設定（`src/app/manifest.ts`、`src/app/layout.tsx` の `appleWebApp`、`src/proxy.ts` の `matcher` のマニフェストの分、`e2e/home-screen-app.spec.ts` のマニフェストのテスト、`docs/specs/home-screen-app.md`・`docs/specs/sign-in.md`・`docs/design.md` の「ログインの確かめ」）ができたら完了
+- [x] ホーム画面に追加するための情報と全画面で開く設定（`src/app/manifest.ts`、`src/app/layout.tsx` の `appleWebApp`、`src/proxy.ts` の `matcher` のマニフェストの分、`e2e/home-screen-app.spec.ts` のマニフェストのテスト、`docs/specs/home-screen-app.md`・`docs/specs/sign-in.md`・`docs/design.md` の「ログインの確かめ」）ができたら完了
