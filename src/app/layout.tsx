@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Noto_Sans_JP, Noto_Serif_JP } from "next/font/google";
 import { themeScript } from "@/components/theme";
+import { readAppColors } from "@/server/app-colors";
 import "@/styles/globals.css";
 
 // 書体の CSS 変数（--font-noto-sans-jp など）は、tokens.css の --font-* の並びの最後から使う。
@@ -24,9 +25,18 @@ const notoSerifJp = Noto_Serif_JP({
 
 export const metadata: Metadata = {
   title: "memory-forge",
+  // iPhone の Safari は、マニフェストではなくこれを読んで、ホーム画面から全画面で開く。
+  // viewport-fit=cover は付けない（上のバーが時刻や電池の部分の下にもぐるため）。
+  // statusBarStyle は default（black-translucent は本文が帯の下にもぐり、時刻の文字がいつも白になるため）
+  appleWebApp: {
+    capable: true,
+    title: "memory-forge",
+    statusBarStyle: "default",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const colors = readAppColors();
   return (
     <html
       lang="ja"
@@ -35,7 +45,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: themeScript({
+              light: colors.light.bg,
+              dark: colors.dark.bg,
+            }),
+          }}
+        />
       </head>
       <body className="bg-bg font-ui text-text">{children}</body>
     </html>

@@ -80,6 +80,8 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 - 選んだテーマ（`system`・`light`・`dark`）は、ブラウザの `localStorage` の `theme` に持つ。ないとき・知らない値のときは `system`
 - 明るさは `<html>` の `data-theme`（`light`・`dark`）で決める。`src/app/layout.tsx` の `<head>` に直に書いたスクリプトが、画面を描く前に付け、OS の設定が変わったときも付け直す
 - 値を読み書きし `data-theme` を付ける処理は、`src/components/theme.ts` にだけ書く。`<head>` のスクリプトも、そこの関数を文字列にして作る
+- スマホの画面のいちばん上の帯の色（`<meta name="theme-color">`）も、同じスクリプトが `data-theme` に合わせて、ライト・ダークの地（bg）にする。`data-theme` の付け直しを見張って書き換えるので、開いたとき・OS の設定が変わったとき・Settings で選んだときのどれも合う。地の色は、`layout.tsx` が `src/server/app-colors.ts` から読んでスクリプトに渡す（下の「CSS の外で使う色も、トークンから取り出す」）
+  - 理由：帯の色を、上のバーの地（bg）とつなげて見せるため
 - 理由：開いた瞬間から選んだ明るさで出すため（サーバーは値を知らないので、描く前にブラウザで付ける）。cookie にしてサーバーで読むと、Cache Components でルートから下の全画面が開くたびに組み立てる画面になる
 - 前提（崩れたら見直す）：選んだテーマを、ほかの端末と分け合わない（アカウントに持つなら、サーバーで読む作りに変える）。直に書いたスクリプトを CSP で止めるようにしたら、nonce が要る
 
@@ -138,6 +140,9 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
   - 理由：期限切れも含めて1か所で確かめ、開こうとしていた画面を各画面から渡さずに済ませるため
   - ログインしていなくても開ける画面は `/login` だけ。足すときは、`src/proxy.ts` の一覧に足す
   - Next.js が配るファイル（`/_next/`）と、Google からの戻り先（`/api/auth/`）には動かさない。紐づけではログインしたまま戻ってくるので、`/login` のように「ログインしていたら Home に移す」扱いにはできないため。戻り先が正しいかは、Better Auth が state の cookie で確かめる
+  - ホーム画面に追加するための情報（`/manifest.webmanifest`）とアプリのアイコン（`/icon/32`・`/icon/192`・`/icon/512`・`/apple-icon`）にも動かさない（`src/proxy.ts` の `matcher`）。決まった URL だけを外し、その下や似た URL は守ったままにする
+    - 理由：ブラウザはこれらを cookie を付けずに読むので、Login に移すと、ホーム画面に追加したときに名前とアイコンが出ない
+    - 前提（崩れたら見直す）：中身はアプリの名前・色・アイコンだけで、問題や記録を入れない。入れるなら、ログインを求める
 - データを読み書きする `src/server/` の関数を呼ぶサーバーアクションは、proxy に頼らず、自分でもセッションを確かめる（`src/server/auth/session.ts` の `requireSession()`。ログインしていなければ `/login` に移す）。`src/server/` の関数そのものは、セッションを確かめない
   - 理由：proxy の対象から外れたパスや、画面を移したサーバーアクションは、proxy を通らずに呼べるため。ブラウザから呼べる入口はアクションだけなので、確かめるのは入口の1か所で足りる。中の決まりをログインに縛らず、テストを簡単に保てる
   - 前提（崩れたら見直す）：`src/server/` の関数を、ブラウザから直接呼べる形（`"use server"` のファイルや、HTTP の入口）にしない。問題を取り出す API などの入口を作るときは、その入口で確かめる
@@ -255,6 +260,13 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 - 理由：`docs/ui.md` の「トークンにない値を使わない」を、人の目に頼らずに守るため。`src/styles/tokens.css` の先頭で Tailwind の既定の色・文字などを `initial` で消しているので、トークンにない色や文字の大きさのクラスは `no-unknown-classes` で止まる。`p-[13px]` のような書いた値は Tailwind では正しいクラスなので、`[` を含むクラスを `no-restricted-classes` で止める（`eslint.config.mjs`）
 - 前提（崩れたら見直す）：`tokens.css` の先頭の `--color-*: initial` などの行がある。プロトタイプから写し直してこの行が消えると、Lint は何も言わずに止めなくなる。止めるのは `className` の中だけで、`style` や CSS ファイルに書いた値は止まらない
 - 当てはまる場所：`src/` のすべての `.ts`・`.tsx`
+
+### CSS の外で使う色も、トークンから取り出す
+
+- 決まり：CSS の `var()` を使えないところ（上の帯の色の `<meta name="theme-color">` など）で使う色は、値を TS に書き写さず、`src/server/app-colors.ts` の `readAppColors()` で読む。ビルドのときに `next.config.ts` が `src/styles/tokens.css` を読み、`extractAppColors` で取り出した色（ライト・ダークの bg・accent）を環境変数 `APP_COLORS` として埋め込む
+- 理由：トークンを変えたときに、CSS の外の色だけが古いまま残らないため。開くたびに `tokens.css` を読むと、Vercel の関数にファイルを含める設定が要る
+- 前提（崩れたら見直す）：`tokens.css` の書き方が今のまま（ライトは `@theme { }`、ダークは `[data-theme="dark"] { }` の中に、`--color-bg: <値>;` の形で書く。区切りの中に入れ子の `{ }` がない）。崩れると、取り出せずにビルドが止まるので気づける。`app-colors.ts` は `next.config.ts` から読み込むので、ほかのファイルを読み込まない。色を足すときは `extractAppColors` に足す
+- 当てはまる場所：`next.config.ts`、`src/server/app-colors.ts`、CSS の外で色を使うすべての場所
 
 ### 依存パッケージの中の版を、`overrides` で上書きする
 

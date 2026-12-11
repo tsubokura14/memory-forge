@@ -32,6 +32,9 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Next.js が配るファイル（JavaScript、CSS、書体）と、Google からの戻り先（/api/auth/）には動かさない
-  matcher: ["/((?!_next/|favicon.ico|api/auth/).*)"],
+  // Next.js が配るファイル（JavaScript、CSS、書体）と、Google からの戻り先（/api/auth/）には動かさない。
+  // マニフェストとアイコンを外す理由は docs/design.md の「ログインの確かめ」
+  matcher: [
+    "/((?!_next/|favicon.ico|api/auth/|manifest\\.webmanifest$|icon/(?:32|192|512)$|apple-icon$).*)",
+  ],
 };
