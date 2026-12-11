@@ -3,7 +3,7 @@
 import { Icon } from "@/components/icons";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { Banner } from "@/components/banner";
 import { Button, buttonClass } from "@/components/button";
 import { ChangeRow } from "@/components/change-row";
@@ -44,6 +44,10 @@ type Phase =
 
 export function ImportFlow() {
   const [phase, setPhase] = useState<Phase>({ kind: "select" });
+
+  // Cache Components では、ほかの画面に移っても、この画面は消えずに隠れて残る（Activity）。
+  // 残ったままだと、取り込んだあとに開き直しても取り込んだ表示のままになるので、隠れるときにファイルを選ぶところへ戻す
+  useLayoutEffect(() => () => setPhase({ kind: "select" }), []);
 
   async function check(fileName: string, content: string) {
     setPhase({ kind: "checking", fileName });
