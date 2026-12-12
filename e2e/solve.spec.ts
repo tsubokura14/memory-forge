@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, expectBarStays, scrollToTop, test } from "./fixtures";
 import {
   countAnswers,
@@ -68,7 +68,34 @@ function segment(page: Page, group: "対象" | "順番" | "問題数", name: str
     .getByRole("radio", { name, exact: true });
 }
 
-test("setup-default：印の付いた問題があると、除いたことを start の上に出す。スマホの幅では数が折り返す", async ({
+// Topic の一覧。中だけを送れる
+function topicList(page: Page) {
+  return page.getByRole("radiogroup", { name: "Topic" });
+}
+
+function overflowY(list: Locator) {
+  return list.evaluate((e) => e.scrollHeight - e.clientHeight);
+}
+
+function pageOverflowY(page: Page) {
+  return page.evaluate(
+    () => document.documentElement.scrollHeight - window.innerHeight,
+  );
+}
+
+// スマホの2つの大きさで、ページを送らずに、上のバーから解きはじめるまでが収まっていることを確かめる
+async function expectSetupFits(page: Page) {
+  for (const size of [
+    { width: 390, height: 664 },
+    { width: 375, height: 553 },
+  ]) {
+    await page.setViewportSize(size);
+    await expect.poll(() => pageOverflowY(page)).toBeLessThanOrEqual(0);
+    await expect(start(page)).toBeInViewport({ ratio: 1 });
+  }
+}
+
+test("setup-default：印の付いた問題があると、除いたことを start の上に出す。スマホの幅では1画面に収まる", async ({
   page,
 }) => {
   await openSetup(
@@ -83,7 +110,8 @@ test("setup-default：印の付いた問題があると、除いたことを sta
   await expect(segment(page, "問題数", "10問")).toBeChecked();
   await expect(page).toHaveScreenshot("setup-default.png", { fullPage: true });
 
-  await page.setViewportSize({ width: 390, height: 844 });
+  await expectSetupFits(page);
+  await page.setViewportSize({ width: 390, height: 664 });
   await expect(page).toHaveScreenshot("setup-default-mobile.png", {
     fullPage: true,
   });
@@ -109,6 +137,12 @@ test("setup-none：Topic の問題が全部印付きだと、理由を出し、s
   await expect(start(page)).toHaveText("解きはじめる");
   await expect(start(page)).toBeDisabled();
   await expect(page).toHaveScreenshot("setup-none.png", { fullPage: true });
+
+  await expectSetupFits(page);
+  await page.setViewportSize({ width: 390, height: 664 });
+  await expect(page).toHaveScreenshot("setup-none-mobile.png", {
+    fullPage: true,
+  });
 });
 
 test("setup-few：Topic の問題が足りないと、Topic の名前で案内し、ある分の数を添える", async ({
@@ -276,7 +310,8 @@ const MANY_COUNTS = [
   [4, 1, 4],
 ];
 
-test("setup-many：Topic が多いと、行が続く", async ({ page }) => {
+// Topic が30個ある Subject の Setup を開く
+async function openManyTopics(page: Page) {
   const questions: TestQuestion[] = [];
   const records: { questionId: string; correct: boolean }[] = [];
   for (let t = 1; t <= 30; t++) {
@@ -292,7 +327,78 @@ test("setup-many：Topic が多いと、行が続く", async ({ page }) => {
   }
   await openSetup(page, questions, records);
   await expect(page.getByRole("radio", { name: "Topic 30" })).toBeVisible();
+}
+
+test("setup-many：Topic が多いと、行が続く。スマホの幅では、一覧の中だけを送る", async ({
+  page,
+}) => {
+  await openManyTopics(page);
   await expect(page).toHaveScreenshot("setup-many.png", { fullPage: true });
+
+  await expectSetupFits(page);
+  await page.setViewportSize({ width: 390, height: 664 });
+  await expect(page).toHaveScreenshot("setup-many-mobile.png", {
+    fullPage: true,
+  });
+});
+
+test("スマホの幅では、Topic の一覧を送っても All の行が一覧の下に残り、最後の Topic まで選べる", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await openManyTopics(page);
+  const list = topicList(page);
+  const all = page.getByRole("radio", { name: "All" });
+  const last = page.getByRole("radio", { name: "Topic 30" });
+  const before = await all.boundingBox();
+  await expect(all).toBeInViewport({ ratio: 1 });
+  await expect(last).not.toBeInViewport();
+
+  await list.evaluate((e) => e.scrollTo(0, e.scrollHeight));
+  await expect(last).toBeInViewport({ ratio: 1 });
+  expect(await all.boundingBox()).toEqual(before);
+
+  await last.click();
+  await expect(last).toBeChecked();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("スマホの幅でも、Topic が少なく全部が収まるときは、一覧を送らない", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await openSetup(page, topicQuestions("Basics", 12));
+  await expect(topicList(page).getByRole("radio")).toHaveCount(2);
+  expect(await overflowY(topicList(page))).toBe(0);
+});
+
+test("スマホの幅で、注意書きと読み込めなかった帯がすべて出ても、1画面に収まる", async ({
+  page,
+}) => {
+  await openSetup(page, flaggedPython, pythonAnswers);
+  await page.getByRole("radio", { name: "Decorators" }).click();
+  await page.route(/\/subjects\/\d+$/, (route) =>
+    isServerAction(route.request()) ? route.abort() : route.continue(),
+  );
+  await start(page).click();
+  await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
+  await expect(page.getByText("問は不備があるので出しません")).toBeVisible();
+  await expect(
+    page.getByText("Decorators で出せるのは 9 問だけです。"),
+  ).toBeVisible();
+  await expectSetupFits(page);
+});
+
+test("画面がとても低いときだけ、Topic の一覧に高さを残してページを送れる", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 360 });
+  await openManyTopics(page);
+  expect(await pageOverflowY(page)).toBeGreaterThan(0);
+  expect((await topicList(page).boundingBox())?.height).toBeGreaterThan(100);
+  await start(page).scrollIntoViewIfNeeded();
+  await expect(start(page)).toBeInViewport({ ratio: 1 });
+  expect((await page.getByRole("banner").boundingBox())?.y).toBe(0);
 });
 
 // 読み込みを流し込む途中で見つからないとわかるので、HTTP の状態ではなく、出した中身で確かめる
