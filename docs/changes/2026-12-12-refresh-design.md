@@ -337,7 +337,7 @@ Android の Chrome と、Android でホーム画面から開いたアプリで�
   - 合わせる：`setup-default-mobile.png`・`setup-many-mobile.png`・`setup-none-mobile.png`
 - [x] 4. ダイアログ：「途中でやめますか？」と削除の確認が、外側と Esc で閉じ、消している間は閉じなかったら完了
   - 撮り直す：なし（見た目は変わらない）
-- [ ] 5. 答えを選ばない答え合わせと結果：「飛ばす」がなくなり、選ばずに答え合わせすると確認のあとで不正解になり、Result の数が2つになったら完了
+- [x] 5. 答えを選ばない答え合わせと結果：「飛ばす」がなくなり、選ばずに答え合わせすると確認のあとで不正解になり、Result の数が2つになったら完了
   - 撮り直す：`solve-*`（答える前の下のボタンが写るもの）、`result-*`。新しく撮る：`solve-unselected`・`solve-unselected-mobile`・`solve-confirm-unselected`・`solve-confirm-unselected-mobile`・`solve-answered-unselected`・`solve-review-unselected`・`result-default-mobile`。消す：`solve-skipped`・`solve-review-skipped`
   - 合わせる：`solve-question.png`・`solve-unselected.png`・`solve-unselected-mobile.png`・`solve-confirm-unselected.png`・`solve-confirm-unselected-mobile.png`・`solve-answered-unselected.png`・`solve-quit.png`・`solve-review-unselected.png`・`result-default.png`・`result-default-mobile.png`・`result-all-flagged.png`
 - [ ] 6. 引っ張っての更新と左右のフリック：Home だけ引っ張って更新でき、Solve で左右のフリックが止まる指定になったら完了
