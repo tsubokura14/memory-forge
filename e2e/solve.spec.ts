@@ -577,6 +577,7 @@ test("答えるたびに数と番号が進み、正解・不正解の帯と、�
   await choice(page, "D").click();
   await button(page, "答え合わせする").click();
   await expect(page.getByText("不正解。答えは B")).toBeVisible();
+  await scrollToTop(page);
   await expect(page).toHaveScreenshot("solve-answered-code-choices.png", {
     fullPage: true,
   });

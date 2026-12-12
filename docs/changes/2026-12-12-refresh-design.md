@@ -320,13 +320,13 @@ Android の Chrome と、Android でホーム画面から開いたアプリで�
 
 ## タスク
 
-画像は、変わるものだけを撮り直す。どのタスクも、書いていない画像が変わったら止まる。
+画像は、変わるものだけを撮り直す。ページを下へ送ったまま全体を撮ると、固定した上のバーが途中に写るので、撮る前に `scrollToTop`（`e2e/fixtures.ts`）で上へ戻す。どのタスクも、書いていない画像が変わったら止まる。
 
 - [x] 1. 言葉：「言葉」の表のとおりに文言が変わったら完了（「飛ばす」まわりはタスク5）
   - 撮り直す：`solve-*`（`solve-loading` のほか。不備のボタンが写るもの）、`setup-default`・`setup-default-mobile`・`setup-none`・`setup-target-wrong`、`result-*`、`manage-*`（絞り込みのボタンが写るもの）、`import-errors`
   - 合わせる：`solve-flagged.png`・`result-all-flagged.png`・`manage-default.png`・`manage-flagged.png`・`manage-flagged-empty.png`・`import-errors.png`
-- [ ] 2. 上のバーの固定・戻るリンク・設定のテーマ：どの画面でも上のバーが残り、3つの画面の戻るリンクがなくなり、テーマのボタンが1行に収まったら完了
-  - 撮り直す：`setup-*`、`manage-*`、`settings-*`、`solve-review`・`solve-review-skipped`。新しく撮る：`home-scrolled-mobile`・`settings-default-mobile`
+- [x] 2. 上のバーの固定・戻るリンク・設定のテーマ：どの画面でも上のバーが残り、3つの画面の戻るリンクがなくなり、テーマのボタンが1行に収まったら完了
+  - 撮り直す：`setup-*`、`manage-*`、`settings-*`、`solve-review`・`solve-review-skipped`・`solve-answered-code-choices`（撮る位置だけ）。新しく撮る：`home-scrolled-mobile`・`settings-default-mobile`
   - 合わせる：`home-scrolled-mobile.png`・`setup-default.png`・`manage-default.png`・`settings-default.png`・`settings-default-mobile.png`・`solve-review.png`
 - [ ] 3. スマホの幅の Setup：390×664 と 375×553 で、どの状態も1画面に収まり、Topic の一覧だけを送れたら完了
   - 撮り直す：`setup-default-mobile`（390×664 で撮る）。新しく撮る：`setup-many-mobile`・`setup-none-mobile`（同じ大きさ）
