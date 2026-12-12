@@ -95,7 +95,7 @@ export function ResultView({
           <div className="shrink-0">
             <Link
               href="/"
-              className={`block text-center ${buttonClass("outline", "lg")}`}
+              className={`text-center ${buttonClass("outline", "lg")}`}
             >
               ホームへ戻る
             </Link>
