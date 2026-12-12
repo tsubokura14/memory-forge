@@ -334,7 +334,7 @@ Android の Chrome と、Android でホーム画面から開いたアプリで�
 - [x] 3. スマホの幅の Setup：390×664 と 375×553 で、どの状態も1画面に収まり、Topic の一覧だけを送れたら完了
   - 撮り直す：`setup-default-mobile`（390×664 で撮る）。新しく撮る：`setup-many-mobile`・`setup-none-mobile`（同じ大きさ）
   - 合わせる：`setup-default-mobile.png`・`setup-many-mobile.png`・`setup-none-mobile.png`
-- [ ] 4. ダイアログ：「途中でやめますか？」と削除の確認が、外側と Esc で閉じ、消している間は閉じなかったら完了
+- [x] 4. ダイアログ：「途中でやめますか？」と削除の確認が、外側と Esc で閉じ、消している間は閉じなかったら完了
   - 撮り直す：なし（見た目は変わらない）
 - [ ] 5. 答えを選ばない答え合わせと結果：「飛ばす」がなくなり、選ばずに答え合わせすると確認のあとで不正解になり、Result の数が2つになったら完了
   - 撮り直す：`solve-*`（答える前の下のボタンが写るもの）、`result-*`。新しく撮る：`solve-unselected`・`solve-unselected-mobile`・`solve-confirm-unselected`・`solve-confirm-unselected-mobile`・`solve-answered-unselected`・`solve-review-unselected`・`result-default-mobile`。消す：`solve-skipped`・`solve-review-skipped`
