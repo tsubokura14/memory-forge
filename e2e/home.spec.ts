@@ -221,7 +221,7 @@ test.describe("ログインした状態を保存したもので開く", () => {
 
     // 送っても、上のバーが上に残り、一覧がその下に隠れる
     await page.setViewportSize({ width: 390, height: 664 });
-    await expectBarStays(page, 270);
+    await expectBarStays(page, 310);
     await expect(page).toHaveScreenshot("home-scrolled-mobile.png");
   });
 });

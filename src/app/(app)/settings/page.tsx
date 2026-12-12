@@ -13,11 +13,11 @@ import { getSession } from "@/server/auth/session";
 import { GoogleAccounts } from "./google-accounts";
 import { ThemePicker } from "./theme-picker";
 
-// Settings。戻るリンク・見出しの下に アカウントの枠と見た目の枠
+// Settings。見出しの下に アカウントの枠と見た目の枠
 export default function SettingsPage({ searchParams }: PageProps<"/settings">) {
   return (
     <main className="mx-auto flex max-w-page flex-col gap-6 px-4 pt-6 pb-10">
-      <PageHeader back={{ href: "/", label: "ホームへ戻る" }} title="設定" />
+      <PageHeader title="設定" />
       <section className="flex flex-col gap-2">
         <h2 className="text-xs text-muted">アカウント</h2>
         {/* 仕様では読み込み中の別の表示はないので、読み終わるまで何も出さない */}

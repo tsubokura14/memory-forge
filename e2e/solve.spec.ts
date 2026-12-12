@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, expectBarStays, test } from "./fixtures";
+import { expect, expectBarStays, scrollToTop, test } from "./fixtures";
 import {
   countAnswers,
   insertAnswers,
@@ -144,6 +144,7 @@ test("setup-unanswered：lowest accuracy で解いた問題がないと、理由
   ).toBeVisible();
   await expect(start(page)).toHaveText("解きはじめる");
   await expect(start(page)).toBeDisabled();
+  await scrollToTop(page);
   await expect(page).toHaveScreenshot("setup-unanswered.png", {
     fullPage: true,
   });
@@ -165,6 +166,7 @@ test("setup-target-wrong：間違いで絞ると、最後に間違えた問題�
     page.getByText("Decorators で出せるのは 3 問だけです。"),
   ).toBeVisible();
   await expect(start(page)).toHaveText("3問を解きはじめる");
+  await scrollToTop(page);
   await expect(page).toHaveScreenshot("setup-target-wrong.png", {
     fullPage: true,
   });
@@ -198,6 +200,7 @@ test("setup-target-unanswered-lowest：未出題と苦手な順を選ぶと、�
     page.getByText("未出題の問題は、苦手な順では出せません。"),
   ).toBeVisible();
   await expect(start(page)).toBeDisabled();
+  await scrollToTop(page);
   await expect(page).toHaveScreenshot("setup-target-unanswered-lowest.png", {
     fullPage: true,
   });

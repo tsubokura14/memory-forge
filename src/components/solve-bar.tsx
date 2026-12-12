@@ -17,7 +17,7 @@ export function SolveBar({
 }) {
   const progress = total === 0 ? 0 : (answered / total) * 100;
   return (
-    <header className="bg-bg">
+    <header className="sticky top-0 z-20 bg-bg">
       <div className="mx-auto flex max-w-page items-center justify-between px-4 py-2">
         <button
           type="button"

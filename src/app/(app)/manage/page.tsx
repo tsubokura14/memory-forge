@@ -9,7 +9,7 @@ import { MANAGE_COOKIE } from "./cookie";
 import { ManageHeader } from "./manage-header";
 import { ManageView, QuestionsSkeleton } from "./manage-view";
 
-// Manage。上に戻るリンク・見出し・import と export、その下に絞り込みと問題の一覧
+// Manage。上に見出し・import と export、その下に絞り込みと問題の一覧
 export default function ManagePage() {
   return (
     <main className="mx-auto flex max-w-page flex-col gap-6 px-4 pt-6 pb-10">

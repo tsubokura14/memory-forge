@@ -23,7 +23,7 @@ export function ReviewView({
   const multiple = question.type === "multiple";
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="bg-bg">
+      <header className="sticky top-0 z-20 border-b border-border bg-bg">
         <div className="mx-auto flex max-w-page items-center px-4 py-2">
           <button
             type="button"

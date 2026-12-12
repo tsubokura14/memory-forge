@@ -7,7 +7,7 @@ import { Banner } from "@/components/banner";
 import { PageHeader } from "@/components/page-header";
 import { RetryButton } from "@/components/retry-button";
 import { getSetup, type Setup } from "@/server/solve/setup";
-import { BACK, KICKER, Main } from "./main";
+import { KICKER, Main } from "./main";
 import { Study } from "./study";
 
 // Setup と Solve。上のバーは、ここ（と study.tsx）で出す（docs/design.md の「解く画面の状態」）
@@ -34,7 +34,7 @@ async function SetupLoader({ params }: { params: Promise<{ id: string }> }) {
       <>
         <AppBar signOutAction={signOutAction} />
         <Main>
-          <PageHeader back={BACK} kicker={KICKER} />
+          <PageHeader kicker={KICKER} />
           <Banner action={<RetryButton />}>科目を読み込めませんでした。</Banner>
         </Main>
       </>
@@ -52,7 +52,6 @@ function SetupSkeleton() {
       <AppBar signOutAction={signOutAction} />
       <Main>
         <PageHeader
-          back={BACK}
           kicker={KICKER}
           title={
             <span className="block h-7 w-32 animate-pulse rounded-sm bg-surface" />

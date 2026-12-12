@@ -16,7 +16,7 @@ import {
 import type { Setup } from "@/server/solve/setup";
 import type { SolveQuestion } from "@/server/solve/start";
 import { retryAction, startSessionAction } from "./actions";
-import { BACK, KICKER, Main } from "./main";
+import { KICKER, Main } from "./main";
 import { ResultView } from "./result-view";
 import { ReviewView } from "./review-view";
 import { type Choices, SetupForm } from "./setup-form";
@@ -136,7 +136,7 @@ export function Study({
       <>
         <AppBar signOutAction={signOutAction} />
         <Main>
-          <PageHeader back={BACK} kicker={KICKER} title={setup.name} />
+          <PageHeader kicker={KICKER} title={setup.name} />
           <SetupForm
             setup={setup}
             choices={choices}
