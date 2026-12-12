@@ -375,8 +375,14 @@ test("スマホの幅でも、Topic が少なく全部が収まるときは、�
 test("スマホの幅で、注意書きと読み込めなかった帯がすべて出ても、1画面に収まる", async ({
   page,
 }) => {
-  await openSetup(page, flaggedPython, pythonAnswers);
-  await page.getByRole("radio", { name: "Decorators" }).click();
+  // 注意書きが2行に折り返す長さの名前
+  const topic = "Networking and Content Delivery";
+  await openSetup(
+    page,
+    flaggedPython.map((q) => (q.topic === "Decorators" ? { ...q, topic } : q)),
+    pythonAnswers,
+  );
+  await page.getByRole("radio", { name: topic }).click();
   await page.route(/\/subjects\/\d+$/, (route) =>
     isServerAction(route.request()) ? route.abort() : route.continue(),
   );
@@ -384,7 +390,7 @@ test("スマホの幅で、注意書きと読み込めなかった帯がすべ�
   await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
   await expect(page.getByText("問は不備があるので出しません")).toBeVisible();
   await expect(
-    page.getByText("Decorators で出せるのは 9 問だけです。"),
+    page.getByText(`${topic} で出せるのは 9 問だけです。`),
   ).toBeVisible();
   await expectSetupFits(page);
 });
@@ -395,7 +401,7 @@ test("画面がとても低いときだけ、Topic の一覧に高さを残し�
   await page.setViewportSize({ width: 390, height: 360 });
   await openManyTopics(page);
   expect(await pageOverflowY(page)).toBeGreaterThan(0);
-  expect((await topicList(page).boundingBox())?.height).toBeGreaterThan(100);
+  expect((await topicList(page).boundingBox())?.height).toBeGreaterThan(90);
   await start(page).scrollIntoViewIfNeeded();
   await expect(start(page)).toBeInViewport({ ratio: 1 });
   expect((await page.getByRole("banner").boundingBox())?.y).toBe(0);

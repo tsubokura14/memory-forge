@@ -4,3 +4,6 @@
 @import "kinari-md/tokens.css";
 @import "kinari-md/body.css";
 @import "./question-body.css";
+
+/* スマホの幅で、画面の高さも低いとき（375×553 など）。Setup を1画面に収めるために、余白を詰めるのに使う */
+@custom-variant short (@media (width < 40rem) and (height < 40rem));
