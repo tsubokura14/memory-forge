@@ -40,7 +40,7 @@ export async function answerQuestion(
 export type SkipResult = Omit<AnswerResult, "correct">;
 
 // スキップは不正解として記録する（たまたま正解して記録に残るのを避けるため。docs/overview.md）。
-// 正解と解説を返すのは、飛ばした問題の見直しで正解の地の色と解説を出すため。問題が消えていたら失敗にする
+// 正解と解説を返すのは、飛ばしたあとと見直しで、正解の地の色と解説を出すため。問題が消えていたら失敗にする
 export async function skipQuestion(id: number): Promise<SkipResult> {
   const [question] = await db
     .select({
