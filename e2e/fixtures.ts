@@ -24,4 +24,17 @@ export async function scrollToTop(page: Page) {
   await page.evaluate(() => window.scrollTo(0, 0));
 }
 
+// 「戻る」を受け止める履歴（src/components/back-guard.ts）を、積み終えた・下ろし終えたところまで待つ。履歴の移動は、少しあとに終わるため
+export async function waitForBackGuard(page: Page, guarded: boolean) {
+  await expect
+    .poll(() => page.evaluate(() => window.history.state?.backGuard === true))
+    .toBe(guarded);
+}
+
+// 端末の「戻る」（ブラウザの戻る）を1回押す。guarded は、「戻る」を受け止めるところ（Solve・見直し・Manage の確認）か
+export async function pressBack(page: Page, { guarded }: { guarded: boolean }) {
+  await waitForBackGuard(page, guarded);
+  await page.goBack();
+}
+
 export { expect };

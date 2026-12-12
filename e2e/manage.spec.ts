@@ -1,5 +1,5 @@
 import type { Download, Page } from "@playwright/test";
-import { expect, test } from "./fixtures";
+import { expect, pressBack, test } from "./fixtures";
 import {
   insertAnswers,
   resetQuestions,
@@ -708,4 +708,81 @@ test("flagged の一覧で Topic を消すと、確認に Topic の全部の問�
   await expect(
     page.getByRole("button", { name: "Python の不備を書き出す" }),
   ).toBeVisible();
+});
+
+// Home から Manage を開く。「戻る」で Home に移るかを見るため
+async function openManageFromHome(page: Page) {
+  await resetPython();
+  await page.goto("/");
+  await page.getByRole("link", { name: "問題の管理" }).click();
+  await expect(rows(page).first()).toBeVisible();
+}
+
+test("削除の確認で「戻る」を押すと閉じるだけで、閉じてすぐ開き直しても同じ。閉じたあとは、1回の「戻る」で Home に移る", async ({
+  page,
+}) => {
+  await openManageFromHome(page);
+  const open = page.getByRole("button", { name: "科目を削除" });
+  await open.click();
+  await expect(dialog(page)).toBeVisible();
+  await pressBack(page, { guarded: true });
+  await expect(dialog(page)).toBeHidden();
+  await expect(page).toHaveURL("/manage");
+
+  // 履歴の移動が終わる前に開き直す。操作の間をあけないように、ページの中で続けて押す
+  await open.click();
+  await expect(dialog(page)).toBeVisible();
+  await page.evaluate(async () => {
+    const press = async (name: string) => {
+      [...document.querySelectorAll("button")]
+        .find((b) => b.textContent === name)!
+        .click();
+      // React が描き直すのを待つ
+      await new Promise<void>((resolve) => queueMicrotask(resolve));
+    };
+    for (let i = 0; i < 3; i++) {
+      await press("やめる");
+      await press("科目を削除");
+    }
+  });
+  await expect(dialog(page)).toBeVisible();
+  await pressBack(page, { guarded: true });
+  await expect(dialog(page)).toBeHidden();
+  await expect(page).toHaveURL("/manage");
+  await expect(rows(page)).toHaveCount(10);
+
+  await pressBack(page, { guarded: false });
+  await expect(page).toHaveURL("/");
+});
+
+test("消している間は「戻る」を何度押しても閉じず、移らない。消し終わったあとは、1回の「戻る」で Home に移る", async ({
+  page,
+}) => {
+  await openManageFromHome(page);
+  let release = () => {};
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("/manage", async (route) => {
+    if (isServerAction(route.request())) await released;
+    await route.continue();
+  });
+  await rows(page)
+    .first()
+    .getByRole("button", { name: "削除", exact: true })
+    .click();
+  const confirm = dialog(page).getByRole("button", { name: "削除する" });
+  await confirm.click();
+  await expect(confirm).toBeDisabled();
+  await pressBack(page, { guarded: true });
+  await pressBack(page, { guarded: true });
+  await expect(dialog(page)).toBeVisible();
+  await expect(confirm).toBeDisabled();
+  await expect(page).toHaveURL("/manage");
+
+  release();
+  await expect(dialog(page)).toBeHidden();
+  await expect(rows(page)).toHaveCount(9);
+  await pressBack(page, { guarded: false });
+  await expect(page).toHaveURL("/");
 });
