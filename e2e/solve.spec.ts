@@ -77,7 +77,7 @@ test("setup-default：印の付いた問題があると、除いたことを sta
     pythonAnswers,
   );
   await expect(
-    page.getByText("問は不備の印があるので出しません"),
+    page.getByText("問は不備があるので出しません"),
   ).toBeVisible();
   await expect(page.getByRole("radio", { name: "All" })).toBeChecked();
   await expect(segment(page, "対象", "すべて")).toBeChecked();
@@ -104,10 +104,10 @@ test("setup-none：Topic の問題が全部印付きだと、理由を出し、s
   await page.getByRole("radio", { name: "Typing" }).click();
   await expect(
     page.getByText(
-      "Typing の 8 問すべてに不備の印があるので、出せる問題がありません。",
+      "Typing の 8 問すべてに不備があるので、出せる問題がありません。",
     ),
   ).toBeVisible();
-  await expect(page.getByText("問は不備の印があるので出しません")).toHaveCount(
+  await expect(page.getByText("問は不備があるので出しません")).toHaveCount(
     0,
   );
   await expect(start(page)).toHaveText("解きはじめる");
@@ -661,7 +661,7 @@ test("result-default：解き終わりの結果。得点を大きく出し、正
     await answer(page, letter);
     await next(page);
   }
-  await button(page, "不備の印").click();
+  await button(page, "不備").click();
   await expect(page.getByText("6 / 10", { exact: true })).toBeVisible();
   for (const letter of ["C", "C", "A", "C"]) {
     await answer(page, letter);
@@ -676,7 +676,7 @@ test("result-default：解き終わりの結果。得点を大きく出し、正
   await expect(main).toContainText("正答率 67%");
   await expect(main).toContainText("不正解 2");
   await expect(main).toContainText("飛ばした 1");
-  await expect(main).toContainText("不備の印（数えない） 1");
+  await expect(main).toContainText("不備（数えない） 1");
   await expect(main).toContainText("Decorators3/4");
   await expect(page.getByRole("link", { name: "ホームへ戻る" })).toBeVisible();
   // 間違えた問題は、不正解と飛ばした問題を解いた順に並べ、印を付けた dec5 は入れない
@@ -775,7 +775,7 @@ test("solve-review：間違えた問題の行を押すと、答えたあとの�
   await expect(page.getByText("不正解。答えは B")).toBeVisible();
   await expect(choice(page, "A")).toHaveAccessibleName(/選んだ答え・不正解/);
   await expect(choice(page, "B")).toHaveAccessibleName(/正解/);
-  await expect(button(page, "不備の印")).toHaveCount(0);
+  await expect(button(page, "不備")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^次の問題へ/ })).toHaveCount(
     0,
   );
@@ -975,13 +975,13 @@ test("飛ばすを保存できなかったら、同じ帯を出して進まず�
   await expect(page.getByText("答えを保存できませんでした。")).toHaveCount(0);
 });
 
-test("solve-flagged：答える前に不備の印を付けると、記録せず、数を増やさずに次の問題に進み、知らせは次の操作で消える", async ({
+test("solve-flagged：答える前に不備にすると、記録せず、数を増やさずに次の問題に進み、知らせは次の操作で消える", async ({
   page,
 }) => {
   await toFourth(page);
-  await button(page, "不備の印").click();
+  await button(page, "不備").click();
   const notice = page.getByText(
-    "k3f9a2 に不備の印を付けました。記録せずに次へ進みました。",
+    "k3f9a2 を不備にしました。記録せずに次へ進みました。",
   );
   await expect(notice).toBeVisible();
   await expect(page.getByText("5 / 10", { exact: true })).toBeVisible();
@@ -1000,12 +1000,12 @@ test("result-all-flagged：全部の問題に印を付けると、最後は Resu
   await openSetup(page, topicQuestions("Decorators", 3));
   await start(page).click();
   for (const n of [2, 3]) {
-    await button(page, "不備の印").click();
+    await button(page, "不備").click();
     await expect(page.getByText(`${n} / 3`, { exact: true })).toBeVisible();
   }
-  await button(page, "不備の印").click();
+  await button(page, "不備").click();
   await expect(
-    page.getByText("数える問題がありませんでした（すべてに不備の印）"),
+    page.getByText("数える問題がありませんでした（すべて不備）"),
   ).toBeVisible();
   await expect(page.getByRole("main")).toContainText("—");
   await expect(page.getByText("Topic ごと")).toHaveCount(0);
@@ -1016,13 +1016,13 @@ test("result-all-flagged：全部の問題に印を付けると、最後は Resu
   });
 });
 
-test("solve-answered-flagged：答えたあとに不備の印を付けると、その場で「印を付けた」に変わり、上の数は減らさない", async ({
+test("solve-answered-flagged：答えたあとに不備にすると、その場で「印を付けた」に変わり、上の数は減らさない", async ({
   page,
 }) => {
   await toFourth(page);
   await button(page, "答え合わせする").click();
   await button(page, "解説を見る").click();
-  await button(page, "不備の印").click();
+  await button(page, "不備").click();
   await expect(button(page, "印を付けた")).toBeVisible();
   await expect(page.getByLabel("正解の数", { exact: true })).toHaveText("3");
   await expect(page).toHaveScreenshot("solve-answered-flagged.png", {
@@ -1030,43 +1030,43 @@ test("solve-answered-flagged：答えたあとに不備の印を付けると、�
   });
 });
 
-test("答えたあとに不備の印を付けた問題は、Result で不備の印に数え、得点に入れない", async ({
+test("答えたあとに不備にした問題は、Result で不備に数え、得点に入れない", async ({
   page,
 }) => {
   await openSetup(page, topicQuestions("Decorators", 1));
   await start(page).click();
   await answer(page, "C");
-  await button(page, "不備の印").click();
+  await button(page, "不備").click();
   await expect(button(page, "印を付けた")).toBeVisible();
   await page.getByRole("button", { name: /^結果を見る/ }).click();
   await expect(
-    page.getByText("数える問題がありませんでした（すべてに不備の印）"),
+    page.getByText("数える問題がありませんでした（すべて不備）"),
   ).toBeVisible();
 });
 
-test("飛ばしたあとに不備の印を付けると、その場で「印を付けた」に変わり、記録と上の数は残り、Result では不備の印に数える", async ({
+test("飛ばしたあとに不備にすると、その場で「印を付けた」に変わり、記録と上の数は残り、Result では不備に数える", async ({
   page,
 }) => {
   await openSetup(page, topicQuestions("Decorators", 1));
   await start(page).click();
   await skip(page);
-  await button(page, "不備の印").click();
+  await button(page, "不備").click();
   await expect(button(page, "印を付けた")).toBeVisible();
   await expect(page.getByLabel("不正解の数", { exact: true })).toHaveText("1");
   expect(await countAnswers()).toBe(1);
   await next(page);
   await expect(
-    page.getByText("数える問題がありませんでした（すべてに不備の印）"),
+    page.getByText("数える問題がありませんでした（すべて不備）"),
   ).toBeVisible();
 });
 
-test("答える前の不備の印を保存できなかったら、帯と「もう一度保存する」を出して進まず、押すと次に進む", async ({
+test("答える前の不備を保存できなかったら、帯と「もう一度保存する」を出して進まず、押すと次に進む", async ({
   page,
 }) => {
   await startDecorators(page);
   await failActions(page);
-  await button(page, "不備の印").click();
-  await expect(saveError(page)).toHaveText(/不備の印を付けられませんでした。/);
+  await button(page, "不備").click();
+  await expect(saveError(page)).toHaveText(/不備にできませんでした。/);
   await expect(page.getByText("1 / 10", { exact: true })).toBeVisible();
 
   await page.unrouteAll();
@@ -1074,20 +1074,20 @@ test("答える前の不備の印を保存できなかったら、帯と「も�
   await expect(page.getByText("2 / 10", { exact: true })).toBeVisible();
   await expect(saveError(page)).toHaveCount(0);
   await expect(
-    page.getByText("に不備の印を付けました。記録せずに次へ進みました。"),
+    page.getByText("を不備にしました。記録せずに次へ進みました。"),
   ).toBeVisible();
 });
 
-test("解説を見ているときに不備の印を保存できなかったら、解説の下に帯を出し、次の問題に進むと消える", async ({
+test("解説を見ているときに不備を保存できなかったら、解説の下に帯を出し、次の問題に進むと消える", async ({
   page,
 }) => {
   await startDecorators(page);
   await answer(page, "A");
   await button(page, "解説を見る").click();
   await failActions(page);
-  await button(page, "不備の印").click();
-  await expect(saveError(page)).toHaveText(/不備の印を付けられませんでした。/);
-  await expect(button(page, "不備の印")).toBeVisible();
+  await button(page, "不備").click();
+  await expect(saveError(page)).toHaveText(/不備にできませんでした。/);
+  await expect(button(page, "不備")).toBeVisible();
 
   await page.unrouteAll();
   await next(page);

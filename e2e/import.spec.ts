@@ -139,7 +139,7 @@ test("誤りがあると、誤りの数と一覧を出し、何も取り込ま�
   );
 
   await expect(page.getByRole("main").getByRole("alert")).toHaveText(
-    "4 件の不備が python-decorators.json にあります。何も取り込んでいません。",
+    "4 件の誤りが python-decorators.json にあります。何も取り込んでいません。",
   );
   await expect(page).toHaveScreenshot("import-errors.png", { fullPage: true });
 

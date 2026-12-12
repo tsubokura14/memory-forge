@@ -152,7 +152,7 @@ async function openManage(page: Page) {
 }
 
 function flaggedButton(page: Page) {
-  return page.getByRole("button", { name: "不備の印", exact: true });
+  return page.getByRole("button", { name: "不備", exact: true });
 }
 
 function unflag(page: Page, questionId: string) {
@@ -516,7 +516,7 @@ test("manage-flagged：flagged で印の付いた問題だけになり、Topic �
   await flaggedButton(page).click();
   await expect(rows(page)).toHaveCount(2);
   await expect(
-    page.getByRole("button", { name: "Python の不備の印を書き出す" }),
+    page.getByRole("button", { name: "Python の不備を書き出す" }),
   ).toBeVisible();
   await expect(page).toHaveScreenshot("manage-flagged.png", { fullPage: true });
 
@@ -572,7 +572,7 @@ test("export flagged で、Topic で絞っていても Subject の印の付い�
   await expect(rows(page)).toHaveCount(1);
   const download = page.waitForEvent("download");
   await page
-    .getByRole("button", { name: "Python の不備の印を書き出す" })
+    .getByRole("button", { name: "Python の不備を書き出す" })
     .click();
   const file = await download;
   expect(file.suggestedFilename()).toBe("python.json");
@@ -586,7 +586,7 @@ test("manage-flagged-empty：Subject に印がなければ、0件の表示で ex
   await openManage(page);
   await flaggedButton(page).click();
   await expect(
-    page.getByText("Python に不備の印の付いた問題はありません。"),
+    page.getByText("Python に不備の問題はありません。"),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: /書き出す$/ })).toHaveCount(0);
   await expect(page).toHaveScreenshot("manage-flagged-empty.png", {
@@ -603,10 +603,10 @@ test("flagged を Topic で絞って0件なら Topic の名前を出し、Subjec
   await expect(rows(page)).toHaveCount(2);
   await choose(page, "Topic", "Typing");
   await expect(
-    page.getByText("Typing に不備の印の付いた問題はありません。"),
+    page.getByText("Typing に不備の問題はありません。"),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Python の不備の印を書き出す" }),
+    page.getByRole("button", { name: "Python の不備を書き出す" }),
   ).toBeVisible();
 });
 
@@ -632,7 +632,7 @@ test("flagged の一覧で unflag すると行が消え、全部外すと0件の
   await expect(rows(page)).toHaveCount(1);
   await unflag(page, "c0y8u3").click();
   await expect(
-    page.getByText("Python に不備の印の付いた問題はありません。"),
+    page.getByText("Python に不備の問題はありません。"),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: /書き出す$/ })).toHaveCount(0);
 });
@@ -680,6 +680,6 @@ test("flagged の一覧で Topic を消すと、確認に Topic の全部の問�
   await expect(dropdown(page, "Topic")).toHaveText(/すべての Topic/);
   await expect(rows(page)).toHaveCount(1);
   await expect(
-    page.getByRole("button", { name: "Python の不備の印を書き出す" }),
+    page.getByRole("button", { name: "Python の不備を書き出す" }),
   ).toBeVisible();
 });

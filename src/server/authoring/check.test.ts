@@ -49,7 +49,7 @@ describe("checkQuestionFile", () => {
     expect(result).toEqual({
       ok: false,
       lines: [
-        "python-decorators.json：2 件の不備があります。",
+        "python-decorators.json：2 件の誤りがあります。",
         "  k3f9a2  correct  選択肢にありません（E）。",
         "  b2c4d6  text  ありません。",
       ],
@@ -75,7 +75,7 @@ describe("checkQuestionFile", () => {
     expect(result).toEqual({
       ok: false,
       lines: [
-        "python-decorators.json：1 件の不備があります。",
+        "python-decorators.json：1 件の誤りがあります。",
         "  k3f9a2  id  ほかのファイル（python.json）と ID が重なっています。",
       ],
     });
@@ -93,7 +93,7 @@ describe("checkQuestionFile", () => {
       ],
     );
     expect(result.lines).toEqual([
-      "python-decorators.json：1 件の不備があります。",
+      "python-decorators.json：1 件の誤りがあります。",
       "  k3f9a2  correct  選択肢にありません（E）。",
     ]);
   });
