@@ -48,7 +48,7 @@ export function ManageView({
   // 印を外せなかった問題の ID。もう一度外せたときと、選び方を変えたときに消す
   const [unflagFailed, setUnflagFailed] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<Deleting | null>(null);
-  // 消している間（返事が来て、組み立て直した一覧が出るまで）は、やめると削除するを押せず、Esc でも閉じない
+  // 消している間（返事が来て、組み立て直した一覧が出るまで）は、やめると削除するを押せず、Esc でも外側を押しても閉じない
   const [deletePending, startDelete] = useTransition();
   // 「削除できませんでした。」の帯。開き直したときと、もう一度削除するを押したときに消す
   const [deleteFailed, setDeleteFailed] = useState(false);
