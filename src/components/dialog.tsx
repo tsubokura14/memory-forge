@@ -62,7 +62,7 @@ export function Dialog({
         // 押しはじめと離したところの両方が外側のときだけ閉じる（中の文字を選んで外まで引きずったときに閉じないため）
         if (pressedOutside.current && isOutside(event)) onCancel();
       }}
-      className="m-auto w-full max-w-sm rounded-md border border-border bg-bg p-5 text-text shadow-popover backdrop:bg-overlay"
+      className="inset-x-4 m-auto w-auto max-w-sm rounded-md border border-border bg-bg p-5 text-text shadow-popover backdrop:bg-overlay"
     >
       <h2 id={titleId} className="text-lg font-bold">
         {title}
