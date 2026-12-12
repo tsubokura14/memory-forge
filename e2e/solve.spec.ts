@@ -349,7 +349,7 @@ test("setup-many：Topic が多いと、行が続く。スマホの幅では、�
   });
 });
 
-test("スマホの幅では、Topic の一覧を送っても All の行が一覧の下に残り、最後の Topic まで選べる", async ({
+test("スマホの幅では、選ばれている All の行が開いたときに見え、Topic の一覧と一緒に送られる", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 664 });
@@ -357,14 +357,12 @@ test("スマホの幅では、Topic の一覧を送っても All の行が一覧
   const list = topicList(page);
   const all = page.getByRole("radio", { name: "All" });
   const last = page.getByRole("radio", { name: "Topic 30" });
-  const before = await all.boundingBox();
+  await expect(all).toBeChecked();
   await expect(all).toBeInViewport({ ratio: 1 });
   await expect(last).not.toBeInViewport();
 
   await list.evaluate((e) => e.scrollTo(0, e.scrollHeight));
-  await expect(last).toBeInViewport({ ratio: 1 });
-  expect(await all.boundingBox()).toEqual(before);
-
+  await expect(all).not.toBeInViewport();
   await last.click();
   await expect(last).toBeChecked();
   expect(await page.evaluate(() => window.scrollY)).toBe(0);

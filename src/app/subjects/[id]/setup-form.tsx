@@ -73,17 +73,18 @@ export function SetupForm({
           label="Topic"
           fitScreen
           options={[
-            ...setup.topics.map((t) => ({
-              value: t.name,
-              label: t.name,
-              ...masteryParts(t),
-            })),
+            // 最初に選ばれているので、スマホの幅で一覧を送らなくても見えるように、一番上に置く
             {
               value: null,
               label: "All",
               strong: true,
               ...masteryParts(topicStats(setup.topics, null)),
             },
+            ...setup.topics.map((t) => ({
+              value: t.name,
+              label: t.name,
+              ...masteryParts(t),
+            })),
           ]}
           value={topic}
           onChange={(value) => onChange({ ...choices, topic: value })}
