@@ -135,36 +135,34 @@ export function SetupForm({
             </p>
           )}
           {start.notice === "unanswered-lowest" && (
-            <p className="text-xs text-warning">
-              未出題の問題は、苦手な順では出せません。
-            </p>
+            <Warning>未出題の問題は、苦手な順では出せません。</Warning>
           )}
           {start.notice === "no-unanswered" && (
-            <p className="text-xs text-warning">
+            <Warning>
               {scope}{" "}
               にはまだ解いていない問題がないので、出せる問題がありません。
-            </p>
+            </Warning>
           )}
           {start.notice === "no-answered" && (
-            <p className="text-xs text-warning">
+            <Warning>
               {scope} にはまだ解いた問題がないので、出せる問題がありません。
-            </p>
+            </Warning>
           )}
           {start.notice === "no-wrong" && (
-            <p className="text-xs text-warning">
+            <Warning>
               {scope} には最後に間違えた問題がないので、出せる問題がありません。
-            </p>
+            </Warning>
           )}
           {start.notice === "unanswered" && (
-            <p className="text-xs text-warning">
+            <Warning>
               {scope} にはまだ解いた問題がないので、苦手な順では出せません。
-            </p>
+            </Warning>
           )}
           {start.notice === "flagged" && (
-            <p className="text-xs text-warning">
+            <Warning>
               {scope} の {stats.flagged}{" "}
               問すべてに不備があるので、出せる問題がありません。
-            </p>
+            </Warning>
           )}
           {failed && (
             <Banner
@@ -188,6 +186,11 @@ export function SetupForm({
       </div>
     </div>
   );
+}
+
+// 選び方のせいで解きはじめられないときの注意書き
+function Warning({ children }: { children: React.ReactNode }) {
+  return <p className="text-xs text-warning">{children}</p>;
 }
 
 // 行の名前の下の線と数（印の数つき）と、右の %

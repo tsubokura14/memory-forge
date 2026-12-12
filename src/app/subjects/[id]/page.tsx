@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Banner } from "@/components/banner";
+import { LoadingRows } from "@/components/loading-rows";
 import { PageHeader } from "@/components/page-header";
 import { RetryButton } from "@/components/retry-button";
 import { getSetup, type Setup } from "@/server/solve/setup";
@@ -50,17 +51,7 @@ function SetupSkeleton() {
           <span className="block h-7 w-32 animate-pulse rounded-sm bg-surface" />
         }
       />
-      <div
-        data-testid="setup-loading"
-        className="flex animate-pulse flex-col gap-2"
-      >
-        {Array.from({ length: 6 }, (_, i) => (
-          <div
-            key={i}
-            className="h-14 rounded-md border border-border bg-surface"
-          />
-        ))}
-      </div>
+      <LoadingRows testId="setup-loading" count={6} height="h-14" />
     </SetupScreen>
   );
 }

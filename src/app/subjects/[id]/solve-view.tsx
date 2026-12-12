@@ -6,16 +6,20 @@ import { useState } from "react";
 import { useBackGuard } from "@/components/back-guard";
 import { Banner } from "@/components/banner";
 import { Button } from "@/components/button";
-import { Choice, type ChoiceMark } from "@/components/choice";
 import { Dialog } from "@/components/dialog";
-import { RichText } from "@/components/rich-text";
 import { RootMark } from "@/components/root-mark";
 import { SolveBar } from "@/components/solve-bar";
-import { choiceLetter } from "@/server/import/validate";
 import type { AnswerResult } from "@/server/solve/answer";
 import type { Outcome, Review } from "@/server/solve/result";
 import type { SolveQuestion } from "@/server/solve/start";
 import { answerAction, flagAction } from "./actions";
+import {
+  Explanation,
+  QuestionBody,
+  QuestionMeta,
+  type View,
+  ViewToggle,
+} from "./question-view";
 
 // 保存できなかった操作。「もう一度保存する」は同じ中身で送り直す（selected は、何も選ばずに答え合わせしたら空）
 type Failed = { kind: "submit"; selected: string[] } | { kind: "flag" };
@@ -37,7 +41,7 @@ export function SolveView({
   const [selected, setSelected] = useState<string[]>([]);
   // null の間は、まだ答えていない
   const [result, setResult] = useState<AnswerResult | null>(null);
-  const [view, setView] = useState<"question" | "explanation">("question");
+  const [view, setView] = useState<View>("question");
   // 答えを送っている間は、下のボタンを押せない（二重に記録しないため）
   const [busy, setBusy] = useState(false);
   // 帯を出している間も、選び直し・submit・flag はできる。送る操作のどれかが通るか、次の問題に進むと消す
@@ -51,7 +55,6 @@ export function SolveView({
   const [notice, setNotice] = useState<string | null>(null);
 
   const question = questions[index];
-  const multiple = question.type === "multiple";
   const last = index === questions.length - 1;
 
   // 答える前の flag は、足したばかりの結果がまだ outcomes に入っていないので、渡して使う
@@ -70,7 +73,7 @@ export function SolveView({
 
   function toggle(letter: string) {
     setNotice(null);
-    if (!multiple) {
+    if (question.type !== "multiple") {
       setSelected([letter]);
       return;
     }
@@ -183,12 +186,7 @@ export function SolveView({
             </span>
           </Banner>
         )}
-        <div className="flex items-center gap-2 text-xs text-muted">
-          <span className="rounded-sm bg-surface px-1.5 py-0.5">
-            {multiple ? "すべて選ぶ" : "1つ選ぶ"}
-          </span>
-          <span>{question.topic}</span>
-          <span>{question.questionId}</span>
+        <QuestionMeta question={question}>
           {/* flagged のあとは押しても何もしない（Solve では外せないため）。押せない見た目にはしない */}
           <Button
             variant={flagged ? "flagged" : "flag"}
@@ -200,54 +198,19 @@ export function SolveView({
             <Icon name="flag" className="text-base leading-none" />
             {flagged ? "印を付けた" : "不備"}
           </Button>
-        </div>
+        </QuestionMeta>
         {view === "explanation" && result ? (
-          <>
-            <section className="flex flex-col gap-2 rounded-md border border-border bg-bg p-4">
-              <h2 className="text-xs text-muted">解説</h2>
-              <RichText html={result.explanationHtml} body="explanation" />
-            </section>
-            {failedBanner}
-          </>
+          <Explanation html={result.explanationHtml} />
         ) : (
-          <>
-            <RichText html={question.textHtml} body="question" />
-            {result && (
-              <ResultBanner correct={result.correct} answer={result.answer} />
-            )}
-            <div className="flex items-center gap-3 text-xs text-muted">
-              <span>
-                {multiple
-                  ? "当てはまるものをすべて選んでください"
-                  : "1つ選んでください"}
-              </span>
-              <span className="h-px flex-1 bg-border" />
-            </div>
-            <div className="flex flex-col gap-2">
-              {question.choicesHtml.map(({ html, hasCode }, i) => {
-                const letter = choiceLetter(i);
-                return (
-                  <Choice
-                    key={letter}
-                    letter={letter}
-                    html={html}
-                    hasCode={hasCode}
-                    multiple={multiple}
-                    selected={selected.includes(letter)}
-                    mark={
-                      result
-                        ? markOf(letter, result.answer, selected)
-                        : undefined
-                    }
-                    disabled={result !== null || busy}
-                    onClick={() => toggle(letter)}
-                  />
-                );
-              })}
-            </div>
-            {failedBanner}
-          </>
+          <QuestionBody
+            question={question}
+            selected={selected}
+            result={result}
+            disabled={result !== null || busy}
+            onToggle={toggle}
+          />
         )}
+        {failedBanner}
       </main>
       {/* fixed でなく sticky にして、問題が長いときも、最後の選択肢がバーの下に隠れないようにする */}
       <div className="sticky bottom-0 border-t border-border bg-bg">
@@ -255,15 +218,7 @@ export function SolveView({
           {result ? (
             <div className="flex gap-2">
               <div className="flex-1">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  onClick={() =>
-                    setView(view === "question" ? "explanation" : "question")
-                  }
-                >
-                  {view === "question" ? "解説を見る" : "問題に戻る"}
-                </Button>
+                <ViewToggle view={view} onChange={setView} />
               </div>
               <div className="flex-1">
                 {/* 印を送っている間に進むと、次の問題の結果を置き換えてしまう */}
@@ -340,36 +295,6 @@ function outcomeOf(
     correctBefore: question.correctBefore,
     review,
   };
-}
-
-// 答えたあとの選択肢の見え方。Solve と見直し（review-view.tsx）で使う
-export function markOf(
-  letter: string,
-  answer: string[],
-  selected: string[],
-): ChoiceMark {
-  const isAnswer = answer.includes(letter);
-  const isSelected = selected.includes(letter);
-  if (isAnswer) return isSelected ? "hit" : "missed";
-  return isSelected ? "wrong" : null;
-}
-
-// 正解は success の「正解」、不正解は danger の「不正解。答えは B」（複数選択は「A, B」）
-export function ResultBanner({
-  correct,
-  answer,
-}: {
-  correct: boolean;
-  answer: string[];
-}) {
-  return (
-    <Banner tone={correct ? "success" : "danger"}>
-      <span className="flex items-center gap-1">
-        <Icon name={correct ? "check" : "x"} className="text-base" />
-        <span>{correct ? "正解" : `不正解。答えは ${answer.join(", ")}`}</span>
-      </span>
-    </Banner>
-  );
 }
 
 // docs/ui.md の「読み込み中」。問題の上の行・問題文・コード・選択肢の形の枠を点滅させる
