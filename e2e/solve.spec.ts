@@ -1248,6 +1248,42 @@ test("solve-quit：やめるで確かめのダイアログを出す。「続け�
   await expect(page.getByRole("radio", { name: "Decorators" })).toBeChecked();
 });
 
+test("やめるの確かめは、外側を押すと閉じて後ろの選択肢は押されず、中を押しても中と外にまたがって引きずっても閉じない", async ({
+  page,
+}) => {
+  await toFourth(page);
+  const dialog = page.getByRole("dialog");
+  await choice(page, "C").scrollIntoViewIfNeeded();
+  const behind = (await choice(page, "C").boundingBox())!;
+  // ダイアログの左の外で、選択肢 C の上
+  const outside = { x: behind.x + 20, y: behind.y + behind.height / 2 };
+  await page.getByRole("button", { name: "やめる" }).click();
+  await expect(dialog).toBeVisible();
+  const box = (await dialog.boundingBox())!;
+  expect(outside.x).toBeLessThan(box.x);
+  // 部品の上ではない、ダイアログの内側の余白
+  const inside = { x: box.x + 8, y: box.y + 8 };
+
+  await page.mouse.click(inside.x, inside.y);
+  await expect(dialog).toBeVisible();
+  for (const [from, to] of [
+    [inside, outside],
+    [outside, inside],
+  ]) {
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(to.x, to.y);
+    await page.mouse.up();
+    await expect(dialog).toBeVisible();
+  }
+
+  await page.mouse.click(outside.x, outside.y);
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText("4 / 10", { exact: true })).toBeVisible();
+  await expect(choice(page, "B")).toHaveAttribute("aria-pressed", "true");
+  await expect(choice(page, "C")).toHaveAttribute("aria-pressed", "false");
+});
+
 test("問題を読めなかったら、Setup のまま帯と retry を出し、retry で始められる", async ({
   page,
 }) => {

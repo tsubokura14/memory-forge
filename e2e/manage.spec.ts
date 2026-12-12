@@ -362,7 +362,7 @@ function dialog(page: Page) {
   return page.getByRole("dialog");
 }
 
-test("manage-delete-subject：cancel と Esc ではそのまま、delete で消えて次の Subject になる", async ({
+test("manage-delete-subject：cancel と Esc と外側ではそのまま、delete で消えて次の Subject になる", async ({
   page,
 }) => {
   await resetPython();
@@ -376,6 +376,9 @@ test("manage-delete-subject：cancel と Esc ではそのまま、delete で消�
   });
 
   await page.keyboard.press("Escape");
+  await expect(dialog(page)).toBeHidden();
+  await page.getByRole("button", { name: "科目を削除" }).click();
+  await page.mouse.click(5, 300);
   await expect(dialog(page)).toBeHidden();
   await page.getByRole("button", { name: "科目を削除" }).click();
   await dialog(page).getByRole("button", { name: "やめる" }).click();
@@ -478,7 +481,7 @@ test("1問を消して今のページが空になったら、前のページを�
   await expect(page.getByText("50問中 1–50")).toBeVisible();
 });
 
-test("消している間は cancel と delete を押せず、Esc でも閉じない", async ({
+test("消している間は cancel と delete を押せず、Esc でも外側を押しても閉じない", async ({
   page,
 }) => {
   await resetPython();
@@ -498,7 +501,11 @@ test("消している間は cancel と delete を押せず、Esc でも閉じな
   await expect(
     dialog(page).getByRole("button", { name: "やめる" }),
   ).toBeDisabled();
+  // ブラウザは、操作のないまま続けた2回目の Esc を止めさせないことがあるので、2回押す
   await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(dialog(page)).toBeVisible();
+  await page.mouse.click(5, 300);
   await expect(dialog(page)).toBeVisible();
 });
 
