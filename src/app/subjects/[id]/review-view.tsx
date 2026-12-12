@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useBackGuard } from "@/components/back-guard";
 import { Button } from "@/components/button";
 import { Choice } from "@/components/choice";
 import { Icon } from "@/components/icons";
@@ -20,6 +21,7 @@ export function ReviewView({
 }) {
   const [view, setView] = useState<"question" | "explanation">("question");
   const { question, selected, answer, explanationHtml } = missed.review;
+  useBackGuard(true, onBack);
   const multiple = question.type === "multiple";
   return (
     <div className="flex min-h-screen flex-col">

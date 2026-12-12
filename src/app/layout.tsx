@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Noto_Sans_JP, Noto_Serif_JP } from "next/font/google";
+import { BackGuardListener } from "@/components/back-guard";
 import { themeScript } from "@/components/theme";
 import { readAppColors } from "@/server/app-colors";
 import "@/styles/globals.css";
@@ -54,7 +55,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
       </head>
-      <body className="bg-bg font-ui text-text">{children}</body>
+      <body className="bg-bg font-ui text-text">
+        <BackGuardListener />
+        {children}
+      </body>
     </html>
   );
 }

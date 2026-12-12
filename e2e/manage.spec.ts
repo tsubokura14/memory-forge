@@ -735,7 +735,7 @@ test("削除の確認で「戻る」を押すと閉じるだけで、閉じて�
   await page.evaluate(async () => {
     const press = async (name: string) => {
       [...document.querySelectorAll("button")]
-        .find((b) => b.textContent === name)!
+        .find((b) => (b.ariaLabel ?? b.textContent) === name)!
         .click();
       // React が描き直すのを待つ
       await new Promise<void>((resolve) => queueMicrotask(resolve));

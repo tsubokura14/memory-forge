@@ -2,6 +2,7 @@
 
 import { Icon } from "@/components/icons";
 import { useState, useTransition } from "react";
+import { useBackGuard } from "@/components/back-guard";
 import { Banner } from "@/components/banner";
 import { Button } from "@/components/button";
 import { Dialog } from "@/components/dialog";
@@ -106,6 +107,7 @@ export function ManageView({
   function closeDelete() {
     if (!deletePending) setDeleting(null);
   }
+  useBackGuard(deleting !== null, closeDelete);
 
   function confirmDelete() {
     if (!deleting) return;

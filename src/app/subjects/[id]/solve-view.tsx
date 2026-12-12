@@ -3,6 +3,7 @@
 import { Icon } from "@/components/icons";
 import { unstable_rethrow } from "next/navigation";
 import { useState } from "react";
+import { useBackGuard } from "@/components/back-guard";
 import { Banner } from "@/components/banner";
 import { Button } from "@/components/button";
 import { Choice, type ChoiceMark } from "@/components/choice";
@@ -141,6 +142,12 @@ export function SolveView({
     if (failed?.kind === "submit") submit(failed.selected);
     else flag();
   }
+
+  // ダイアログが開いていれば閉じるだけ。どれも開いていなければ、移らずに「途中でやめますか？」を出す
+  useBackGuard(true, () => {
+    if (confirming) setConfirming(false);
+    else setQuitting(!quitting);
+  });
 
   const failedBanner = failed && (
     <Banner
