@@ -10,7 +10,7 @@ import { Dialog } from "@/components/dialog";
 import { RichText } from "@/components/rich-text";
 import { SolveBar } from "@/components/solve-bar";
 import { choiceLetter } from "@/server/import/validate";
-import type { AnswerResult } from "@/server/solve/answer";
+import type { SkipResult } from "@/server/solve/answer";
 import type { Outcome, Review } from "@/server/solve/result";
 import type { SolveQuestion } from "@/server/solve/start";
 import { answerAction, flagAction, skipAction } from "./actions";
@@ -19,7 +19,10 @@ import { answerAction, flagAction, skipAction } from "./actions";
 type Failed =
   { kind: "submit"; selected: string[] } | { kind: "skip" } | { kind: "flag" };
 
-// 1問ずつ解く。最後の問題の「結果を見る」・飛ばす・答える前の不備の印で onComplete（1問ずつの結果を渡す）、やめるのダイアログの「やめる」で onQuit
+// 答え合わせか飛ばすの結果。どちらのあとも、同じ画面で答えと解説を見せる
+type Result = SkipResult & { outcome: "correct" | "incorrect" | "skipped" };
+
+// 1問ずつ解く。最後の問題の「結果を見る」・答える前の不備の印で onComplete（1問ずつの結果を渡す）、やめるのダイアログの「やめる」で onQuit
 export function SolveView({
   questions,
   onComplete,
@@ -34,8 +37,8 @@ export function SolveView({
   // 保存できた答えだけを足す（保存できなかった操作は数えない）
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
-  // 答え合わせの結果。null の間は、まだ答えていない
-  const [result, setResult] = useState<AnswerResult | null>(null);
+  // null の間は、まだ答えても飛ばしてもいない
+  const [result, setResult] = useState<Result | null>(null);
   const [view, setView] = useState<"question" | "explanation">("question");
   // 答えを送っている間は、下のボタンを押せない（二重に記録しないため）
   const [busy, setBusy] = useState(false);
@@ -51,7 +54,7 @@ export function SolveView({
   const multiple = question.type === "multiple";
   const last = index === questions.length - 1;
 
-  // skip と答える前の flag は、足したばかりの結果がまだ outcomes に入っていないので、渡して使う
+  // 答える前の flag は、足したばかりの結果がまだ outcomes に入っていないので、渡して使う
   function advance(done = outcomes) {
     if (last) {
       onComplete(done);
@@ -86,10 +89,11 @@ export function SolveView({
       const answered = await answerAction(question.id, answer);
       setSelected(answer);
       setFailed(null);
-      setResult(answered);
+      const outcome = answered.correct ? "correct" : "incorrect";
+      setResult({ ...answered, outcome });
       setOutcomes([
         ...outcomes,
-        outcomeOf(question, answered.correct ? "correct" : "incorrect", {
+        outcomeOf(question, outcome, {
           question,
           selected: answer,
           answer: answered.answer,
@@ -114,9 +118,11 @@ export function SolveView({
     setBusy(true);
     try {
       const skipped = await skipAction(question.id);
+      setSelected([]);
       setFailed(null);
+      setResult({ ...skipped, outcome: "skipped" });
       setCounts((c) => ({ ...c, wrong: c.wrong + 1 }));
-      const done = [
+      setOutcomes([
         ...outcomes,
         outcomeOf(question, "skipped", {
           question,
@@ -124,9 +130,7 @@ export function SolveView({
           answer: skipped.answer,
           explanationHtml: skipped.explanationHtml,
         }),
-      ];
-      setOutcomes(done);
-      advance(done);
+      ]);
     } catch (error) {
       unstable_rethrow(error);
       setFailed({ kind: "skip" });
@@ -136,7 +140,7 @@ export function SolveView({
   }
 
   // 答える前は、答えていないので記録も上の数も増やさず、次の問題に進む（問題の誤りは、解いた人の間違いではないため）。
-  // 答えたあとは、その問題の結果だけを flagged に置き換え、上の数と記録はそのままにする
+  // 答えたあと（飛ばしたあとも）は、その問題の結果だけを flagged に置き換え、上の数と記録はそのままにする
   async function flag() {
     setNotice(null);
     setBusy(true);
@@ -230,10 +234,7 @@ export function SolveView({
           <>
             <RichText html={question.textHtml} body="question" />
             {result && (
-              <ResultBanner
-                outcome={result.correct ? "correct" : "incorrect"}
-                answer={result.answer}
-              />
+              <ResultBanner outcome={result.outcome} answer={result.answer} />
             )}
             <div className="flex items-center gap-3 text-xs text-muted">
               <span>
@@ -371,7 +372,7 @@ export function markOf(
 }
 
 // 正解は success の「正解」、不正解は danger の「不正解。答えは B」（複数選択は「A, B」）。
-// 飛ばした問題（見直しだけで出す）は danger の「飛ばしました。答えは A, B」
+// 飛ばした問題は danger の「飛ばしました。答えは A, B」
 export function ResultBanner({
   outcome,
   answer,
