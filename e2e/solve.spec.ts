@@ -972,7 +972,7 @@ test("飛ばすを保存できなかったら、同じ帯を出して進まず�
   await button(page, "もう一度保存する").click();
   await expect(page.getByText("飛ばしました。答えは A")).toBeVisible();
   await expect(page.getByLabel("不正解の数", { exact: true })).toHaveText("1");
-  await expect(saveError(page)).toHaveCount(0);
+  await expect(page.getByText("答えを保存できませんでした。")).toHaveCount(0);
 });
 
 test("solve-flagged：答える前に不備の印を付けると、記録せず、数を増やさずに次の問題に進み、知らせは次の操作で消える", async ({
