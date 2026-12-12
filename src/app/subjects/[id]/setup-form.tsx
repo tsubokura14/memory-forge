@@ -117,7 +117,7 @@ export function SetupForm({
               <Icon name="flag" className="text-sm leading-none" />
               {stats.flagged}
             </span>{" "}
-            問は不備の印があるので出しません
+            問は不備があるので出しません
           </p>
         )}
         {start.notice === "few" && (
@@ -153,7 +153,7 @@ export function SetupForm({
         {start.notice === "flagged" && (
           <p className="text-xs text-warning">
             {scope} の {stats.flagged}{" "}
-            問すべてに不備の印があるので、出せる問題がありません。
+            問すべてに不備があるので、出せる問題がありません。
           </p>
         )}
         {failed && (

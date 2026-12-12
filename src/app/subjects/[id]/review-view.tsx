@@ -10,7 +10,7 @@ import type { MissedQuestion } from "@/server/solve/result";
 import { markOf, ResultBanner } from "./solve-view";
 
 // 間違えた問題の見直し。その回で答えたときの、答えたあとの Solve の見た目で出す。記録は送らない。
-// 進み具合・不備の印・次の問題へは出さない（解いている回と見分け、戻り先を「結果に戻る」だけにするため）
+// 進み具合・不備・次の問題へは出さない（解いている回と見分け、戻り先を「結果に戻る」だけにするため）
 export function ReviewView({
   missed,
   onBack,

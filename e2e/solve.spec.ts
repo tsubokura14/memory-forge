@@ -76,9 +76,7 @@ test("setup-default：印の付いた問題があると、除いたことを sta
     python.map((q) => (q.id === "dec1" ? { ...q, flagged: true } : q)),
     pythonAnswers,
   );
-  await expect(
-    page.getByText("問は不備があるので出しません"),
-  ).toBeVisible();
+  await expect(page.getByText("問は不備があるので出しません")).toBeVisible();
   await expect(page.getByRole("radio", { name: "All" })).toBeChecked();
   await expect(segment(page, "対象", "すべて")).toBeChecked();
   await expect(segment(page, "順番", "順番どおり")).toBeChecked();
@@ -107,9 +105,7 @@ test("setup-none：Topic の問題が全部印付きだと、理由を出し、s
       "Typing の 8 問すべてに不備があるので、出せる問題がありません。",
     ),
   ).toBeVisible();
-  await expect(page.getByText("問は不備があるので出しません")).toHaveCount(
-    0,
-  );
+  await expect(page.getByText("問は不備があるので出しません")).toHaveCount(0);
   await expect(start(page)).toHaveText("解きはじめる");
   await expect(start(page)).toBeDisabled();
   await expect(page).toHaveScreenshot("setup-none.png", { fullPage: true });

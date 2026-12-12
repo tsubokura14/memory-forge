@@ -22,7 +22,7 @@ type Failed =
 // 答え合わせか飛ばすの結果。どちらのあとも、同じ画面で答えと解説を見せる
 type Result = SkipResult & { outcome: "correct" | "incorrect" | "skipped" };
 
-// 1問ずつ解く。最後の問題の「結果を見る」・答える前の不備の印で onComplete（1問ずつの結果を渡す）、やめるのダイアログの「やめる」で onQuit
+// 1問ずつ解く。最後の問題の「結果を見る」・答える前の不備で onComplete（1問ずつの結果を渡す）、やめるのダイアログの「やめる」で onQuit
 export function SolveView({
   questions,
   onComplete,
@@ -180,7 +180,7 @@ export function SolveView({
       }
     >
       {failed.kind === "flag"
-        ? "不備の印を付けられませんでした。"
+        ? "不備にできませんでした。"
         : "答えを保存できませんでした。"}
     </Banner>
   );
@@ -200,7 +200,7 @@ export function SolveView({
           <Banner tone="warning">
             <span className="flex items-center gap-1">
               <Icon name="flag" className="text-base leading-none" />
-              <span>{`${notice} に不備の印を付けました。記録せずに次へ進みました。`}</span>
+              <span>{`${notice} を不備にしました。記録せずに次へ進みました。`}</span>
             </span>
           </Banner>
         )}
@@ -219,7 +219,7 @@ export function SolveView({
             onClick={flagged ? undefined : flag}
           >
             <Icon name="flag" className="text-base leading-none" />
-            {flagged ? "印を付けた" : "不備の印"}
+            {flagged ? "印を付けた" : "不備"}
           </Button>
         </div>
         {view === "explanation" && result ? (

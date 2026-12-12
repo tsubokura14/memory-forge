@@ -142,7 +142,7 @@ export function ManageView({
         {!(selected.flagged && flaggedTotal === 0) && (
           <Button variant="outline" onClick={exportSubject}>
             {selected.flagged
-              ? `${subjectName} の不備の印を書き出す`
+              ? `${subjectName} の不備を書き出す`
               : `${subjectName} を書き出す`}
           </Button>
         )}
@@ -237,7 +237,7 @@ export function ManageView({
             }
           >
             <Icon name="flag" className="text-base leading-none" />
-            不備の印
+            不備
           </Button>
         </div>
 
@@ -264,7 +264,7 @@ export function ManageView({
         ) : selected.total === 0 ? (
           // 問題が0問の Subject はないので、0件になるのは flagged の一覧だけ
           <EmptyState
-            title={`${selected.topic ?? subjectName} に不備の印の付いた問題はありません。`}
+            title={`${selected.topic ?? subjectName} に不備の問題はありません。`}
           />
         ) : (
           <>

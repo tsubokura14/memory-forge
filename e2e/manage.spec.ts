@@ -571,9 +571,7 @@ test("export flagged で、Topic で絞っていても Subject の印の付い�
   await choose(page, "Topic", "Decorators");
   await expect(rows(page)).toHaveCount(1);
   const download = page.waitForEvent("download");
-  await page
-    .getByRole("button", { name: "Python の不備を書き出す" })
-    .click();
+  await page.getByRole("button", { name: "Python の不備を書き出す" }).click();
   const file = await download;
   expect(file.suggestedFilename()).toBe("python.json");
   expect((await readJson(file)).questions).toHaveLength(2);
