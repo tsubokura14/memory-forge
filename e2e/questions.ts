@@ -4,7 +4,7 @@ import { withVerifyFull } from "../src/server/db/connection-url";
 import * as schema from "../src/server/db/schema";
 import { FIXED_NOW } from "./fixtures";
 
-// 画面のテストで、test（CI では ci）のデータベースの Subject と問題を入れ直す。
+// 画面のテストで、test（CI では使い捨て）のデータベースの Subject と問題を入れ直す。
 // 状態は、テストの前に決まったデータを入れて作る（docs/design.md の「画面の画像を撮る・比べる仕組み」）
 
 export type TestQuestion = {

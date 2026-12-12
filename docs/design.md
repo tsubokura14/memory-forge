@@ -107,26 +107,32 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 | 確かめ用の公開（Vercel の Preview） | `preview/<Git のブランチ名>`（連携が公開ごとに作る） | 連携がその公開だけに入れる |
 | 手元の開発（`npm run dev`） | `dev` | `.env.local` |
 | 手元のテスト（Vitest、Playwright、画面を撮る） | `test` | `.env.test` |
-| CI | `ci` | GitHub の Secret `DATABASE_URL` |
+| CI | なし（ジョブごとの使い捨ての PostgreSQL。下の「CI の使い捨てのデータベース」） | `.github/workflows/ci.yml` |
 
-- すべてのブランチは、自分の Neon のアカウントの同じ1つのプロジェクトにある。Vercel とは、Vercel の Marketplace から入れた「Neon が管理する Vercel 連携」でつなぐ
+- Neon のブランチはすべて、自分の Neon のアカウントの同じ1つのプロジェクトにある。Vercel とは、Vercel の Marketplace から入れた「Neon が管理する Vercel 連携」でつなぐ
 - Neon のプロジェクトはシンガポール（AWS `ap-southeast-1`）にあり、Vercel の関数も同じシンガポール（`sin1`）で動かす（`vercel.json` の `regions`。本番と確かめ用の公開の両方）
   - 理由：画面を開くたびに、proxy のセッションの確かめと画面のデータで、関数から DB へ何度も問い合わせる。関数と DB が離れていると、問い合わせのたびに遠くを往復して、どの画面も遅くなるため（#142。既定の米国東部では、1往復に約200ms かかっていた）
   - 前提（崩れたら見直す）：Neon のプロジェクトの場所を変えたら、`regions` も同じ場所に合わせ直す。関数を置く場所は1か所だけ
-- `dev`・`test`・`ci` は、Neon の画面で main から作ったブランチ。テストは自分で入れたデータだけを使い、始める前に表を空にする（main から写した本番のデータを当てにしない）
+- `dev`・`test` は、Neon の画面で main から作ったブランチ。テストは自分で入れたデータだけを使い、始める前に表を空にする（main から写した本番のデータを当てにしない）
   - Vitest は、テストのファイルを並べずに1つずつ動かす（`vitest.config.mts` の `fileParallelism: false`）。データベースを使うファイルどうしが、同じデータベースの表を互いに空にしてぶつかるため
 - Preview のブランチは、Git のブランチが消えたあと、次の Preview の公開のときに連携が消す（連携の「Automatically delete obsolete Neon branches」）。Git のブランチは、PR をマージすると GitHub が消す（リポジトリの「Automatically delete head branches」）
-- 前提（崩れたら見直す）：無料のプランのブランチの上限は、1つのプロジェクトに10本。main・`dev`・`test`・`ci` の4本を除いて、同時に置ける Preview は6本。1タスク = 1PR で順に進めるので超えない
+- 前提（崩れたら見直す）：無料のプランのブランチの上限は、1つのプロジェクトに10本。main・`dev`・`test` の3本を除いて、同時に置ける Preview は7本。1タスク = 1PR で順に進めるので超えない
   - Vercel の Development 用のブランチ（連携の「Create a branch for your development environment」で作る `vercel-dev`）は作らない。手元は `.env.local` の `dev` を使い、作ると上限の1本を使うため
+- CI の使い捨てのデータベース：2つのジョブ（`test・lint・typecheck` と `screens`）が、それぞれ PostgreSQL の公式イメージをジョブの中に立てる（`ci.yml` の `services`）。ジョブが終わると消える
+  - 理由：Neon につなぐと、GitHub の機械からシンガポールまでを問い合わせのたびに往復して遅い。1つのデータベースを分け合うと、ジョブを同時に動かせない
+  - `scripts/ci-database.mjs` が PostgreSQL の中で証明書を作り、それを `NODE_EXTRA_CA_CERTS` で node に渡す。CI でもほかと同じ `verify-full` のままつながり、アプリのコードに CI だけの分かれ道を作らない
+  - 版（18）と並べ方（`C.UTF-8`）は Neon と同じにする。違うと、CI だけ並び順や動きが変わりうる
+  - 接続先とパスワードは `ci.yml` にそのまま書く。ジョブの中からしか届かず、テストのデータしか入らないので、秘密の値ではない
+  - 前提（崩れたら見直す）：Neon の版や並べ方が変わったら、`ci.yml` の2つのジョブも合わせる。Neon だけの動き（接続プールなど）は CI では確かめられないので、手元のテスト（`test`）と Preview で見る
 - 接続は `pg` の接続プールと `drizzle-orm/node-postgres`（`src/server/db/client.ts`）
   - 理由：取り込みで、途中で読んで判断するトランザクションを使うため。手元・CI・本番が同じ書き方になる
 - つなぐときは、どこでも接続先の URL を `withVerifyFull`（`src/server/db/connection-url.ts`）に通し、`sslmode` を `verify-full` にする。サーバーの証明書と接続先の名前を確かめるため
-  - 通している場所：`src/server/db/client.ts`・`drizzle.config.ts`・`scripts/create-user.ts`・`e2e/global-setup.ts`・`e2e/session.ts`・`e2e/questions.ts`。新しくつなぐ場所（`new Pool()` など）を作るときも通す
+  - 通している場所：`src/server/db/client.ts`・`drizzle.config.ts`・`scripts/create-user.ts`・`e2e/global-setup.ts`・`e2e/session.ts`・`e2e/questions.ts`。新しくつなぐ場所（`new Pool()` など）を作るときも通す。例外は、証明書を作る前につなぐ `scripts/ci-database.mjs` だけ
   - 理由：本番と Preview の接続先は連携が入れ、Preview は公開のたびに作られるので、人間が URL を書き換えられない。アプリの側で置き換えれば、どこでも同じ確かめ方になる
   - 前提（崩れたら見直す）：`pg` は、URL の `sslmode` を `ssl` の設定より優先する。`pg` の大きな版を上げるときは、`verify-full` の意味が変わっていないか確かめる
 - 形の変更を当てる場所
   - 手元：`npm run db:generate` でファイルを作り、`npm run db:migrate` で `dev`・`test` に当てる
-  - CI：テストの前に `ci` に当てる（`.github/workflows/ci.yml`）
+  - CI：ジョブごとに、テストの前に空のデータベースへ最初から全部当てる（`.github/workflows/ci.yml`）
   - 本番と確かめ用の公開：Vercel のビルドの最初に当てる（`vercel.json` の `buildCommand`）。接続プールを通さない `DATABASE_URL_UNPOOLED` を使う（`drizzle.config.ts`）。当て方の決まりは「どこでも守る決まり」の「データベースの形の変更は「足す」ものにする」
 - 秘密の値は `.env.local`・`.env.test`（Git に入らない）、GitHub の Secret、Vercel にだけ置く。`.env.example` に名前だけを書く
   - データベースの接続先（`DATABASE_URL`）のほかに、ログインの cookie の署名に使う `BETTER_AUTH_SECRET` と、アプリの URL の `BETTER_AUTH_URL` を置く（GitHub の Secret は `BETTER_AUTH_SECRET` だけ。CI の URL は `ci.yml` に書く）。`BETTER_AUTH_SECRET` は置く場所ごとに別の値にする
@@ -154,8 +160,8 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 - 撮る・比べるは、Playwright 公式の Docker イメージ（`mcr.microsoft.com/playwright:v<入れた @playwright/test の版>-noble`）の中で、アプリのビルドと立ち上げも含めて行う。同じイメージにする理由は screenshots スキル
   - 手元：`npm run screens:test`・`npm run screens:update -- <画面のテストのファイル>`（`scripts/screens.mjs` が `docker run` する）
   - CI：`screens` のジョブの `container:` に同じイメージを指定する
-  - 前提（崩れたら見直す）：イメージの版は、入れた `@playwright/test` の版から決めている（`scripts/screens.mjs` と `ci.yml`）。違うと、イメージの中のブラウザと合わない
-- Playwright の `webServer` で `next build` と `next start` をし、`test`（CI では `ci`）のデータベースにつなぐ（`playwright.config.ts`）
+  - 前提（崩れたら見直す）：イメージの版は、入れた `@playwright/test` の版から決めている（`scripts/screens.mjs` と、`package-lock.json` を読む `ci.yml`）。違うと、イメージの中のブラウザと合わない
+- Playwright の `webServer` で `next build` と `next start` をし、`test`（CI では使い捨て）のデータベースにつなぐ（`playwright.config.ts`）
 - 基準の画像は `docs/specs/screens/<画面>-<状態>.png`（OS 名を入れない）
 - 撮るたびに変わるものを止める
   - 日時：ブラウザの日時を `page.clock` で固定する（`e2e/fixtures.ts`）。画像を撮るテストは、ここの `test` を使う
@@ -172,10 +178,10 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
   - Subject と問題は、テストごとに `e2e/questions.ts` の `resetQuestions` で入れ直す
   - 画面のテストは、ファイルを並べずに1つずつ動かす（`playwright.config.ts` の `workers: 1`）。並べると、ほかのファイルのテストが入れ直したデータで、撮っている画面が変わるため
 - ログインが要る画面は、テスト用のユーザーでログインした状態で撮る
-  - global setup（`e2e/global-setup.ts`）が、`test`（CI では `ci`）のデータベースの表を空にし、テスト用のユーザーを `scripts/insert-user.ts` で作り、ログインした cookie を `e2e/.auth/` に保存する。ログインが要るテストは、それを `storageState` で使う
+  - global setup（`e2e/global-setup.ts`）が、`test`（CI では使い捨て）のデータベースの表を空にし、テスト用のユーザーを `scripts/insert-user.ts` で作り、ログインした cookie を `e2e/.auth/` に保存する。ログインが要るテストは、それを `storageState` で使う
     - cookie は、`e2e/session.ts` で Better Auth の `testUtils` プラグインを付けた auth を作り、`getCookies` で作る（本物の Google の画面は通せないため）。global setup と、sign out でセッションを消すテストが使う。本番の `src/server/auth/auth.ts` には付けない
     - 前提（崩れたら見直す）：`testUtils` が作る cookie の名前と署名が、アプリの auth と同じ（同じ環境変数の `BETTER_AUTH_SECRET`・`BETTER_AUTH_URL` を読む）。合わなくなると、ログインが要る画面のテストがすべて Login に移って失敗するので気づける
-  - テスト用のユーザーのメールアドレスは、`e2e/test-user.ts` に書いた決まった値（`test`・`ci` のデータベースにだけ入る）
+  - テスト用のユーザーのメールアドレスは、`e2e/test-user.ts` に書いた決まった値（`test` と CI の使い捨てのデータベースにだけ入る）
   - 前提（崩れたら見直す）：Vitest と Playwright を同じ `test` のデータベースで同時に動かさない。どちらも始める前に表を空にするので、ぶつかる
 - サーバーで組み立てる画面（Home・Setup）の読み込み中と、読み込めなかった状態は撮らない
   - テスト用のデータベースでは、読み込みを止めたり失敗させたりできないため（ブラウザからのアクションの返事は `page.route` で止められるので、Solve の読み込み中と保存のエラーは撮る）
