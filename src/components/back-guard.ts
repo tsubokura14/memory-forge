@@ -41,7 +41,7 @@ function settle() {
   if (guard && !onGuard) {
     // 「戻る」で、後ろの画面の位置が動かないようにする。積む履歴にも引き継がれる
     window.history.scrollRestoration = "manual";
-    // URL を渡さない。Next.js は自分の状態を写すだけで、画面を組み立て直さない
+    // URL を渡さない（docs/design.md の前提）
     window.history.pushState({ backGuard: true }, "");
     onGuard = true;
   } else if (!guard && onGuard) {
@@ -85,9 +85,8 @@ function scheduleSettle() {
   queueMicrotask(settle);
 }
 
-// ルートの layout に1つだけ置く。「戻る」を、Next.js より先に受ける。
-// window で起きる popstate は、capture を付けても、登録した順に動く。Next.js は useEffect で登録するので、
-// その前に動く useLayoutEffect で登録する。useBackGuard の中で登録すると、Next.js のあとになって止められない
+// ルートの layout に1つだけ置く。「戻る」を、Next.js より先に受ける（登録の順の前提は docs/design.md）。
+// そのため useLayoutEffect で登録する。capture を付けても順は変わらず、useBackGuard の中で登録すると、Next.js のあとになって止められない
 export function BackGuardListener() {
   useLayoutEffect(() => {
     // 外さない。外して付け直すと、Next.js のあとになる（同じ関数なので、重ねて登録されることはない）

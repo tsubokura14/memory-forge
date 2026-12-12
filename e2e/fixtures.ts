@@ -19,7 +19,7 @@ export async function expectBarStays(page: Page, y: number) {
   expect((await page.getByRole("banner").boundingBox())?.y).toBe(0);
 }
 
-// 全体の画像を撮る前に、ページを一番上へ戻す。押すために送られたままだと、固定した上のバーが画像の途中に写るため
+// 全体の画像を撮る前に、ページを一番上へ戻す（docs/design.md の「画面の画像を撮る・比べる仕組み」）
 export async function scrollToTop(page: Page) {
   await page.evaluate(() => window.scrollTo(0, 0));
 }
