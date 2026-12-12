@@ -30,7 +30,7 @@ const SIZES = {
   filter: "flex items-center gap-1 px-3 py-1.5",
 };
 
-// lg の outline は、下に固定した操作の脇の操作（skip など）なので、主な操作より小さい muted の文字にする
+// lg の outline は、下に固定した操作の脇の操作（解説を見るなど）なので、主な操作より小さい muted の文字にする
 function textClass(variant: keyof typeof VARIANTS, size: keyof typeof SIZES) {
   if (variant === "deleteIcon") return "text-muted";
   if (variant === "deleteText") return "text-xs text-muted";

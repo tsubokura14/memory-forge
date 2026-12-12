@@ -1,4 +1,4 @@
-import { test as base } from "@playwright/test";
+import { expect, type Page, test as base } from "@playwright/test";
 
 // docs/design.md の「画面の画像を撮る・比べる仕組み」。ブラウザの日時と、サーバーの FIXED_NOW（playwright.config.ts）に使う
 export const FIXED_NOW = "2026-01-15T09:00:00+09:00";
@@ -11,4 +11,30 @@ export const test = base.extend({
   },
 });
 
-export { expect } from "@playwright/test";
+// ページを y まで送っても、上のバーが画面のいちばん上に残っていることを確かめる
+export async function expectBarStays(page: Page, y: number) {
+  await page.evaluate((top) => window.scrollTo(0, top), y);
+  // 送れるだけの長さがないと、残っているかがわからない
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  expect((await page.getByRole("banner").boundingBox())?.y).toBe(0);
+}
+
+// 全体の画像を撮る前に、ページを一番上へ戻す（docs/design.md の「画面の画像を撮る・比べる仕組み」）
+export async function scrollToTop(page: Page) {
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
+
+// 「戻る」を受け止める履歴（src/components/back-guard.ts）を、積み終えた・下ろし終えたところまで待つ。履歴の移動は、少しあとに終わるため
+export async function waitForBackGuard(page: Page, guarded: boolean) {
+  await expect
+    .poll(() => page.evaluate(() => window.history.state?.backGuard === true))
+    .toBe(guarded);
+}
+
+// 端末の「戻る」（ブラウザの戻る）を1回押す。guarded は、「戻る」を受け止めるところ（Solve・見直し・Manage の確認）か
+export async function pressBack(page: Page, { guarded }: { guarded: boolean }) {
+  await waitForBackGuard(page, guarded);
+  await page.goBack();
+}
+
+export { expect };

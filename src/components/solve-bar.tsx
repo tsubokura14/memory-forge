@@ -1,5 +1,5 @@
-// 解く画面の上のバー（docs/ui.md の「進み具合」）。左に「やめる」、右にここまでの正解・不正解（スキップを含む）の数と今の問題の番号。
-// 下の端の線は、終えた問題（answered。答えた・skip・答える前に印を付けた）の割合だけ伸びる。onQuit がないとき（問題の読み込み中）は、やめるを押せない
+// 解く画面の上のバー（docs/ui.md の「進み具合」）。左に「やめる」、右にここまでの正解・不正解の数と今の問題の番号。
+// 下の端の線は、終えた問題（answered。答えた・答える前に印を付けた）の割合だけ伸びる。onQuit がないとき（問題の読み込み中）は、やめるを押せない
 export function SolveBar({
   correct,
   wrong,
@@ -17,7 +17,7 @@ export function SolveBar({
 }) {
   const progress = total === 0 ? 0 : (answered / total) * 100;
   return (
-    <header className="bg-bg">
+    <header className="sticky top-0 z-20 bg-bg">
       <div className="mx-auto flex max-w-page items-center justify-between px-4 py-2">
         <button
           type="button"

@@ -15,7 +15,6 @@ export type Mastery = {
   accuracy: number | null;
 };
 
-// スキップは不正解として記録されるので、wrong に入る
 export function mastery({ total, answered, correct }: MasteryCounts): Mastery {
   return {
     correct,

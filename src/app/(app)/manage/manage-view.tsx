@@ -2,6 +2,7 @@
 
 import { Icon } from "@/components/icons";
 import { useState, useTransition } from "react";
+import { useBackGuard } from "@/components/back-guard";
 import { Banner } from "@/components/banner";
 import { Button } from "@/components/button";
 import { Dialog } from "@/components/dialog";
@@ -48,7 +49,7 @@ export function ManageView({
   // 印を外せなかった問題の ID。もう一度外せたときと、選び方を変えたときに消す
   const [unflagFailed, setUnflagFailed] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<Deleting | null>(null);
-  // 消している間（返事が来て、組み立て直した一覧が出るまで）は、やめると削除するを押せず、Esc でも閉じない
+  // 消している間（返事が来て、組み立て直した一覧が出るまで）は、やめると削除するを押せず、Esc でも外側を押しても閉じない
   const [deletePending, startDelete] = useTransition();
   // 「削除できませんでした。」の帯。開き直したときと、もう一度削除するを押したときに消す
   const [deleteFailed, setDeleteFailed] = useState(false);
@@ -106,6 +107,7 @@ export function ManageView({
   function closeDelete() {
     if (!deletePending) setDeleting(null);
   }
+  useBackGuard(deleting !== null, closeDelete);
 
   function confirmDelete() {
     if (!deleting) return;
@@ -142,7 +144,7 @@ export function ManageView({
         {!(selected.flagged && flaggedTotal === 0) && (
           <Button variant="outline" onClick={exportSubject}>
             {selected.flagged
-              ? `${subjectName} の不備の印を書き出す`
+              ? `${subjectName} の不備を書き出す`
               : `${subjectName} を書き出す`}
           </Button>
         )}
@@ -237,7 +239,7 @@ export function ManageView({
             }
           >
             <Icon name="flag" className="text-base leading-none" />
-            不備の印
+            不備
           </Button>
         </div>
 
@@ -264,7 +266,7 @@ export function ManageView({
         ) : selected.total === 0 ? (
           // 問題が0問の Subject はないので、0件になるのは flagged の一覧だけ
           <EmptyState
-            title={`${selected.topic ?? subjectName} に不備の印の付いた問題はありません。`}
+            title={`${selected.topic ?? subjectName} に不備の問題はありません。`}
           />
         ) : (
           <>

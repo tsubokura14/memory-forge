@@ -45,6 +45,40 @@ test("settings-default", async ({ page }) => {
   });
 });
 
+test("settings-default-mobile：スマホの幅では、テーマのボタンを枠の幅いっぱいに並べる。320px でも1行に収まる", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto("/settings");
+  await expect(page.getByText(TEST_USER.email)).toBeVisible();
+  await expect(page).toHaveScreenshot("settings-default-mobile.png", {
+    fullPage: true,
+  });
+
+  await page.setViewportSize({ width: 320, height: 664 });
+  const picker = page.getByRole("radiogroup", { name: "テーマ" });
+  for (const name of ["端末に合わせる", "ライト", "ダーク"]) {
+    // 文字の高さ（折り返すと2行分になる）と、文字がボタンからはみ出していないこと
+    const { lines, overflow } = await picker
+      .getByRole("radio", { name })
+      .evaluate((button) => {
+        const range = document.createRange();
+        range.selectNodeContents(button);
+        const lineHeight = parseFloat(getComputedStyle(button).lineHeight);
+        return {
+          lines: Math.round(range.getBoundingClientRect().height / lineHeight),
+          overflow: button.scrollWidth > button.clientWidth,
+        };
+      });
+    expect(lines).toBe(1);
+    expect(overflow).toBe(false);
+  }
+  // ボタンの並びが、画面の幅からはみ出していない
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+});
+
 test("settings-dark：dark を押すと、その場で暗くなる", async ({ page }) => {
   await page.goto("/settings");
   await page.getByRole("radio", { name: "ダーク" }).click();

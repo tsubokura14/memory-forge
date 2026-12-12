@@ -151,8 +151,7 @@ describe("startSession", () => {
       expect(questionIds(picked)).toEqual(["a1", "b2"]);
     });
 
-    test("wrong は、最後の答えが不正解の問題だけ。スキップ（不正解の記録）も入る", async () => {
-      // スキップは correct: false の行として残る（answer.ts）
+    test("wrong は、最後の答えが不正解の問題だけ。1回だけ間違えた問題も入る", async () => {
       await db.insert(answers).values({ questionId: ids.c3, correct: false });
       const picked = await startSession(
         python,

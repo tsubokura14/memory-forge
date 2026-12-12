@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useBackGuard } from "@/components/back-guard";
 import { Button } from "@/components/button";
 import { Choice } from "@/components/choice";
 import { Icon } from "@/components/icons";
@@ -10,7 +11,7 @@ import type { MissedQuestion } from "@/server/solve/result";
 import { markOf, ResultBanner } from "./solve-view";
 
 // 間違えた問題の見直し。その回で答えたときの、答えたあとの Solve の見た目で出す。記録は送らない。
-// 進み具合・不備の印・次の問題へは出さない（解いている回と見分け、戻り先を「結果に戻る」だけにするため）
+// 進み具合・不備・次の問題へは出さない（解いている回と見分け、戻り先を「結果に戻る」だけにするため）
 export function ReviewView({
   missed,
   onBack,
@@ -20,10 +21,11 @@ export function ReviewView({
 }) {
   const [view, setView] = useState<"question" | "explanation">("question");
   const { question, selected, answer, explanationHtml } = missed.review;
+  useBackGuard(true, onBack);
   const multiple = question.type === "multiple";
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="bg-bg">
+      <header className="sticky top-0 z-20 border-b border-border bg-bg">
         <div className="mx-auto flex max-w-page items-center px-4 py-2">
           <button
             type="button"
@@ -51,7 +53,7 @@ export function ReviewView({
         ) : (
           <>
             <RichText html={question.textHtml} body="question" />
-            <ResultBanner outcome={missed.outcome} answer={answer} />
+            <ResultBanner correct={false} answer={answer} />
             <div className="flex items-center gap-3 text-xs text-muted">
               <span>
                 {multiple

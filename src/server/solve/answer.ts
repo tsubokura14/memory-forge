@@ -13,7 +13,8 @@ export type AnswerResult = {
 };
 
 // 答え合わせはサーバーでし、記録と1回の操作にする。記録できなかったら画面は正解・不正解を出さずに retry を出せ、
-// 正解をブラウザに先に送らずに済む。問題が消えていたら失敗にする（画面は保存のエラーを出す）
+// 正解をブラウザに先に送らずに済む。問題が消えていたら失敗にする（画面は保存のエラーを出す）。
+// selected は、何も選ばずに答え合わせしたら空で、不正解になる（正解は1つ以上あるため）
 export async function answerQuestion(
   id: number,
   selected: string[],
@@ -31,28 +32,6 @@ export async function answerQuestion(
   await db.insert(answers).values({ questionId: id, correct });
   return {
     correct,
-    answer: question.correct,
-    explanation: question.explanation,
-    explanationHtml: renderExplanation(question.explanation),
-  };
-}
-
-export type SkipResult = Omit<AnswerResult, "correct">;
-
-// スキップは不正解として記録する（たまたま正解して記録に残るのを避けるため。docs/overview.md）。
-// 正解と解説を返すのは、飛ばしたあとと見直しで、正解の地の色と解説を出すため。問題が消えていたら失敗にする
-export async function skipQuestion(id: number): Promise<SkipResult> {
-  const [question] = await db
-    .select({
-      correct: questions.correct,
-      explanation: questions.explanation,
-    })
-    .from(questions)
-    .where(eq(questions.id, id));
-  if (!question) throw new Error(`Question ${id} not found.`);
-
-  await db.insert(answers).values({ questionId: id, correct: false });
-  return {
     answer: question.correct,
     explanation: question.explanation,
     explanationHtml: renderExplanation(question.explanation),

@@ -1,6 +1,6 @@
 import { Icon } from "@/components/icons";
 
-// Result の「間違えた問題」の行。左に danger の x（不正解も飛ばしたものも同じ）、問題文の1行目（明朝。長いときは折り返す）と Topic、右に chevron-right。
+// Result の「間違えた問題」の行。左に danger の x、問題文の1行目（明朝。長いときは折り返す）と Topic、右に chevron-right。
 // 押すと onClick（見直しを開く）
 export function MissedRow({
   text,

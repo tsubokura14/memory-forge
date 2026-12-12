@@ -10,51 +10,48 @@ function outcome(
 }
 
 describe("summarizeSession", () => {
-  test("得点と % はスキップを不正解として数え、incorrect にはスキップを含めない。% は整数に四捨五入する", () => {
+  test("得点と不正解の数を数え、% は整数に四捨五入する", () => {
     const result = summarizeSession(
       [
         ...Array.from({ length: 6 }, () => outcome("Decorators", "correct")),
         outcome("Decorators", "incorrect"),
         outcome("Decorators", "incorrect"),
-        outcome("Decorators", "skipped"),
+        outcome("Decorators", "incorrect"),
       ],
       ["Decorators"],
     );
     expect(result).toMatchObject({
       correct: 6,
-      incorrect: 2,
-      skipped: 1,
+      incorrect: 3,
       total: 9,
       accuracy: 67,
     });
   });
 
-  test("前に正解がある不正解とスキップは slipped、ない不正解とスキップは wrong。どちらも得点・%・カードでは不正解", () => {
+  test("前に正解がある不正解は slipped、ない不正解は wrong。どちらも得点・%・数では不正解", () => {
     const result = summarizeSession(
       [
         outcome("Decorators", "correct", true),
         outcome("Decorators", "incorrect", true),
-        outcome("Decorators", "skipped", true),
         outcome("Decorators", "incorrect", false),
-        outcome("Decorators", "skipped", false),
+        outcome("Decorators", "incorrect", false),
       ],
       ["Decorators"],
     );
     expect(result).toMatchObject({
       correct: 1,
-      incorrect: 2,
-      skipped: 2,
-      total: 5,
-      accuracy: 20,
+      incorrect: 3,
+      total: 4,
+      accuracy: 25,
     });
     expect(result.topics).toEqual([
       {
         name: "Decorators",
-        total: 5,
+        total: 4,
         correct: 1,
-        slipped: 2,
+        slipped: 1,
         wrong: 2,
-        accuracy: 20,
+        accuracy: 25,
       },
     ]);
   });
@@ -91,7 +88,6 @@ describe("summarizeSession", () => {
     expect(result).toMatchObject({
       correct: 1,
       incorrect: 1,
-      skipped: 0,
       flagged: 2,
       total: 2,
       accuracy: 50,
@@ -137,16 +133,16 @@ describe("missedQuestions", () => {
           ],
           correctBefore: false,
         },
-        selected: kind === "skipped" ? [] : ["B"],
+        selected: ["B"],
         answer: ["A"],
         explanationHtml: "<p>解説</p>",
       },
     };
   }
 
-  test("不正解と飛ばした問題だけを、解いた順で返す。正解と印を付けた問題は入れない", () => {
+  test("不正解の問題だけを、解いた順で返す。正解と印を付けた問題は入れない", () => {
     const missed = missedQuestions([
-      reviewed(1, "skipped"),
+      reviewed(1, "incorrect"),
       reviewed(2, "correct"),
       reviewed(3, "flagged"),
       reviewed(4, "incorrect"),

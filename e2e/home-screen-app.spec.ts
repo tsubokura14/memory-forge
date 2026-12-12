@@ -1,9 +1,13 @@
 import { readFileSync } from "node:fs";
+import type { Page } from "@playwright/test";
 import { extractAppColors } from "../src/server/app-colors";
 import { expect, test } from "./fixtures";
+import { resetQuestions, testQuestion } from "./questions";
+import { SIGNED_IN_STATE } from "./test-user";
 
 // ホーム画面に追加して開くための情報とアイコン（docs/specs/home-screen-app.md）。
 // ブラウザはマニフェストとアイコンを cookie を付けずに読むので、どれもログインしていない状態で確かめる
+// （ログインが要るのは、最後の「ログインしているとき」だけ）
 
 // 開いた直後と Android の下の帯の色。値を書き写さず、トークンから取り出す
 const colors = extractAppColors(readFileSync("src/styles/tokens.css", "utf8"));
@@ -101,4 +105,75 @@ test("app-icon-home", async ({ request }) => {
 test("app-icon-tab", async ({ request }) => {
   const response = await request.get("/icon/32");
   expect(await response.body()).toMatchSnapshot("app-icon-tab.png");
+});
+
+// 引っ張っての更新（y）と、左右のフリックでの前後の画面への移動（x）。auto なら起き、none なら起きない。
+// 端末の操作そのものはテストで再現できないので、<html> に効いている値を見る
+async function expectOverscroll(page: Page, x: string, y: string) {
+  await expect(page.locator("html")).toHaveCSS("overscroll-behavior-x", x);
+  await expect(page.locator("html")).toHaveCSS("overscroll-behavior-y", y);
+}
+
+test("Login は、引っ張っても更新されない", async ({ page }) => {
+  await page.goto("/login");
+  await expectOverscroll(page, "auto", "none");
+});
+
+test.describe("ログインしているとき", () => {
+  test.use({ storageState: SIGNED_IN_STATE });
+
+  test("Home だけ引っ張って更新でき、アプリの中のリンクで行き来しても、今いる画面に合わせて変わる", async ({
+    page,
+  }) => {
+    const home = page.getByRole("link", { name: "memory-forge" });
+    await page.goto("/");
+    await expectOverscroll(page, "auto", "auto");
+
+    await page.getByRole("link", { name: "設定" }).click();
+    await expect(page).toHaveURL("/settings");
+    await expectOverscroll(page, "auto", "none");
+
+    await home.click();
+    await expect(page).toHaveURL("/");
+    await expectOverscroll(page, "auto", "auto");
+
+    // ほかの画面から開いたときも、Home に移ると更新でき、離れると止まる
+    await page.goto("/settings");
+    await expectOverscroll(page, "auto", "none");
+    await home.click();
+    await expect(page).toHaveURL("/");
+    await expectOverscroll(page, "auto", "auto");
+    await page.goBack();
+    await expect(page).toHaveURL("/settings");
+    await expectOverscroll(page, "auto", "none");
+  });
+
+  test("Solve の間だけ、左右のフリックで前後の画面に移らない", async ({
+    page,
+  }) => {
+    await resetQuestions([
+      { name: "Python", questions: [testQuestion("q1"), testQuestion("q2")] },
+    ]);
+    await page.goto("/");
+    await page
+      .getByRole("main")
+      .locator('a[href^="/subjects/"]')
+      .first()
+      .click();
+    const start = page.getByRole("button", { name: /解きはじめる$/ });
+    await expect(start).toBeVisible();
+    await expectOverscroll(page, "auto", "none");
+
+    await start.click();
+    await expect(page.getByText("1 / 2", { exact: true })).toBeVisible();
+    await expectOverscroll(page, "none", "none");
+
+    await page.getByRole("button", { name: "やめる" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "やめる" })
+      .click();
+    await expect(start).toBeVisible();
+    await expectOverscroll(page, "auto", "none");
+  });
 });

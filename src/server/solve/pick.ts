@@ -47,7 +47,7 @@ export function pickQuestions<T extends Candidate>(
   return count === "all" ? ordered : ordered.slice(0, count);
 }
 
-// 間違いは最後の答えで見る。スキップも不正解として記録しているので入る
+// 間違いは最後の答えで見る
 function inTarget(q: Candidate, target: Target): boolean {
   switch (target) {
     case "all":

@@ -8,6 +8,7 @@ import { DayStreakLine } from "@/components/day-streak";
 import { EmptyState } from "@/components/empty-state";
 import { MasteryAccuracy, MasteryBar } from "@/components/mastery";
 import { RetryButton } from "@/components/retry-button";
+import { RootMark } from "@/components/root-mark";
 import { now } from "@/server/clock";
 import { mastery } from "@/server/mastery/mastery";
 import { getDayStreak } from "@/server/streak/streak";
@@ -21,6 +22,7 @@ import { listSubjects } from "@/server/subjects/subjects";
 export default function Home() {
   return (
     <main className="mx-auto flex max-w-page flex-col gap-6 px-4 pt-6 pb-10">
+      <RootMark name="data-pull-refresh" />
       {/* 「続きから」は科目の一覧と同じ読み込みにし、一覧を読み込み中・読み込めないときはカードを出さない */}
       <Suspense
         fallback={

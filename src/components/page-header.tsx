@@ -1,9 +1,9 @@
 import { Icon } from "@/components/icons";
 import Link from "next/link";
 
-// 画面の上の、戻るリンク・パンくず・見出し（docs/ui.md の「上のバー」の、各画面の左上の戻るリンク）。
+// 画面の上の、戻るリンク・パンくず・見出し（docs/ui.md の「各画面の上」）。
 // kicker は、パンくずの代わりに muted の太字で出す画面の種類（Setup の「study setup」）。
-// title がないのは、見出しの中身（Subject の名前など）を読めなかったとき。back がないのは、戻るリンクを置かない画面（Result）
+// title がないのは、見出しの中身（Subject の名前など）を読めなかったとき。back は、Home より深い画面に戻る Import だけが渡す
 export function PageHeader({
   back,
   crumbs,

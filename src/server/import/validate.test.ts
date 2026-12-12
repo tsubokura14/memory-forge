@@ -249,8 +249,8 @@ describe("validateQuestionFile", () => {
 });
 
 describe("countProblems", () => {
-  test("誤りの数を「N 件の不備」で数える", () => {
-    expect(countProblems(1)).toBe("1 件の不備");
-    expect(countProblems(2)).toBe("2 件の不備");
+  test("誤りの数を「N 件の誤り」で数える", () => {
+    expect(countProblems(1)).toBe("1 件の誤り");
+    expect(countProblems(2)).toBe("2 件の誤り");
   });
 });

@@ -50,12 +50,11 @@ export function ResultView({
           <p className="text-sm text-muted">
             {counted
               ? `正答率 ${result.accuracy}%`
-              : "数える問題がありませんでした（すべてに不備の印）"}
+              : "数える問題がありませんでした（すべて不備）"}
           </p>
           <p className="flex flex-wrap gap-4 text-xs text-muted">
             <Count label="不正解" count={result.incorrect} />
-            <Count label="飛ばした" count={result.skipped} />
-            <Count label="不備の印（数えない）" count={result.flagged} />
+            <Count label="不備（数えない）" count={result.flagged} />
           </p>
         </section>
         {missed.length > 0 && (
@@ -117,7 +116,7 @@ export function ResultView({
   );
 }
 
-// 不正解・飛ばした・不備の印の数。ラベルは muted、数は text の色
+// 不正解・不備の数。ラベルは muted、数は text の色
 function Count({ label, count }: { label: string; count: number }) {
   return (
     <span>

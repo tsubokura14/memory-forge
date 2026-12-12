@@ -1,5 +1,5 @@
 import type { Download, Page } from "@playwright/test";
-import { expect, test } from "./fixtures";
+import { expect, pressBack, test } from "./fixtures";
 import {
   insertAnswers,
   resetQuestions,
@@ -152,7 +152,7 @@ async function openManage(page: Page) {
 }
 
 function flaggedButton(page: Page) {
-  return page.getByRole("button", { name: "不備の印", exact: true });
+  return page.getByRole("button", { name: "不備", exact: true });
 }
 
 function unflag(page: Page, questionId: string) {
@@ -186,6 +186,27 @@ test("manage-subject-open", async ({ page }) => {
   await expect(page).toHaveScreenshot("manage-subject-open.png", {
     fullPage: true,
   });
+});
+
+test("プルダウンを開いたままページを送ると、一覧は上のバーの下に隠れる", async ({
+  page,
+}) => {
+  await resetPython();
+  await page.setViewportSize({ width: 390, height: 400 });
+  await openManage(page);
+  await dropdown(page, "科目").click();
+  const list = page.getByRole("listbox", { name: "科目" });
+  await expect(list).toBeVisible();
+  // 一覧の上の端が、画面の上の端に来るまで送る（上のバーと重なる）
+  await list.evaluate((ul) =>
+    window.scrollBy(0, ul.getBoundingClientRect().top),
+  );
+  expect((await list.boundingBox())?.y).toBeCloseTo(0, 0);
+  expect(
+    await page.evaluate(
+      () => document.elementFromPoint(195, 20)?.closest("header") !== null,
+    ),
+  ).toBe(true);
 });
 
 test("manage-topic-open：Topic を選ぶと、その問題だけになる", async ({
@@ -341,7 +362,7 @@ function dialog(page: Page) {
   return page.getByRole("dialog");
 }
 
-test("manage-delete-subject：cancel と Esc ではそのまま、delete で消えて次の Subject になる", async ({
+test("manage-delete-subject：cancel と Esc と外側ではそのまま、delete で消えて次の Subject になる", async ({
   page,
 }) => {
   await resetPython();
@@ -355,6 +376,9 @@ test("manage-delete-subject：cancel と Esc ではそのまま、delete で消�
   });
 
   await page.keyboard.press("Escape");
+  await expect(dialog(page)).toBeHidden();
+  await page.getByRole("button", { name: "科目を削除" }).click();
+  await page.mouse.click(5, 300);
   await expect(dialog(page)).toBeHidden();
   await page.getByRole("button", { name: "科目を削除" }).click();
   await dialog(page).getByRole("button", { name: "やめる" }).click();
@@ -457,7 +481,7 @@ test("1問を消して今のページが空になったら、前のページを�
   await expect(page.getByText("50問中 1–50")).toBeVisible();
 });
 
-test("消している間は cancel と delete を押せず、Esc でも閉じない", async ({
+test("消している間は cancel と delete を押せず、Esc でも外側を押しても閉じない", async ({
   page,
 }) => {
   await resetPython();
@@ -477,7 +501,11 @@ test("消している間は cancel と delete を押せず、Esc でも閉じな
   await expect(
     dialog(page).getByRole("button", { name: "やめる" }),
   ).toBeDisabled();
+  // ブラウザは、操作のないまま続けた2回目の Esc を止めさせないことがあるので、2回押す
   await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(dialog(page)).toBeVisible();
+  await page.mouse.click(5, 300);
   await expect(dialog(page)).toBeVisible();
 });
 
@@ -516,7 +544,7 @@ test("manage-flagged：flagged で印の付いた問題だけになり、Topic �
   await flaggedButton(page).click();
   await expect(rows(page)).toHaveCount(2);
   await expect(
-    page.getByRole("button", { name: "Python の不備の印を書き出す" }),
+    page.getByRole("button", { name: "Python の不備を書き出す" }),
   ).toBeVisible();
   await expect(page).toHaveScreenshot("manage-flagged.png", { fullPage: true });
 
@@ -571,9 +599,7 @@ test("export flagged で、Topic で絞っていても Subject の印の付い�
   await choose(page, "Topic", "Decorators");
   await expect(rows(page)).toHaveCount(1);
   const download = page.waitForEvent("download");
-  await page
-    .getByRole("button", { name: "Python の不備の印を書き出す" })
-    .click();
+  await page.getByRole("button", { name: "Python の不備を書き出す" }).click();
   const file = await download;
   expect(file.suggestedFilename()).toBe("python.json");
   expect((await readJson(file)).questions).toHaveLength(2);
@@ -586,7 +612,7 @@ test("manage-flagged-empty：Subject に印がなければ、0件の表示で ex
   await openManage(page);
   await flaggedButton(page).click();
   await expect(
-    page.getByText("Python に不備の印の付いた問題はありません。"),
+    page.getByText("Python に不備の問題はありません。"),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: /書き出す$/ })).toHaveCount(0);
   await expect(page).toHaveScreenshot("manage-flagged-empty.png", {
@@ -603,10 +629,10 @@ test("flagged を Topic で絞って0件なら Topic の名前を出し、Subjec
   await expect(rows(page)).toHaveCount(2);
   await choose(page, "Topic", "Typing");
   await expect(
-    page.getByText("Typing に不備の印の付いた問題はありません。"),
+    page.getByText("Typing に不備の問題はありません。"),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Python の不備の印を書き出す" }),
+    page.getByRole("button", { name: "Python の不備を書き出す" }),
   ).toBeVisible();
 });
 
@@ -632,7 +658,7 @@ test("flagged の一覧で unflag すると行が消え、全部外すと0件の
   await expect(rows(page)).toHaveCount(1);
   await unflag(page, "c0y8u3").click();
   await expect(
-    page.getByText("Python に不備の印の付いた問題はありません。"),
+    page.getByText("Python に不備の問題はありません。"),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: /書き出す$/ })).toHaveCount(0);
 });
@@ -680,6 +706,83 @@ test("flagged の一覧で Topic を消すと、確認に Topic の全部の問�
   await expect(dropdown(page, "Topic")).toHaveText(/すべての Topic/);
   await expect(rows(page)).toHaveCount(1);
   await expect(
-    page.getByRole("button", { name: "Python の不備の印を書き出す" }),
+    page.getByRole("button", { name: "Python の不備を書き出す" }),
   ).toBeVisible();
+});
+
+// Home から Manage を開く。「戻る」で Home に移るかを見るため
+async function openManageFromHome(page: Page) {
+  await resetPython();
+  await page.goto("/");
+  await page.getByRole("link", { name: "問題の管理" }).click();
+  await expect(rows(page).first()).toBeVisible();
+}
+
+test("削除の確認で「戻る」を押すと閉じるだけで、閉じてすぐ開き直しても同じ。閉じたあとは、1回の「戻る」で Home に移る", async ({
+  page,
+}) => {
+  await openManageFromHome(page);
+  const open = page.getByRole("button", { name: "科目を削除" });
+  await open.click();
+  await expect(dialog(page)).toBeVisible();
+  await pressBack(page, { guarded: true });
+  await expect(dialog(page)).toBeHidden();
+  await expect(page).toHaveURL("/manage");
+
+  // 履歴の移動が終わる前に開き直す。操作の間をあけないように、ページの中で続けて押す
+  await open.click();
+  await expect(dialog(page)).toBeVisible();
+  await page.evaluate(async () => {
+    const press = async (name: string) => {
+      [...document.querySelectorAll("button")]
+        .find((b) => (b.ariaLabel ?? b.textContent) === name)!
+        .click();
+      // React が描き直すのを待つ
+      await new Promise<void>((resolve) => queueMicrotask(resolve));
+    };
+    for (let i = 0; i < 3; i++) {
+      await press("やめる");
+      await press("科目を削除");
+    }
+  });
+  await expect(dialog(page)).toBeVisible();
+  await pressBack(page, { guarded: true });
+  await expect(dialog(page)).toBeHidden();
+  await expect(page).toHaveURL("/manage");
+  await expect(rows(page)).toHaveCount(10);
+
+  await pressBack(page, { guarded: false });
+  await expect(page).toHaveURL("/");
+});
+
+test("消している間は「戻る」を何度押しても閉じず、移らない。消し終わったあとは、1回の「戻る」で Home に移る", async ({
+  page,
+}) => {
+  await openManageFromHome(page);
+  let release = () => {};
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("/manage", async (route) => {
+    if (isServerAction(route.request())) await released;
+    await route.continue();
+  });
+  await rows(page)
+    .first()
+    .getByRole("button", { name: "削除", exact: true })
+    .click();
+  const confirm = dialog(page).getByRole("button", { name: "削除する" });
+  await confirm.click();
+  await expect(confirm).toBeDisabled();
+  await pressBack(page, { guarded: true });
+  await pressBack(page, { guarded: true });
+  await expect(dialog(page)).toBeVisible();
+  await expect(confirm).toBeDisabled();
+  await expect(page).toHaveURL("/manage");
+
+  release();
+  await expect(dialog(page)).toBeHidden();
+  await expect(rows(page)).toHaveCount(9);
+  await pressBack(page, { guarded: false });
+  await expect(page).toHaveURL("/");
 });

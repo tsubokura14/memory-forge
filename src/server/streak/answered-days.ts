@@ -4,7 +4,7 @@ import { db } from "@/server/db/client";
 import { answers, deletedAnswers, questions } from "@/server/db/schema";
 import { STREAK_TIME_ZONE } from "./day-streak";
 
-// 印のない問題に答えた日を、日本時間の日付（"YYYY-MM-DD"）で重ねずに古い順に返す。スキップも不正解の答えとして入っている。
+// 印のない問題に答えた日を、日本時間の日付（"YYYY-MM-DD"）で重ねずに古い順に返す。不正解の日も入れる。
 // Manage で消した問題の答え（deleted_answers）も数える
 // 全部の日を返す。前提（崩れたら見直す）：使う人はひとりで、日の数は数千まで。重くなったら、今日からさかのぼる分だけにする
 export async function listAnsweredDays(): Promise<string[]> {

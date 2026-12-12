@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { db } from "@/server/db/client";
 import { answers, questions, subjects } from "@/server/db/schema";
 import { renderExplanation } from "@/server/questions/render";
-import { answerQuestion, skipQuestion } from "./answer";
+import { answerQuestion } from "./answer";
 
 let questionId: number;
 
@@ -55,26 +55,17 @@ describe("answerQuestion", () => {
     expect(await recorded()).toEqual([{ correct: false }]);
   });
 
-  test("問題が消えていたら失敗し、何も記録しない", async () => {
-    await db.delete(questions);
-    await expect(answerQuestion(questionId, ["A"])).rejects.toThrow();
-    expect(await db.select().from(answers)).toEqual([]);
-  });
-});
-
-describe("skipQuestion", () => {
-  test("不正解として記録し、正解の記号と解説を返す", async () => {
-    expect(await skipQuestion(questionId)).toEqual({
+  test("何も選ばなくても、不正解として記録し、正解の記号を返す", async () => {
+    expect(await answerQuestion(questionId, [])).toMatchObject({
+      correct: false,
       answer: ["A", "C"],
-      explanation: "デコレータは**関数**を返す。",
-      explanationHtml: renderExplanation("デコレータは**関数**を返す。"),
     });
     expect(await recorded()).toEqual([{ correct: false }]);
   });
 
   test("問題が消えていたら失敗し、何も記録しない", async () => {
     await db.delete(questions);
-    await expect(skipQuestion(questionId)).rejects.toThrow();
+    await expect(answerQuestion(questionId, ["A"])).rejects.toThrow();
     expect(await db.select().from(answers)).toEqual([]);
   });
 });

@@ -9,18 +9,8 @@ import {
   type Theme,
 } from "@/components/theme";
 
-const options: { value: Theme; label: React.ReactNode }[] = [
-  // 2行になるときに「端末に／合わせる」で折り返す（合意したスクリーンショットのとおり）
-  {
-    value: "system",
-    label: (
-      <span className="break-keep">
-        端末に
-        <wbr />
-        合わせる
-      </span>
-    ),
-  },
+const options: { value: Theme; label: string }[] = [
+  { value: "system", label: "端末に合わせる" },
   { value: "light", label: "ライト" },
   { value: "dark", label: "ダーク" },
 ];
@@ -35,18 +25,17 @@ export function ThemePicker() {
     () => "system" as const,
   );
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
+    <div className="flex flex-col gap-2 sm:gap-4">
+      {/* スマホの幅では、ラベルをボタンの上に置き、ボタンを枠の幅いっぱいに並べる */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
         <span className="w-20 text-xs text-muted">テーマ</span>
-        {/* Segmented のボタンは横の余白を持たず、幅いっぱいに等分して広がるので、外から幅を決めて、合意したスクリーンショットの幅（3つで約 264px）にする */}
-        <div className="w-66">
-          <Segmented
-            label="テーマ"
-            options={options}
-            value={theme}
-            onChange={setTheme}
-          />
-        </div>
+        <Segmented
+          label="テーマ"
+          options={options}
+          value={theme}
+          onChange={setTheme}
+          fit="text"
+        />
       </div>
       <p className="text-xs text-muted">
         この端末に保存します。「端末に合わせる」は OS の設定に従います。

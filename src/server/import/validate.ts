@@ -276,7 +276,7 @@ function readCorrect(
   return letters;
 }
 
-// 誤りの帯に出す数（「4 件の不備」）
+// 誤りの帯に出す数（「4 件の誤り」）
 export function countProblems(count: number): string {
-  return `${count} 件の不備`;
+  return `${count} 件の誤り`;
 }

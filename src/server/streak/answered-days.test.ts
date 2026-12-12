@@ -43,7 +43,7 @@ beforeEach(async () => {
 });
 
 describe("listAnsweredDays", () => {
-  test("答えた日を日本時間の日付で、重ねずに古い順に返す。不正解（スキップ）も数え、印の付いた問題の答えは数えない", async () => {
+  test("答えた日を日本時間の日付で、重ねずに古い順に返す。不正解も数え、印の付いた問題の答えは数えない", async () => {
     const [python] = await db
       .insert(subjects)
       .values({ name: "Python" })
@@ -68,7 +68,7 @@ describe("listAnsweredDays", () => {
         correct: true,
         answeredAt: new Date("2026-01-15T21:00:00+09:00"),
       },
-      // 不正解（スキップも不正解として記録される）
+      // 不正解
       {
         questionId: question,
         correct: false,

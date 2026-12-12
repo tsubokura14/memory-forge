@@ -4,3 +4,18 @@
 @import "kinari-md/tokens.css";
 @import "kinari-md/body.css";
 @import "./question-body.css";
+
+/* スマホの幅で、画面の高さも低いとき（375×553 など）。Setup を1画面に収めるために、余白を詰めるのに使う */
+@custom-variant short (@media (width < 40rem) and (height < 40rem));
+
+/* スマホで下に引っ張ると更新されるのは Home だけにし、解いている途中の状態がなくならないようにする。
+   Solve では、左右のフリックで前後の画面に移るのも止める。印は src/components/root-mark.tsx が付ける */
+:root {
+  overscroll-behavior-y: none;
+}
+:root[data-pull-refresh] {
+  overscroll-behavior-y: auto;
+}
+:root[data-solving] {
+  overscroll-behavior-x: none;
+}

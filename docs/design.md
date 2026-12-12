@@ -64,6 +64,8 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
   - Result の間違えた問題の一覧と、そこから開く見直し（`review`）も、同じくブラウザにだけ持つ。見直しから戻ると、同じ Result を出す。解き直しの回も、受け取った問題をブラウザにだけ持つ（`retryAction` で今の中身を受け取り直す）
   - 答えた記録は、1問ごとにサーバーに送って残す（`src/server/solve/answer.ts`）ので、途中でやめても答えた分は残る
   - 前提（崩れたら見直す）：途中から続けて解けるようにしない。続けられるようにするなら、解いている状態をデータベースに持つ
+- 端末の「戻る」は、Solve と見直しの間だけ受け止める（下の「「戻る」は `useBackGuard` で受け止める」）。Solve では「途中でやめますか？」を出し（ダイアログが開いていれば閉じるだけ）、見直しでは Result に戻す。Setup・Result・読み込み中では受け止めず、Subject の画面ごと前の画面に移る
+  - 理由：どれも同じ URL なので、受け止めないと、画面の端からの操作が「戻る」になっただけで、ブラウザにだけ持っている解いている状態がなくなる
 - ほかの画面に移るときは、最初の選び方の Setup に戻す（「どこでも守る決まり」の「画面の中で切り替える手順は、隠れるときに最初に戻す」）
 - 上のバーが Setup・Result（ほかの画面と同じ）と Solve（quit と進み具合）で違うので、上のバーを付ける `(app)` のまとまりの外に置き、画面の中で出し分ける
 
@@ -177,6 +179,7 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 - 状態（0件など）は、テストの前に `test` のデータベースに決まったデータを入れて作る（screenshots スキル）
   - Subject と問題は、テストごとに `e2e/questions.ts` の `resetQuestions` で入れ直す
   - 画面のテストは、ファイルを並べずに1つずつ動かす（`playwright.config.ts` の `workers: 1`）。並べると、ほかのファイルのテストが入れ直したデータで、撮っている画面が変わるため
+- ページを下へ送ったまま全体を撮るときは、先に `scrollToTop`（`e2e/fixtures.ts`）で上へ戻す。上のバーは画面の上に固定しているので、戻さないと画像の途中に写るため
 - ログインが要る画面は、テスト用のユーザーでログインした状態で撮る
   - global setup（`e2e/global-setup.ts`）が、`test`（CI では使い捨て）のデータベースの表を空にし、テスト用のユーザーを `scripts/insert-user.ts` で作り、ログインした cookie を `e2e/.auth/` に保存する。ログインが要るテストは、それを `storageState` で使う
     - cookie は、`e2e/session.ts` で Better Auth の `testUtils` プラグインを付けた auth を作り、`getCookies` で作る（本物の Google の画面は通せないため）。global setup と、sign out でセッションを消すテストが使う。本番の `src/server/auth/auth.ts` には付けない
@@ -220,7 +223,7 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
   - 問題の文字（Subject・Topic・ID・問題文・選択肢・解説）は、ファイルに書かれたまま（前後の空白も含めて）持ち、比べる。前後の空白を除くのは、空かどうかを見るときだけ（`src/server/import/validate.ts`・`diff.ts`・`import.ts`）
     - 理由：問題文・選択肢・解説のコードの字下げを崩さないため
 - 記録
-  - `answers`：答えるたびに（submit とスキップ）1行足す。正解か（スキップは不正解）と答えた日時を持つ。問題を消すと、その記録も消える（答えた日時だけは、消す前に `deleted_answers` に写す）
+  - `answers`：答えるたびに1行足す。正解か（何も選ばずに答え合わせしたら不正解）と答えた日時を持つ。問題を消すと、その記録も消える（答えた日時だけは、消す前に `deleted_answers` に写す）
   - 問題ごとの正答率と解いた回数、最後の答え、答えた日は、どれもこの表から数える（数を `questions` の列に持たない）。答えた日だけは、下の `deleted_answers` からも数える
     - 理由：正答率が低い順の出題、身についている具合（最後の答え）、連続日数（答えた日）が、同じ記録から数えられるため
     - 前提（崩れたら見直す）：使う人はひとりで、行は数万ほどにしかならない。数えるのが重くなったら、数をまとめた表を足す
@@ -255,6 +258,19 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 - 理由：Cache Components では、Next.js はほかの画面に移っても画面を消さずに隠して残し（React の `<Activity>`）、同じ URL を開き直すと状態ごと戻す。戻さないと、Home から Subject を開き直したときに前の Result が出て Setup に戻れなくなり（#150）、Import を開き直すと取り込んだあとの表示のままになる（#147）
 - 前提（崩れたら見直す）：エラーの帯などの一時的な状態は、戻さなくても困らないので戻さない。移って戻ったら最初から始めたい手順の画面を足すときは、同じように戻す
 - 当てはまる場所：`src/app/subjects/[id]/study.tsx`（Setup・Solve・Result・見直し。選び方も最初に戻す）、`src/app/(app)/manage/import/import-flow.tsx`（Import の手順）
+
+### 「戻る」は `useBackGuard` で受け止める
+
+- 決まり：端末の「戻る」（ブラウザの戻るも）で画面を移らせたくないところは、`src/components/back-guard.ts` の `useBackGuard` を使う。`history.pushState`・`history.go`・`popstate` を、ほかの場所で直接使わない
+  - 受け止めている間だけ、同じ URL の履歴を1つ積む。「戻る」が起きたら `onBack` を呼び、`history.go(1)` で積んだところへ戻す。受け止めるのをやめたら `history.go(-1)` で下ろすので、そのあとの「戻る」は1回で前の画面に移る
+  - ダイアログの Esc・外側を押す操作は `src/components/dialog.tsx` が受け、「戻る」はダイアログを開く側が `useBackGuard` で受ける。ブラウザには閉じさせない
+  - `popstate` は、ルートの `src/app/layout.tsx` に置いた `BackGuardListener` が、Next.js より先に受ける。積んだところで読み込み直したときに残る履歴も、ここで下ろす
+- 理由：「戻る」のたびに積み直すと、Chrome は、操作のないまま積んだ履歴を「戻る」で飛ばすので、続けて押したときに画面から出てしまう。`history.go(1)` は履歴を足さないので、何度でも受け止められる
+- 前提（崩れたら見直す）：
+  - 同時に受け止めるものは1つだけ。重ねるなら、順番を持つ
+  - Next.js が、`popstate` を `useEffect` で `window` に登録して受け（`window` では登録した順に動く）、URL を渡さない `history.pushState` では組み立て直さない。Next.js の版を上げたら、「戻る」の画面のテスト（`e2e/solve.spec.ts`・`e2e/manage.spec.ts`）で気づける
+  - Chrome が操作のない履歴を飛ばす動きは、テストでは再現できない。作り方を変えたら、Android の端末で確かめる
+- 当てはまる場所：`src/app/subjects/[id]/solve-view.tsx`・`review-view.tsx`、`src/app/(app)/manage/manage-view.tsx`、`src/app/layout.tsx`。確認のダイアログを足すとき
 
 ### データベースの形の変更は「足す」ものにする
 

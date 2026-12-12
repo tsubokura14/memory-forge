@@ -146,7 +146,7 @@ export const questions = pgTable(
   ],
 );
 
-// 答えた記録。答えるたびに（submit とスキップ）1行足す（docs/design.md の「データ」）
+// 答えた記録。答えるたびに1行足す（docs/design.md の「データ」）
 export const answers = pgTable(
   "answers",
   {
