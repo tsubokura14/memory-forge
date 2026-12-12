@@ -322,7 +322,7 @@ Android の Chrome と、Android でホーム画面から開いたアプリで�
 
 画像は、変わるものだけを撮り直す。どのタスクも、書いていない画像が変わったら止まる。
 
-- [ ] 1. 言葉：「言葉」の表のとおりに文言が変わったら完了（「飛ばす」まわりはタスク5）
+- [x] 1. 言葉：「言葉」の表のとおりに文言が変わったら完了（「飛ばす」まわりはタスク5）
   - 撮り直す：`solve-*`（`solve-loading` のほか。不備のボタンが写るもの）、`setup-default`・`setup-default-mobile`・`setup-none`・`setup-target-wrong`、`result-*`、`manage-*`（絞り込みのボタンが写るもの）、`import-errors`
   - 合わせる：`solve-flagged.png`・`result-all-flagged.png`・`manage-default.png`・`manage-flagged.png`・`manage-flagged-empty.png`・`import-errors.png`
 - [ ] 2. 上のバーの固定・戻るリンク・設定のテーマ：どの画面でも上のバーが残り、3つの画面の戻るリンクがなくなり、テーマのボタンが1行に収まったら完了
