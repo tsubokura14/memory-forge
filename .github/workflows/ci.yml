@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
 
-# 同じ PR の古い実行を止める。Neon の ci ブランチを、同じ PR の2つの実行が同時に使わないようにするため
+# 同じ PR の古い実行を止める
 concurrency:
   group: ci-${{ github.event.pull_request.number }}
   cancel-in-progress: true
@@ -15,8 +15,18 @@ jobs:
   check:
     name: test・lint・typecheck
     runs-on: ubuntu-latest
-    outputs:
-      playwright-version: ${{ steps.playwright.outputs.version }}
+    # docs/design.md の「CI の使い捨てのデータベース」。screens のジョブも同じ
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: ci
+          POSTGRES_INITDB_ARGS: --locale-provider=builtin --locale=C.UTF-8
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -h localhost -U postgres" --health-interval 2s --health-timeout 5s --health-retries 30
+    env:
+      DATABASE_URL: postgresql://postgres:ci@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -26,36 +36,59 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - name: 形の変更を ci のデータベースに当てる
+      - name: データベースの証明書を作る
+        run: |
+          node scripts/ci-database.mjs "$RUNNER_TEMP/ci-database.crt"
+          echo "NODE_EXTRA_CA_CERTS=$RUNNER_TEMP/ci-database.crt" >> "$GITHUB_ENV"
+      - name: 形の変更をデータベースに当てる
         run: node node_modules/drizzle-kit/bin.cjs migrate
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
       - run: npm test
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
           BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
-      # screens のジョブのイメージの版を、入れた @playwright/test の版に合わせる
+
+  # screens のジョブのイメージの版を、package-lock.json の @playwright/test の版に合わせる
+  playwright-version:
+    name: Playwright の版
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.playwright.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
       - id: playwright
-        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")" >> "$GITHUB_OUTPUT"
 
   screens:
     name: screens
-    # 形の変更を当てたあとに動かす。ci のデータベースを2つのジョブで同時に使わないため
-    needs: check
+    needs: playwright-version
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v${{ needs.check.outputs.playwright-version }}-noble
+      image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
       options: --ipc=host
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: ci
+          POSTGRES_INITDB_ARGS: --locale-provider=builtin --locale=C.UTF-8
+        options: --health-cmd "pg_isready -h localhost -U postgres" --health-interval 2s --health-timeout 5s --health-retries 30
+    env:
+      # コンテナの中のジョブからは、サービスの名前でつなぐ
+      DATABASE_URL: postgresql://postgres:ci@postgres:5432/postgres
     steps:
       - uses: actions/checkout@v7
       # 画像の比べが失敗したときに、どの CPU の機械だったかを突き合わせる（docs/design.md の「CPU による描き方の違い」）
       - name: CPU を出す
         run: grep -m1 "model name" /proc/cpuinfo; grep -m1 "^flags" /proc/cpuinfo
       - run: npm ci
+      - name: データベースの証明書を作る
+        run: |
+          node scripts/ci-database.mjs "$RUNNER_TEMP/ci-database.crt"
+          echo "NODE_EXTRA_CA_CERTS=$RUNNER_TEMP/ci-database.crt" >> "$GITHUB_ENV"
+      - name: 形の変更をデータベースに当てる
+        run: node node_modules/drizzle-kit/bin.cjs migrate
       # 基準の画像は、CI では作らない・更新しない
       - run: npx playwright test --update-snapshots=none
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
           BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
           BETTER_AUTH_URL: http://localhost:3000
       - name: 失敗したら、基準・今回・差分の画像のレポートを残す
