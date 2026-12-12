@@ -271,8 +271,8 @@ Android の Chrome と、Android でホーム画面から開いたアプリで�
 - `src/components/back-guard.ts` に `useBackGuard(active, onBack)` を作る
   - `active` の間、今の画面と同じ URL の履歴を1つだけ積む（`history.pushState`。印 `backGuard: true` を付ける）。「戻る」が起きたら `onBack` を呼び、`history.go(1)` で積んだところへ戻す。`active` でなくなったら（隠れる・なくなるときも）`history.go(-1)` で積んだ分を戻す
   - 積み直さずに `go(1)` で戻す理由：Chrome は、操作のないまま積んだ履歴を「戻る」で飛ばす（[履歴の決まり](https://chromium.googlesource.com/chromium/src/+/main/docs/history_manipulation_intervention.md)）。「戻る」のたびに積み直すと、続けて押したときに Solve から出てしまう。`go(1)` は履歴を足さないので、何度でも効く
-  - 履歴の移動は終わるまで時間がかかるので、積む・戻すを順番に並べ、前の移動の `popstate` を待ってから次をする（閉じてすぐ開き直しても数がずれないように）。並びはモジュールに1つ
-  - 自分の移動の `popstate` は、`window` の capture で先に受け、`stopImmediatePropagation` で Next.js に渡さない。渡すと Next.js が画面を組み立て直す（`next/dist/esm/client/components/app-router.js` の `onPopState`）。URL が変わっていたら（履歴の長押しでほかの画面へ移ったなど）、受け止めをやめて Next.js に渡し、`go(-1)` もしない
+  - 履歴の移動は終わるまで時間がかかるので、「受け止めたいか」と「積んだ履歴の上にいるか」を見比べ、前の移動の `popstate` を待ってから1つずつ合わせる（閉じてすぐ開き直しても数がずれないように）。状態はモジュールに1つ
+  - 自分の移動の `popstate` は、ルートの `layout.tsx` に置く `BackGuardListener` が Next.js より先に登録して受け、`stopImmediatePropagation` で Next.js に渡さない。渡すと Next.js が画面を組み立て直す（`next/dist/esm/client/components/app-router.js` の `onPopState`）。URL が変わっていたら（履歴の長押しでほかの画面へ移ったなど）、受け止めをやめて Next.js に渡し、`go(-1)` もしない
   - `pushState` は URL を渡さずに呼ぶ（Next.js が自分の状態を写し、画面は組み立て直さない）
   - 積んでいる間は `history.scrollRestoration` を `manual` にし、戻し終えたら元に戻す（「戻る」で後ろの画面の位置が動かないように）
   - 積んだところで読み込み直すと、積んだ分が残る。開いたときに `history.state` に印があれば `go(-1)` で戻す
