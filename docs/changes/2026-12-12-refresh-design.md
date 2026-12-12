@@ -231,18 +231,112 @@ Android の Chrome と、Android でホーム画面から開いたアプリで�
 
 ## 設計
 
-<!-- /dev-build で書く -->
+データの形は変えない。新しいパッケージは入れない。
+
+### 上のバー・戻るリンク・設定
+
+- `src/components/app-bar.tsx`・`solve-bar.tsx`・`review-view.tsx` の `<header>` を `sticky top-0 z-20` にする。プルダウンの一覧（z-10）より上、ダイアログ（ブラウザの最上位の層）より下
+  - `fixed` にしないのは、中身の上に余白を足さずに済むため
+  - 前提：`<header>` を囲む要素が、ページの下の端まで続いている（短いと、途中で上に送られて消える）
+- 見直しの上のバーに、ほかと同じ `border-b border-border` を付ける
+- `PageHeader` の `back` を Setup（`main.tsx` の `BACK` ごと）・Manage・Settings で渡さない。`back` は Import が使うので残す
+- `theme-picker.tsx`：`sm` 未満はラベルを上・ボタンを幅いっぱい、`sm` 以上はラベルを左・ボタンは文字の長さ。どの幅でも文字は折り返さない（`Segmented` に、等分ではなく文字の長さに合わせて広がる並べ方を選べるようにする。Setup の今の並べ方は変えない）
+
+### スマホの幅の Setup
+
+- `sm` 未満で、上のバーと中身を、画面の高さ（`dvh`）の縦並びの入れ物に入れ、Topic の一覧だけを縮む・中を送れる部分にする。`dvh` にするのは、スマホのブラウザのアドレスバーの出入りに合わせるため
+- 一覧に、2行分ほどの最小の高さを付ける。入れ物の最小の高さは、一覧をその最小の高さで数えた中身の高さにする（画面がとても低いときだけ入れ物が画面より高くなり、ページを送れる。上のバーも入れ物の中で上に残る）
+  - 手がかり：一覧を「高さ0から伸び、中身の高さで止まる」形（`h-0 grow`、`min-h-*`、`max-h-max` など）にすると、入れ物の `min-h-max` が一覧の全行分にならない
+  - 390×664 と 375×553 で、注意書きと帯がすべて出ても収まるように、最小の高さと余白を決める
+- `RadioList` に、最後の行（All）を一覧の下に残す指定を足す（`sticky bottom-0` と、下の行が透けない地）
+- 「対象」「順番」「問題数」は、`sm` 未満で見出しを左・ボタンを右の1行にする。ボタンは、文字の長さに合わせて広がる並べ方（上の `Segmented`）
+- 読み込み中とエラー（`page.tsx`）も同じ入れ物に入れる
+
+### 答えを選ばない答え合わせ・結果
+
+- `skipQuestion`・`skipAction`・`SkipResult` を消し、`answerQuestion(id, [])` で送る。`gradeAnswer` は、空の答えをいつも不正解にする（正解は1つ以上あるため）ので、決まりは増えない
+- `Outcome` から `skipped` を消し、`incorrect` に数える。`SessionResult.skipped` も消す。見直しは `selected: []` の `incorrect` としてそのまま出る
+- `solve-view.tsx`：`confirming`（確認を開いているか）を持つ。確認の「答え合わせする」は、先に閉じてから `submit([])`。もう一度保存するは、今と同じ `failed.selected` を送り直す
+
+### ダイアログ
+
+- `src/components/dialog.tsx` の `<dialog>` に `closedby="none"` を付け、閉じる操作をすべて自分で `onCancel` につなぐ
+  - Esc：開いている間、`document` の `keydown` で受ける。`closedby` を知らないブラウザのために、今の `onCancel`（cancel の受け止め）も残す。1回の Esc で `onCancel` が2回動いても困らない（閉じるだけ）こと
+  - 外側：押しはじめと離したところの両方が、ダイアログの四角の外のときだけ閉じる（中から外へ引きずったときに閉じないため）。`click` で閉じるので、後ろの部品には届かない
+  - 端末の「戻る」：下の `useBackGuard` が受ける
+  - 理由（コメントに残す）：ブラウザに任せると、Chrome は Android の「戻る」でダイアログを直接閉じ、操作のない2回目は止められない（消している間も閉じてしまう）。どの端末でも「戻る」を履歴の1本の道で受けるため
+
+### 「戻る」の受け止め方
+
+- `src/components/back-guard.ts` に `useBackGuard(active, onBack)` を作る
+  - `active` の間、今の画面と同じ URL の履歴を1つだけ積む（`history.pushState`。印 `backGuard: true` を付ける）。「戻る」が起きたら `onBack` を呼び、`history.go(1)` で積んだところへ戻す。`active` でなくなったら（隠れる・なくなるときも）`history.go(-1)` で積んだ分を戻す
+  - 積み直さずに `go(1)` で戻す理由：Chrome は、操作のないまま積んだ履歴を「戻る」で飛ばす（[履歴の決まり](https://chromium.googlesource.com/chromium/src/+/main/docs/history_manipulation_intervention.md)）。「戻る」のたびに積み直すと、続けて押したときに Solve から出てしまう。`go(1)` は履歴を足さないので、何度でも効く
+  - 履歴の移動は終わるまで時間がかかるので、積む・戻すを順番に並べ、前の移動の `popstate` を待ってから次をする（閉じてすぐ開き直しても数がずれないように）。並びはモジュールに1つ
+  - 自分の移動の `popstate` は、`window` の capture で先に受け、`stopImmediatePropagation` で Next.js に渡さない。渡すと Next.js が画面を組み立て直す（`next/dist/esm/client/components/app-router.js` の `onPopState`）。URL が変わっていたら（履歴の長押しでほかの画面へ移ったなど）、受け止めをやめて Next.js に渡し、`go(-1)` もしない
+  - `pushState` は URL を渡さずに呼ぶ（Next.js が自分の状態を写し、画面は組み立て直さない）
+  - 積んでいる間は `history.scrollRestoration` を `manual` にし、戻し終えたら元に戻す（「戻る」で後ろの画面の位置が動かないように）
+  - 積んだところで読み込み直すと、積んだ分が残る。開いたときに `history.state` に印があれば `go(-1)` で戻す
+- 使う場所：`SolveView`（いつも。確認のダイアログが開いていれば閉じ、どれも開いていなければ「途中でやめますか？」を開く）、`ReviewView`（いつも。`onBack`）、`ManageView`（削除の確認を開いている間。`closeDelete`。消している間は何もしない）
+- 理由と前提は、3つの画面に関わるので `docs/design.md` の「解く画面の状態」と「どこでも守る決まり」に書く
+
+### 引っ張っての更新・左右のフリック
+
+- `globals.css` で、`:root` を `overscroll-behavior-y: none` にする。`:root[data-pull-refresh]` で `auto`、`:root[data-solving]` で `overscroll-behavior-x: none`
+- 印は、Home と `SolveView` に置く小さな部品が、`useLayoutEffect` で `<html>` に付け、後始末で外す。CSS の `:has()` で画面の中の印を探さないのは、Next.js が前の画面を隠して残すので、Home を離れても当たり続けるため（コメントに残す）
 
 ## AIが決めたこと
 
 - Solve の印の失敗の帯は「不備にできませんでした。」にする。理由：プロトタイプにない状態で、知らせの「不備にしました」と言い方をそろえるため
 - `npm run questions:check` の出力も「誤り」にする。理由：Import と同じ文言を1か所から出しているため
+- 「戻る」は、履歴を1つだけ積み、戻ったら `history.go(1)` で積んだところへ戻して受ける。理由：操作のないまま続けて「戻る」を押しても効く。比べた案：戻るたびに積み直す（Chrome が飛ばすので、続けて押すと Solve から出る）、Navigation API の `navigate` を止める（「戻る」は、操作のあとの1回しか止められない）
+- ダイアログの閉じる操作は、ブラウザに任せず自分で受ける（`closedby="none"`）。理由：「消している間は閉じない」を、Android の「戻る」でも守れる。比べた案：`closedby="any"`（書く量は少ないが、操作のない2回目の「戻る」で閉じる）
+- Solve の読み込み中（点滅している間）の「戻る」は、今のまま前の画面に移る。理由：まだ解きはじめておらず、なくなるものがない
 - 「もう一度保存する」では確認を出し直さない。理由：同じ中身の送り直しで、一度確かめているため。比べた案：毎回出す（押す回数が増えるだけ）
 
 ## 確かめ方
 
-<!-- /dev-build で書く。引っ張っての更新・左右のフリック・端末の「戻る」は、公開したあとに人が Android のホーム画面のアプリでも確かめる -->
+引っ張っての更新・左右のフリック・端末の「戻る」は、テストに加えて、公開したあとに人が Android の Chrome と、ホーム画面のアプリで確かめる（テストは、端末の操作そのものと、Chrome が操作のない履歴を飛ばす動きを再現できないため）。
+
+| 受け入れ条件 | 確かめ方 |
+| --- | --- |
+| 上のバーが残る（Home・Solve・見直し） | テスト（下へ送っても画面の上にある。`home-scrolled-mobile` の画像） |
+| 見直しの区切り線、戻るリンクなし、Result と Import のリンクは残る | 触って確かめる（画像） |
+| プルダウンの一覧は上のバーの下、ダイアログは上 | テスト（開いたまま送り、上のバーの場所で一番上にあるものを見る）。ダイアログはコードを見て確かめる（最上位の層） |
+| Setup が 390×664・375×553 に収まる（通常・Topic が多い・全部に印・読み込めなかった帯） | テスト（ページの高さ ≦ 画面の高さ、解きはじめるが画面の中） |
+| All の行が残る、短い一覧は送らない、とても低い画面だけページを送れる | テスト |
+| 見出しが左、PC は今のまま | 触って確かめる（画像） |
+| 選ばずに押すと確認、閉じると記録も数も変わらない、答え合わせで不正解に記録 | テスト |
+| 開いたときに「選択に戻る」を選んだ状態 | テスト |
+| 選ばずに答え合わせしたあとの見た目と読み上げの名前 | テスト（画像も） |
+| 保存できなかったときの帯、送り直し、選んで送る | テスト |
+| 選ばない答えの数え方（Result の「不正解」・Topic ごと・間違えた問題） | テスト（Vitest の `result.test.ts`・`answer.test.ts`、画面は文言） |
+| 見直し（選ばずに答え合わせ） | テスト（画像も） |
+| 3つのダイアログが外側・Esc で閉じる、中では閉じない、後ろは押されない、消している間は閉じない | テスト |
+| 言葉 | 条件で出し分けるものはテスト。ほかは触って確かめる（画像） |
+| テーマのボタンが1行（320px 以上） | テスト（320px で、ボタンの高さが1行分） |
+| Home だけ引っ張って更新、行き来しても変わる | テスト（`<html>` の効いている `overscroll-behavior`）と、触って確かめる |
+| Solve の左右のフリック | 同上 |
+| 「戻る」の表のすべての行、続けて何度も、Result・Setup で余分に押さなくてよい、読み込み直したあと | テスト（`page.goBack()`）と、触って確かめる |
 
 ## タスク
 
-<!-- /dev-build で書く -->
+画像は、変わるものだけを撮り直す。どのタスクも、書いていない画像が変わったら止まる。
+
+- [ ] 1. 言葉：「言葉」の表のとおりに文言が変わったら完了（「飛ばす」まわりはタスク5）
+  - 撮り直す：`solve-*`（`solve-loading` のほか。不備のボタンが写るもの）、`setup-default`・`setup-default-mobile`・`setup-none`、`result-*`、`manage-*`（絞り込みのボタンが写るもの）、`import-errors`
+  - 合わせる：`solve-flagged.png`・`result-all-flagged.png`・`manage-default.png`・`manage-flagged.png`・`manage-flagged-empty.png`・`import-errors.png`
+- [ ] 2. 上のバーの固定・戻るリンク・設定のテーマ：どの画面でも上のバーが残り、3つの画面の戻るリンクがなくなり、テーマのボタンが1行に収まったら完了
+  - 撮り直す：`setup-*`、`manage-*`、`settings-*`、`solve-review`・`solve-review-skipped`。新しく撮る：`home-scrolled-mobile`・`settings-default-mobile`
+  - 合わせる：`home-scrolled-mobile.png`・`setup-default.png`・`manage-default.png`・`settings-default.png`・`settings-default-mobile.png`・`solve-review.png`
+- [ ] 3. スマホの幅の Setup：390×664 と 375×553 で、どの状態も1画面に収まり、Topic の一覧だけを送れたら完了
+  - 撮り直す：`setup-default-mobile`（390×664 で撮る）。新しく撮る：`setup-many-mobile`・`setup-none-mobile`（同じ大きさ）
+  - 合わせる：`setup-default-mobile.png`・`setup-many-mobile.png`・`setup-none-mobile.png`
+- [ ] 4. ダイアログ：「途中でやめますか？」と削除の確認が、外側と Esc で閉じ、消している間は閉じなかったら完了
+  - 撮り直す：なし（見た目は変わらない）
+- [ ] 5. 答えを選ばない答え合わせと結果：「飛ばす」がなくなり、選ばずに答え合わせすると確認のあとで不正解になり、Result の数が2つになったら完了
+  - 撮り直す：`solve-*`（答える前の下のボタンが写るもの）、`result-*`。新しく撮る：`solve-unselected`・`solve-unselected-mobile`・`solve-confirm-unselected`・`solve-confirm-unselected-mobile`・`solve-answered-unselected`・`solve-review-unselected`・`result-default-mobile`。消す：`solve-skipped`・`solve-review-skipped`
+  - 合わせる：`solve-question.png`・`solve-unselected.png`・`solve-unselected-mobile.png`・`solve-confirm-unselected.png`・`solve-confirm-unselected-mobile.png`・`solve-answered-unselected.png`・`solve-quit.png`・`solve-review-unselected.png`・`result-default.png`・`result-default-mobile.png`・`result-all-flagged.png`
+- [ ] 6. 引っ張っての更新と左右のフリック：Home だけ引っ張って更新でき、Solve で左右のフリックが止まる指定になったら完了
+  - 撮り直す：なし
+- [ ] 7. 「戻る」：表のとおりに動き、Result と Setup で余分に「戻る」を押さなくてよかったら完了
+  - 撮り直す：なし
