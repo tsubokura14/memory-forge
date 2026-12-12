@@ -287,7 +287,7 @@ test("間違えた Result から Home に戻って同じ Subject を開くと、
   await segment(page, "対象", "未出題").click();
   await start(page).click();
   for (let i = 1; i <= 3; i++) {
-    await skip(page);
+    await answerUnselected(page);
     await next(page);
   }
   await expect(button(page, "間違えた問題を解き直す")).toBeVisible();
@@ -579,9 +579,14 @@ async function answer(page: Page, ...letters: string[]) {
   await expect(button(page, "解説を見る")).toBeVisible();
 }
 
-async function skip(page: Page) {
-  await button(page, "飛ばす").click();
-  await expect(page.getByText(/^飛ばしました。答えは /)).toBeVisible();
+// 選ばずに答え合わせの確認を開き、「答え合わせする」で答える
+async function answerUnselected(page: Page) {
+  await button(page, "答え合わせする").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "答え合わせする" })
+    .click();
+  await expect(page.getByText(/^不正解。答えは /)).toBeVisible();
 }
 
 // 次の問題へ進む。最後の問題では Result に移る
@@ -589,21 +594,12 @@ async function next(page: Page) {
   await page.getByRole("button", { name: /^(次の問題へ|結果を見る)/ }).click();
 }
 
-test("選んでいない間は答え合わせを押せず、案内を出す。単一選択は選び直すと前の選択が外れる", async ({
-  page,
-}) => {
+test("単一選択は、選び直すと前の選択が外れる", async ({ page }) => {
   await startDecorators(page);
-  await expect(
-    page.getByText("選択肢を選ぶと答え合わせできます"),
-  ).toBeVisible();
-  await expect(button(page, "答え合わせする")).toBeDisabled();
-
   await choice(page, "A").click();
   await choice(page, "B").click();
   await expect(choice(page, "A")).toHaveAttribute("aria-pressed", "false");
   await expect(choice(page, "B")).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText("選択肢を選ぶと答え合わせできます")).toBeHidden();
-  await expect(button(page, "答え合わせする")).toBeEnabled();
 });
 
 test("答えるたびに数と番号が進み、正解・不正解の帯と、解説への切り替えが出る。選んだ答えと正解は読み上げの名前で伝える", async ({
@@ -695,58 +691,103 @@ test("答えるたびに数と番号が進み、正解・不正解の帯と、�
   });
 });
 
-test("solve-skipped：飛ばすと、選んでいた選択肢を外して答えと解説を見せ、不正解として数える。次の問題へで進む", async ({
-  page,
-}) => {
+// 4問を答えて（3問正解・1問不正解）、何も選んでいない5問目（p81xq0）まで進める
+async function toFifth(page: Page) {
   await startDecorators(page);
   for (let i = 1; i <= 4; i++) {
     await answer(page, "A");
     await next(page);
   }
-  await expect(page.getByLabel("不正解の数", { exact: true })).toHaveText("1");
-
-  await choice(page, "C").click();
-  await button(page, "飛ばす").click();
-  await expect(page.getByText("飛ばしました。答えは A, B")).toBeVisible();
   await expect(page.getByText("5 / 10", { exact: true })).toBeVisible();
-  await expect(page.getByLabel("不正解の数", { exact: true })).toHaveText("2");
+}
+
+test("solve-unselected：何も選ばずに答え合わせすると確認を出し、「選択に戻る」では何も記録せず、「答え合わせする」で不正解として記録して答えを見せる", async ({
+  page,
+}) => {
+  await toFifth(page);
+  const desktop = page.viewportSize()!;
+  const mobile = { width: 390, height: 664 };
+  const dialog = page.getByRole("dialog");
+  const wrong = page.getByLabel("不正解の数", { exact: true });
+  await expect(page).toHaveScreenshot("solve-unselected.png", {
+    fullPage: true,
+  });
+  await page.setViewportSize(mobile);
+  await expect(page).toHaveScreenshot("solve-unselected-mobile.png", {
+    fullPage: true,
+  });
+  await page.setViewportSize(desktop);
+
+  await button(page, "答え合わせする").click();
+  await expect(dialog).toContainText("選ばずに答え合わせしますか？");
+  await expect(
+    dialog.getByRole("button", { name: "選択に戻る" }),
+  ).toBeFocused();
+  await expect(page).toHaveScreenshot("solve-confirm-unselected.png", {
+    fullPage: true,
+  });
+  await page.setViewportSize(mobile);
+  await expect(page).toHaveScreenshot("solve-confirm-unselected-mobile.png", {
+    fullPage: true,
+  });
+  await page.setViewportSize(desktop);
+
+  await dialog.getByRole("button", { name: "選択に戻る" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText("5 / 10", { exact: true })).toBeVisible();
+  await expect(button(page, "答え合わせする")).toBeEnabled();
+  await expect(wrong).toHaveText("1");
+  expect(await countAnswers()).toBe(4);
+
+  await answerUnselected(page);
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText("不正解。答えは A, B")).toBeVisible();
+  await expect(page.getByText("5 / 10", { exact: true })).toBeVisible();
+  await expect(wrong).toHaveText("2");
   expect(await countAnswers()).toBe(5);
+  // 正解だけを伝え、どの選択肢にも「選んだ答え」を付けない
   await expect(choice(page, "A")).toHaveAccessibleName(/ 正解$/);
-  await expect(choice(page, "C")).toHaveAccessibleName(/[^解]$/);
-  await expect(page).toHaveScreenshot("solve-skipped.png", { fullPage: true });
+  await expect(choice(page, "B")).toHaveAccessibleName(/ 正解$/);
+  await expect(choice(page, "C")).toHaveAccessibleName(/速くなる。$/);
+  await expect(page).toHaveScreenshot("solve-answered-unselected.png", {
+    fullPage: true,
+  });
 
   await button(page, "解説を見る").click();
   await expect(page.getByText("解説", { exact: true })).toBeVisible();
   await button(page, "問題に戻る").click();
-  await expect(page.getByText("飛ばしました。答えは A, B")).toBeVisible();
   await next(page);
   await expect(page.getByText("6 / 10", { exact: true })).toBeVisible();
-  await expect(button(page, "飛ばす")).toBeVisible();
 });
 
-test("最後の問題で飛ばすと、「結果を見る」で Result に移り、飛ばしたに数える", async ({
+test("選ばずに答え合わせの確認は、Esc でも外側を押しても、答える前に戻る", async ({
   page,
 }) => {
-  await openSetup(page, topicQuestions("Decorators", 1));
-  await start(page).click();
-  await skip(page);
-  await expect(page.getByRole("button", { name: /^次の問題へ/ })).toHaveCount(
-    0,
-  );
-  await page.getByRole("button", { name: /^結果を見る/ }).click();
-  await expect(page.getByText("解き終わりました")).toBeVisible();
-  await expect(page.getByRole("main")).toContainText("不正解 0");
-  await expect(page.getByRole("main")).toContainText("飛ばした 1");
+  await startDecorators(page);
+  const dialog = page.getByRole("dialog");
+  const behind = (await choice(page, "A").boundingBox())!;
+  await button(page, "答え合わせする").click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+
+  await button(page, "答え合わせする").click();
+  await expect(dialog).toBeVisible();
+  await page.mouse.click(behind.x + 20, behind.y + behind.height / 2);
+  await expect(dialog).toBeHidden();
+  await expect(choice(page, "A")).toHaveAttribute("aria-pressed", "false");
+  await expect(button(page, "答え合わせする")).toBeEnabled();
+  expect(await countAnswers()).toBe(0);
 });
 
 test("solve-last：最後の問題に答えると、「次の問題へ」の代わりに「結果を見る」を出す", async ({
   page,
 }) => {
-  // 9問を飛ばして進むので、ふつうの上限（30秒）では足りない
+  // 9問を答えて進むので、ふつうの上限（30秒）では足りない
   test.setTimeout(60_000);
   await startDecorators(page);
   for (let i = 1; i <= 9; i++) {
-    await skip(page);
+    await answerUnselected(page);
     await next(page);
   }
   await answer(page, "B");
@@ -768,7 +809,7 @@ test("result-default：解き終わりの結果。得点を大きく出し、正
   await insertAnswers([{ questionId: "dec4", correct: true }]);
   await start(page).click();
   await expect(page.getByText("1 / 10", { exact: true })).toBeVisible();
-  // Decorators 3/4（dec5 は答える前に印を付ける）・Generators 2/3・Async 1/2（最後はスキップ）
+  // Decorators 3/4（dec5 は答える前に印を付ける）・Generators 2/3・Async 1/2（最後は何も選ばない）
   for (const letter of ["C", "C", "C", "A"]) {
     await answer(page, letter);
     await next(page);
@@ -779,19 +820,18 @@ test("result-default：解き終わりの結果。得点を大きく出し、正
     await answer(page, letter);
     await next(page);
   }
-  await skip(page);
+  await answerUnselected(page);
   await next(page);
 
   await expect(page.getByText("解き終わりました")).toBeVisible();
   const main = page.getByRole("main");
   await expect(main).toContainText("6 / 9問 正解");
   await expect(main).toContainText("正答率 67%");
-  await expect(main).toContainText("不正解 2");
-  await expect(main).toContainText("飛ばした 1");
+  await expect(main).toContainText("不正解 3");
   await expect(main).toContainText("不備（数えない） 1");
   await expect(main).toContainText("Decorators3/4");
   await expect(page.getByRole("link", { name: "ホームへ戻る" })).toBeVisible();
-  // 間違えた問題は、不正解と飛ばした問題を解いた順に並べ、印を付けた dec5 は入れない
+  // 間違えた問題は、何も選ばなかった問題も解いた順に並べ、印を付けた dec5 は入れない
   await expect(missedRows(page)).toHaveText([
     /Decorators$/,
     /Generators$/,
@@ -800,6 +840,11 @@ test("result-default：解き終わりの結果。得点を大きく出し、正
   await expect(button(page, "間違えた問題を解き直す")).toBeVisible();
   await expect(button(page, "もう一度解く")).toHaveCount(0);
   await expect(page).toHaveScreenshot("result-default.png", { fullPage: true });
+  await page.setViewportSize({ width: 390, height: 664 });
+  await scrollToTop(page);
+  await expect(page).toHaveScreenshot("result-default-mobile.png", {
+    fullPage: true,
+  });
 });
 
 // Result の「間違えた問題」の行
@@ -837,7 +882,7 @@ test("result-perfect：全部正解すると、間違えた問題の一覧を出
 });
 
 test("result-many：間違えた問題が多いと、一覧の行が続く", async ({ page }) => {
-  // 20問を飛ばして進むので、ふつうの上限（30秒）では足りない
+  // 20問を答えて進むので、ふつうの上限（30秒）では足りない
   test.setTimeout(90_000);
   await openSetup(page, [
     ...topicQuestions("Decorators", 10),
@@ -847,7 +892,7 @@ test("result-many：間違えた問題が多いと、一覧の行が続く", asy
   await page.getByRole("radio", { name: "20問", exact: true }).click();
   await start(page).click();
   for (let i = 1; i <= 20; i++) {
-    await skip(page);
+    await answerUnselected(page);
     await next(page);
     if (i < 20)
       await expect(
@@ -858,7 +903,7 @@ test("result-many：間違えた問題が多いと、一覧の行が続く", asy
   await expect(page).toHaveScreenshot("result-many.png", { fullPage: true });
 });
 
-// 4問目（k3f9a2）を A で間違え、5問目（p81xq0）を飛ばし、残りは正解して Result まで進める
+// 4問目（k3f9a2）を A で間違え、5問目（p81xq0）を何も選ばずに答え合わせし、残りは正解して Result まで進める
 async function toResultWithMissed(page: Page) {
   // CI ではここまでで25秒ほどかかり、ふつうの上限（30秒）に近いので、使うテストの上限を延ばす（先に延ばしたテストは縮めない）
   test.setTimeout(Math.max(test.info().timeout, 60_000));
@@ -867,7 +912,7 @@ async function toResultWithMissed(page: Page) {
     await answer(page, ...letters);
     await next(page);
   }
-  await skip(page);
+  await answerUnselected(page);
   await next(page);
   for (const letters of [["B"], ["A"], ["A"], ["A"], ["B"]]) {
     await answer(page, ...letters);
@@ -921,15 +966,15 @@ test("ページを送っても、Solve と見直しの上のバーが上に残�
   await expectBarStays(page, 200);
 });
 
-test("solve-review-skipped：飛ばした問題の見直しは、何も選んでいない選択肢に正解の色を付け、「飛ばしました。答えは A, B」を出す", async ({
+test("solve-review-unselected：選ばずに答え合わせした問題の見直しは、正解にだけ色を付け、「不正解。答えは A, B」を出す", async ({
   page,
 }) => {
   await toResultWithMissed(page);
   await missedRows(page).nth(1).click();
-  await expect(page.getByText("飛ばしました。答えは A, B")).toBeVisible();
-  await expect(choice(page, "A")).toHaveAccessibleName(/正解/);
-  await expect(choice(page, "C")).not.toHaveAccessibleName(/正解/);
-  await expect(page).toHaveScreenshot("solve-review-skipped.png", {
+  await expect(page.getByText("不正解。答えは A, B")).toBeVisible();
+  await expect(choice(page, "A")).toHaveAccessibleName(/ 正解$/);
+  await expect(choice(page, "C")).toHaveAccessibleName(/速くなる。$/);
+  await expect(page).toHaveScreenshot("solve-review-unselected.png", {
     fullPage: true,
   });
 });
@@ -946,11 +991,11 @@ test("solve-retry：「間違えた問題を解き直す」で、一覧の問題
   await expect(page.getByText("k3f9a2", { exact: true })).toBeVisible();
   await expect(page).toHaveScreenshot("solve-retry.png", { fullPage: true });
 
-  // k3f9a2 は正解し、p81xq0 はまた間違える
+  // k3f9a2 は正解し、p81xq0 はまた何も選ばずに答え合わせする
   await answer(page, "B");
   await next(page);
   await expect(page.getByText("2 / 2", { exact: true })).toBeVisible();
-  await answer(page, "A");
+  await answerUnselected(page);
   await page.getByRole("button", { name: /^結果を見る/ }).click();
   await expect(page.getByText("解き終わりました")).toBeVisible();
   expect(await countAnswers()).toBe(before + 2);
@@ -997,7 +1042,7 @@ test("解き直しの問題を読めなかったら、Result のまま帯を出�
 });
 
 test("solve-many：問題が多いと、37 / 100 のように出す", async ({ page }) => {
-  // 36問をスキップして進むので、ふつうの上限（30秒）では足りない
+  // 36問を答えて進むので、ふつうの上限（30秒）では足りない
   test.setTimeout(90_000);
   await openSetup(
     page,
@@ -1008,7 +1053,7 @@ test("solve-many：問題が多いと、37 / 100 のように出す", async ({ p
   await segment(page, "問題数", "すべて").click();
   await start(page).click();
   for (let i = 1; i <= 36; i++) {
-    await skip(page);
+    await answerUnselected(page);
     await next(page);
     await expect(
       page.getByText(`${i + 1} / 100`, { exact: true }),
@@ -1087,19 +1132,39 @@ test("solve-error：答えを保存できなかったら、数を進めずに帯
   await expect(page.getByLabel("正解の数", { exact: true })).toHaveText("3");
 });
 
-test("飛ばすを保存できなかったら、同じ帯を出して進まず、「もう一度保存する」で答えを見せる", async ({
-  page,
-}) => {
+// 1問目で、何も選ばない答えを保存できなかったところまで進める
+async function failUnselected(page: Page) {
   await startDecorators(page);
   await failActions(page);
-  await button(page, "飛ばす").click();
+  await button(page, "答え合わせする").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "答え合わせする" })
+    .click();
+  await expect(page.getByRole("dialog")).toBeHidden();
   await expect(saveError(page)).toHaveText(/答えを保存できませんでした。/);
-  await expect(page.getByText("1 / 10", { exact: true })).toBeVisible();
-
+  await expect(page.getByLabel("不正解の数", { exact: true })).toHaveText("0");
   await page.unrouteAll();
+}
+
+test("選ばない答えを保存できなかったら、確認を閉じて帯を出し、「もう一度保存する」は確認を出さずに選ばない答えのまま送り直す", async ({
+  page,
+}) => {
+  await failUnselected(page);
   await button(page, "もう一度保存する").click();
-  await expect(page.getByText("飛ばしました。答えは A")).toBeVisible();
+  await expect(page.getByText("不正解。答えは A")).toBeVisible();
   await expect(page.getByLabel("不正解の数", { exact: true })).toHaveText("1");
+  await expect(saveError(page)).toHaveCount(0);
+});
+
+test("選ばない答えを保存できなかったあとに、選んで「答え合わせする」を押すと、選んだ答えで送る", async ({
+  page,
+}) => {
+  await failUnselected(page);
+  await answer(page, "A");
+  await expect(page.getByText("正解", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("正解の数", { exact: true })).toHaveText("1");
+  await expect(page.getByLabel("不正解の数", { exact: true })).toHaveText("0");
   await expect(page.getByText("答えを保存できませんでした。")).toHaveCount(0);
 });
 
@@ -1172,12 +1237,12 @@ test("答えたあとに不備にした問題は、Result で不備に数え、�
   ).toBeVisible();
 });
 
-test("飛ばしたあとに不備にすると、その場で「印を付けた」に変わり、記録と上の数は残り、Result では不備に数える", async ({
+test("選ばずに答え合わせしたあとに不備にすると、その場で「印を付けた」に変わり、記録と上の数は残り、Result では不備に数える", async ({
   page,
 }) => {
   await openSetup(page, topicQuestions("Decorators", 1));
   await start(page).click();
-  await skip(page);
+  await answerUnselected(page);
   await button(page, "不備").click();
   await expect(button(page, "印を付けた")).toBeVisible();
   await expect(page.getByLabel("不正解の数", { exact: true })).toHaveText("1");
