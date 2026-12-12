@@ -10,17 +10,13 @@ import { Dialog } from "@/components/dialog";
 import { RichText } from "@/components/rich-text";
 import { SolveBar } from "@/components/solve-bar";
 import { choiceLetter } from "@/server/import/validate";
-import type { SkipResult } from "@/server/solve/answer";
+import type { AnswerResult } from "@/server/solve/answer";
 import type { Outcome, Review } from "@/server/solve/result";
 import type { SolveQuestion } from "@/server/solve/start";
-import { answerAction, flagAction, skipAction } from "./actions";
+import { answerAction, flagAction } from "./actions";
 
-// 保存できなかった操作。「もう一度保存する」は同じ中身で送り直す
-type Failed =
-  { kind: "submit"; selected: string[] } | { kind: "skip" } | { kind: "flag" };
-
-// 答え合わせか飛ばすの結果。どちらのあとも、同じ画面で答えと解説を見せる
-type Result = SkipResult & { outcome: "correct" | "incorrect" | "skipped" };
+// 保存できなかった操作。「もう一度保存する」は同じ中身で送り直す（selected は、何も選ばずに答え合わせしたら空）
+type Failed = { kind: "submit"; selected: string[] } | { kind: "flag" };
 
 // 1問ずつ解く。最後の問題の「結果を見る」・答える前の不備で onComplete（1問ずつの結果を渡す）、やめるのダイアログの「やめる」で onQuit
 export function SolveView({
@@ -37,17 +33,19 @@ export function SolveView({
   // 保存できた答えだけを足す（保存できなかった操作は数えない）
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
-  // null の間は、まだ答えても飛ばしてもいない
-  const [result, setResult] = useState<Result | null>(null);
+  // null の間は、まだ答えていない
+  const [result, setResult] = useState<AnswerResult | null>(null);
   const [view, setView] = useState<"question" | "explanation">("question");
   // 答えを送っている間は、下のボタンを押せない（二重に記録しないため）
   const [busy, setBusy] = useState(false);
-  // 帯を出している間も、選び直し・submit・skip・flag はできる。送る操作のどれかが通るか、次の問題に進むと消す
+  // 帯を出している間も、選び直し・submit・flag はできる。送る操作のどれかが通るか、次の問題に進むと消す
   const [failed, setFailed] = useState<Failed | null>(null);
   const [quitting, setQuitting] = useState(false);
+  // 選ばずに答え合わせの確認を開いているか
+  const [confirming, setConfirming] = useState(false);
   // 答えたあとに、今の問題へ印を付けたか
   const [flagged, setFlagged] = useState(false);
-  // 答える前に印を付けた問題の ID。次の操作（選ぶ・submit・skip・flag）で消す
+  // 答える前に印を付けた問題の ID。次の操作（選ぶ・submit・flag）で消す
   const [notice, setNotice] = useState<string | null>(null);
 
   const question = questions[index];
@@ -89,11 +87,10 @@ export function SolveView({
       const answered = await answerAction(question.id, answer);
       setSelected(answer);
       setFailed(null);
-      const outcome = answered.correct ? "correct" : "incorrect";
-      setResult({ ...answered, outcome });
+      setResult(answered);
       setOutcomes([
         ...outcomes,
-        outcomeOf(question, outcome, {
+        outcomeOf(question, answered.correct ? "correct" : "incorrect", {
           question,
           selected: answer,
           answer: answered.answer,
@@ -113,34 +110,8 @@ export function SolveView({
     }
   }
 
-  async function skip() {
-    setNotice(null);
-    setBusy(true);
-    try {
-      const skipped = await skipAction(question.id);
-      setSelected([]);
-      setFailed(null);
-      setResult({ ...skipped, outcome: "skipped" });
-      setCounts((c) => ({ ...c, wrong: c.wrong + 1 }));
-      setOutcomes([
-        ...outcomes,
-        outcomeOf(question, "skipped", {
-          question,
-          selected: [],
-          answer: skipped.answer,
-          explanationHtml: skipped.explanationHtml,
-        }),
-      ]);
-    } catch (error) {
-      unstable_rethrow(error);
-      setFailed({ kind: "skip" });
-    } finally {
-      setBusy(false);
-    }
-  }
-
   // 答える前は、答えていないので記録も上の数も増やさず、次の問題に進む（問題の誤りは、解いた人の間違いではないため）。
-  // 答えたあと（飛ばしたあとも）は、その問題の結果だけを flagged に置き換え、上の数と記録はそのままにする
+  // 答えたあとは、その問題の結果だけを flagged に置き換え、上の数と記録はそのままにする
   async function flag() {
     setNotice(null);
     setBusy(true);
@@ -167,8 +138,7 @@ export function SolveView({
 
   function retry() {
     if (failed?.kind === "submit") submit(failed.selected);
-    else if (failed?.kind === "flag") flag();
-    else skip();
+    else flag();
   }
 
   const failedBanner = failed && (
@@ -234,7 +204,7 @@ export function SolveView({
           <>
             <RichText html={question.textHtml} body="question" />
             {result && (
-              <ResultBanner outcome={result.outcome} answer={result.answer} />
+              <ResultBanner correct={result.correct} answer={result.answer} />
             )}
             <div className="flex items-center gap-3 text-xs text-muted">
               <span>
@@ -297,34 +267,15 @@ export function SolveView({
               </div>
             </div>
           ) : (
-            <>
-              <p
-                className={`text-center text-xs text-muted ${selected.length > 0 ? "invisible" : ""}`}
-              >
-                選択肢を選ぶと答え合わせできます
-              </p>
-              <div className="flex gap-2">
-                <div className="shrink-0">
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    disabled={busy}
-                    onClick={skip}
-                  >
-                    飛ばす
-                  </Button>
-                </div>
-                <div className="flex-1">
-                  <Button
-                    size="lg"
-                    disabled={selected.length === 0 || busy}
-                    onClick={() => submit()}
-                  >
-                    答え合わせする
-                  </Button>
-                </div>
-              </div>
-            </>
+            <Button
+              size="lg"
+              disabled={busy}
+              onClick={() =>
+                selected.length === 0 ? setConfirming(true) : submit()
+              }
+            >
+              答え合わせする
+            </Button>
           )}
         </div>
       </div>
@@ -339,6 +290,29 @@ export function SolveView({
               続ける
             </Button>
             <Button onClick={onQuit}>やめる</Button>
+          </>
+        }
+      />
+      {/* 開いたときは、ブラウザが最初のボタンの「選択に戻る」を選んだ状態にする（<dialog> の showModal） */}
+      <Dialog
+        open={confirming}
+        title="選ばずに答え合わせしますか？"
+        description="答えを選んでいません。このまま答え合わせすると、不正解として記録します。"
+        onCancel={() => setConfirming(false)}
+        actions={
+          <>
+            <Button variant="outline" onClick={() => setConfirming(false)}>
+              選択に戻る
+            </Button>
+            <Button
+              onClick={() => {
+                // 保存できなかったときの帯が見えるように、先に閉じてから送る
+                setConfirming(false);
+                submit([]);
+              }}
+            >
+              答え合わせする
+            </Button>
           </>
         }
       />
@@ -371,28 +345,19 @@ export function markOf(
   return isSelected ? "wrong" : null;
 }
 
-// 正解は success の「正解」、不正解は danger の「不正解。答えは B」（複数選択は「A, B」）。
-// 飛ばした問題は danger の「飛ばしました。答えは A, B」
+// 正解は success の「正解」、不正解は danger の「不正解。答えは B」（複数選択は「A, B」）
 export function ResultBanner({
-  outcome,
+  correct,
   answer,
 }: {
-  outcome: "correct" | "incorrect" | "skipped";
+  correct: boolean;
   answer: string[];
 }) {
-  const correct = outcome === "correct";
-  const answers = answer.join(", ");
   return (
     <Banner tone={correct ? "success" : "danger"}>
       <span className="flex items-center gap-1">
         <Icon name={correct ? "check" : "x"} className="text-base" />
-        <span>
-          {correct
-            ? "正解"
-            : outcome === "skipped"
-              ? `飛ばしました。答えは ${answers}`
-              : `不正解。答えは ${answers}`}
-        </span>
+        <span>{correct ? "正解" : `不正解。答えは ${answer.join(", ")}`}</span>
       </span>
     </Banner>
   );

@@ -1,12 +1,7 @@
 "use server";
 
 import { requireSession } from "@/server/auth/session";
-import {
-  type AnswerResult,
-  answerQuestion,
-  type SkipResult,
-  skipQuestion,
-} from "@/server/solve/answer";
+import { type AnswerResult, answerQuestion } from "@/server/solve/answer";
 import { flagQuestion } from "@/server/solve/flag";
 import type { Count, Order, Target } from "@/server/solve/pick";
 import { retryQuestions } from "@/server/solve/retry";
@@ -29,11 +24,6 @@ export async function answerAction(
 ): Promise<AnswerResult> {
   await requireSession();
   return answerQuestion(id, selected);
-}
-
-export async function skipAction(id: number): Promise<SkipResult> {
-  await requireSession();
-  return skipQuestion(id);
 }
 
 export async function flagAction(id: number): Promise<void> {

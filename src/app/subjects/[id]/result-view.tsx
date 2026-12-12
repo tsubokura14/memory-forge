@@ -54,7 +54,6 @@ export function ResultView({
           </p>
           <p className="flex flex-wrap gap-4 text-xs text-muted">
             <Count label="不正解" count={result.incorrect} />
-            <Count label="飛ばした" count={result.skipped} />
             <Count label="不備（数えない）" count={result.flagged} />
           </p>
         </section>
@@ -117,7 +116,7 @@ export function ResultView({
   );
 }
 
-// 不正解・飛ばした・不備の数。ラベルは muted、数は text の色
+// 不正解・不備の数。ラベルは muted、数は text の色
 function Count({ label, count }: { label: string; count: number }) {
   return (
     <span>

@@ -51,7 +51,7 @@ export function ReviewView({
         ) : (
           <>
             <RichText html={question.textHtml} body="question" />
-            <ResultBanner outcome={missed.outcome} answer={answer} />
+            <ResultBanner correct={false} answer={answer} />
             <div className="flex items-center gap-3 text-xs text-muted">
               <span>
                 {multiple

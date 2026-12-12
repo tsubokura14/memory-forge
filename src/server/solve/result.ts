@@ -1,7 +1,7 @@
 // 解き終わりの結果の数え方。データベースは使わない（解く画面がブラウザで数える）
 import type { SolveQuestion } from "./start";
 
-// 見直しの画面に出す、答えたときの中身。selected は選んだ答え（飛ばしたときは空）、answer と explanationHtml（解説の HTML）は答え合わせ・飛ばすで返ってきたもの。
+// 見直しの画面に出す、答えたときの中身。selected は選んだ答え（何も選ばずに答え合わせしたら空）、answer と explanationHtml（解説の HTML）は答え合わせで返ってきたもの。
 // 見直しは記録を送らずに、これだけで答えたあとの Solve の見た目を出す
 export type Review = {
   question: SolveQuestion;
@@ -12,30 +12,29 @@ export type Review = {
 
 // 1問ずつの結果。correctBefore は SolveQuestion のもの。
 // flagged は印を付けた問題（答える前でも答えたあとでも）で、得点・%・数・by topic に入れない。
-// review は答えた（submit・飛ばす）問題にだけ付ける。答える前に印を付けた問題にはない
+// review は答えた問題にだけ付ける。答える前に印を付けた問題にはない
 export type Outcome = {
   topic: string;
-  outcome: "correct" | "incorrect" | "skipped" | "flagged";
+  outcome: "correct" | "incorrect" | "flagged";
   correctBefore: boolean;
   review?: Review;
 };
 
 export type MissedQuestion = Outcome & {
-  outcome: "incorrect" | "skipped";
+  outcome: "incorrect";
   review: Review;
 };
 
-// Result の「間違えた問題」。不正解と飛ばした問題を、解いた順のまま返す。
+// Result の「間違えた問題」。不正解の問題を、解いた順のまま返す。
 // 答えたあとに印を付けた問題は outcome が flagged に置き換わっているので入らない
 export function missedQuestions(outcomes: Outcome[]): MissedQuestion[] {
   return outcomes.filter(
     (o): o is MissedQuestion =>
-      (o.outcome === "incorrect" || o.outcome === "skipped") &&
-      o.review !== undefined,
+      o.outcome === "incorrect" && o.review !== undefined,
   );
 }
 
-// slipped は、前は正解したのに今回間違えた（不正解かスキップ）問題。wrong はそれ以外の不正解（スキップを含む）
+// slipped は、前は正解したのに今回間違えた問題。wrong はそれ以外の不正解
 export type TopicResult = {
   name: string;
   total: number;
@@ -47,9 +46,7 @@ export type TopicResult = {
 
 export type SessionResult = {
   correct: number;
-  // 答えて間違えた数だけ。スキップは skipped にだけ数える
   incorrect: number;
-  skipped: number;
   flagged: number;
   // 数える問題（印を付けた問題を除く）の数
   total: number;
@@ -58,7 +55,7 @@ export type SessionResult = {
   topics: TopicResult[];
 };
 
-// 得点と % は、スキップを不正解として数える。% は整数に四捨五入する
+// % は整数に四捨五入する
 function accuracyOf(correct: number, total: number): number {
   return Math.round((correct / total) * 100);
 }
@@ -105,7 +102,6 @@ export function summarizeSession(
   return {
     correct,
     incorrect: count("incorrect"),
-    skipped: count("skipped"),
     flagged: count("flagged"),
     total: counted.length,
     accuracy: counted.length === 0 ? null : accuracyOf(correct, counted.length),

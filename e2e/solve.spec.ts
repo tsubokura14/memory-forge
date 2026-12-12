@@ -1154,7 +1154,7 @@ test("選ばない答えを保存できなかったら、確認を閉じて帯�
   await button(page, "もう一度保存する").click();
   await expect(page.getByText("不正解。答えは A")).toBeVisible();
   await expect(page.getByLabel("不正解の数", { exact: true })).toHaveText("1");
-  await expect(saveError(page)).toHaveCount(0);
+  await expect(page.getByText("答えを保存できませんでした。")).toHaveCount(0);
 });
 
 test("選ばない答えを保存できなかったあとに、選んで「答え合わせする」を押すと、選んだ答えで送る", async ({
