@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./fixtures";
+import { expect, expectBarStays, test } from "./fixtures";
 import {
   countAnswers,
   insertAnswers,
@@ -787,6 +787,22 @@ test("solve-review：間違えた問題の行を押すと、答えたあとの�
   await expect(page.getByText("解き終わりました")).toBeVisible();
   await expect(missedRows(page)).toHaveCount(2);
   expect(await countAnswers()).toBe(before);
+});
+
+test("ページを送っても、Solve と見直しの上のバーが上に残る", async ({
+  page,
+}) => {
+  await openSetup(page, [decorators[3]]);
+  await page.setViewportSize({ width: 390, height: 400 });
+  await start(page).click();
+  await expect(page.getByText("1 / 1", { exact: true })).toBeVisible();
+  await expectBarStays(page, 200);
+
+  await answer(page, "A");
+  await next(page);
+  await missedRows(page).first().click();
+  await expect(button(page, "結果に戻る")).toBeVisible();
+  await expectBarStays(page, 200);
 });
 
 test("solve-review-skipped：飛ばした問題の見直しは、何も選んでいない選択肢に正解の色を付け、「飛ばしました。答えは A, B」を出す", async ({

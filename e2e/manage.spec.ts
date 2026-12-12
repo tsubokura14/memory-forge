@@ -188,6 +188,27 @@ test("manage-subject-open", async ({ page }) => {
   });
 });
 
+test("プルダウンを開いたままページを送ると、一覧は上のバーの下に隠れる", async ({
+  page,
+}) => {
+  await resetPython();
+  await page.setViewportSize({ width: 390, height: 400 });
+  await openManage(page);
+  await dropdown(page, "科目").click();
+  const list = page.getByRole("listbox", { name: "科目" });
+  await expect(list).toBeVisible();
+  // 一覧の上の端が、画面の上の端に来るまで送る（上のバーと重なる）
+  await list.evaluate((ul) =>
+    window.scrollBy(0, ul.getBoundingClientRect().top),
+  );
+  expect((await list.boundingBox())?.y).toBeCloseTo(0, 0);
+  expect(
+    await page.evaluate(
+      () => document.elementFromPoint(195, 20)?.closest("header") !== null,
+    ),
+  ).toBe(true);
+});
+
 test("manage-topic-open：Topic を選ぶと、その問題だけになる", async ({
   page,
 }) => {

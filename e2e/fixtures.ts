@@ -1,4 +1,4 @@
-import { test as base } from "@playwright/test";
+import { expect, type Page, test as base } from "@playwright/test";
 
 // docs/design.md の「画面の画像を撮る・比べる仕組み」。ブラウザの日時と、サーバーの FIXED_NOW（playwright.config.ts）に使う
 export const FIXED_NOW = "2026-01-15T09:00:00+09:00";
@@ -11,4 +11,12 @@ export const test = base.extend({
   },
 });
 
-export { expect } from "@playwright/test";
+// ページを y まで送っても、上のバーが画面のいちばん上に残っていることを確かめる
+export async function expectBarStays(page: Page, y: number) {
+  await page.evaluate((top) => window.scrollTo(0, top), y);
+  // 送れるだけの長さがないと、残っているかがわからない
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  expect((await page.getByRole("banner").boundingBox())?.y).toBe(0);
+}
+
+export { expect };
