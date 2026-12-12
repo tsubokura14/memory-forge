@@ -331,7 +331,7 @@ Android の Chrome と、Android でホーム画面から開いたアプリで�
 - [x] 2. 上のバーの固定・戻るリンク・設定のテーマ：どの画面でも上のバーが残り、3つの画面の戻るリンクがなくなり、テーマのボタンが1行に収まったら完了
   - 撮り直す：`setup-*`、`manage-*`、`settings-*`、`solve-review`・`solve-review-skipped`・`solve-answered-code-choices`（撮る位置だけ）。新しく撮る：`home-scrolled-mobile`・`settings-default-mobile`
   - 合わせる：`home-scrolled-mobile.png`・`setup-default.png`・`manage-default.png`・`settings-default.png`・`settings-default-mobile.png`・`solve-review.png`
-- [ ] 3. スマホの幅の Setup：390×664 と 375×553 で、どの状態も1画面に収まり、Topic の一覧だけを送れたら完了
+- [x] 3. スマホの幅の Setup：390×664 と 375×553 で、どの状態も1画面に収まり、Topic の一覧だけを送れたら完了
   - 撮り直す：`setup-default-mobile`（390×664 で撮る）。新しく撮る：`setup-many-mobile`・`setup-none-mobile`（同じ大きさ）
   - 合わせる：`setup-default-mobile.png`・`setup-many-mobile.png`・`setup-none-mobile.png`
 - [ ] 4. ダイアログ：「途中でやめますか？」と削除の確認が、外側と Esc で閉じ、消している間は閉じなかったら完了
