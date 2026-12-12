@@ -253,7 +253,10 @@ test("間違えた Result から Home に戻って同じ Subject を開くと、
   await openSetup(page, topicQuestions("Async", 3));
   await segment(page, "対象", "未出題").click();
   await start(page).click();
-  for (let i = 1; i <= 3; i++) await button(page, "飛ばす").click();
+  for (let i = 1; i <= 3; i++) {
+    await skip(page);
+    await next(page);
+  }
   await expect(button(page, "間違えた問題を解き直す")).toBeVisible();
 
   await page.getByRole("link", { name: "ホームへ戻る" }).click();
@@ -465,8 +468,14 @@ async function answer(page: Page, ...letters: string[]) {
   await expect(button(page, "解説を見る")).toBeVisible();
 }
 
+async function skip(page: Page) {
+  await button(page, "飛ばす").click();
+  await expect(page.getByText(/^飛ばしました。答えは /)).toBeVisible();
+}
+
+// 次の問題へ進む。最後の問題では Result に移る
 async function next(page: Page) {
-  await page.getByRole("button", { name: /^次の問題へ/ }).click();
+  await page.getByRole("button", { name: /^(次の問題へ|結果を見る)/ }).click();
 }
 
 test("選んでいない間は答え合わせを押せず、案内を出す。単一選択は選び直すと前の選択が外れる", async ({
@@ -574,33 +583,65 @@ test("答えるたびに数と番号が進み、正解・不正解の帯と、�
   });
 });
 
-test("飛ばすと次に進み、不正解として数える。最後の問題は「結果を見る」で Result に移る", async ({
+test("solve-skipped：飛ばすと、選んでいた選択肢を外して答えと解説を見せ、不正解として数える。次の問題へで進む", async ({
   page,
 }) => {
   await startDecorators(page);
-  for (let i = 1; i <= 9; i++) {
-    await button(page, "飛ばす").click();
-    await expect(
-      page.getByText(`${i + 1} / 10`, { exact: true }),
-    ).toBeVisible();
+  for (let i = 1; i <= 4; i++) {
+    await answer(page, "A");
+    await next(page);
   }
-  await expect(page.getByLabel("不正解の数", { exact: true })).toHaveText("9");
+  await expect(page.getByLabel("不正解の数", { exact: true })).toHaveText("1");
+
+  await choice(page, "C").click();
+  await button(page, "飛ばす").click();
+  await expect(page.getByText("飛ばしました。答えは A, B")).toBeVisible();
+  await expect(page.getByText("5 / 10", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("不正解の数", { exact: true })).toHaveText("2");
+  expect(await countAnswers()).toBe(5);
+  await expect(choice(page, "A")).toHaveAccessibleName(/ 正解$/);
+  await expect(choice(page, "C")).toHaveAccessibleName(/[^解]$/);
+  await expect(page).toHaveScreenshot("solve-skipped.png", { fullPage: true });
+
+  await button(page, "解説を見る").click();
+  await expect(page.getByText("解説", { exact: true })).toBeVisible();
+  await button(page, "問題に戻る").click();
+  await expect(page.getByText("飛ばしました。答えは A, B")).toBeVisible();
+  await next(page);
+  await expect(page.getByText("6 / 10", { exact: true })).toBeVisible();
+  await expect(button(page, "飛ばす")).toBeVisible();
+});
+
+test("最後の問題で飛ばすと、「結果を見る」で Result に移り、飛ばしたに数える", async ({
+  page,
+}) => {
+  await openSetup(page, topicQuestions("Decorators", 1));
+  await start(page).click();
+  await skip(page);
+  await expect(page.getByRole("button", { name: /^次の問題へ/ })).toHaveCount(
+    0,
+  );
+  await page.getByRole("button", { name: /^結果を見る/ }).click();
+  await expect(page.getByText("解き終わりました")).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("不正解 0");
+  await expect(page.getByRole("main")).toContainText("飛ばした 1");
+});
+
+test("solve-last：最後の問題に答えると、「次の問題へ」の代わりに「結果を見る」を出す", async ({
+  page,
+}) => {
+  // 9問を飛ばして進むので、ふつうの上限（30秒）では足りない
+  test.setTimeout(60_000);
+  await startDecorators(page);
+  for (let i = 1; i <= 9; i++) {
+    await skip(page);
+    await next(page);
+  }
   await answer(page, "B");
   await expect(page.getByRole("button", { name: /^次の問題へ/ })).toHaveCount(
     0,
   );
   await expect(page).toHaveScreenshot("solve-last.png", { fullPage: true });
-
-  await page.getByRole("button", { name: /^結果を見る/ }).click();
-  await expect(page.getByText("解き終わりました")).toBeVisible();
-  await expect(page.getByRole("main")).toContainText("不正解 0");
-  await expect(page.getByRole("main")).toContainText("飛ばした 9");
-});
-
-test("最後の問題で飛ばしても、Result に移る", async ({ page }) => {
-  await startDecorators(page);
-  for (let i = 1; i <= 10; i++) await button(page, "飛ばす").click();
-  await expect(page.getByText("解き終わりました")).toBeVisible();
 });
 
 test("result-default：解き終わりの結果。得点を大きく出し、正答率と数、Topic ごとの正解の数を出す", async ({
@@ -626,7 +667,8 @@ test("result-default：解き終わりの結果。得点を大きく出し、正
     await answer(page, letter);
     await next(page);
   }
-  await button(page, "飛ばす").click();
+  await skip(page);
+  await next(page);
 
   await expect(page.getByText("解き終わりました")).toBeVisible();
   const main = page.getByRole("main");
@@ -693,7 +735,8 @@ test("result-many：間違えた問題が多いと、一覧の行が続く", asy
   await page.getByRole("radio", { name: "20問", exact: true }).click();
   await start(page).click();
   for (let i = 1; i <= 20; i++) {
-    await button(page, "飛ばす").click();
+    await skip(page);
+    await next(page);
     if (i < 20)
       await expect(
         page.getByText(`${i + 1} / 20`, { exact: true }),
@@ -712,7 +755,8 @@ async function toResultWithMissed(page: Page) {
     await answer(page, ...letters);
     await next(page);
   }
-  await button(page, "飛ばす").click();
+  await skip(page);
+  await next(page);
   for (const letters of [["B"], ["A"], ["A"], ["A"], ["B"]]) {
     await answer(page, ...letters);
     await page
@@ -836,7 +880,8 @@ test("solve-many：問題が多いと、37 / 100 のように出す", async ({ p
   await segment(page, "問題数", "すべて").click();
   await start(page).click();
   for (let i = 1; i <= 36; i++) {
-    await button(page, "飛ばす").click();
+    await skip(page);
+    await next(page);
     await expect(
       page.getByText(`${i + 1} / 100`, { exact: true }),
     ).toBeVisible();
@@ -914,7 +959,7 @@ test("solve-error：答えを保存できなかったら、数を進めずに帯
   await expect(page.getByLabel("正解の数", { exact: true })).toHaveText("3");
 });
 
-test("飛ばすを保存できなかったら、同じ帯を出して進まず、「もう一度保存する」で次に進む", async ({
+test("飛ばすを保存できなかったら、同じ帯を出して進まず、「もう一度保存する」で答えを見せる", async ({
   page,
 }) => {
   await startDecorators(page);
@@ -925,7 +970,7 @@ test("飛ばすを保存できなかったら、同じ帯を出して進まず�
 
   await page.unrouteAll();
   await button(page, "もう一度保存する").click();
-  await expect(page.getByText("2 / 10", { exact: true })).toBeVisible();
+  await expect(page.getByText("飛ばしました。答えは A")).toBeVisible();
   await expect(page.getByLabel("不正解の数", { exact: true })).toHaveText("1");
   await expect(saveError(page)).toHaveCount(0);
 });
@@ -994,6 +1039,22 @@ test("答えたあとに不備の印を付けた問題は、Result で不備の�
   await button(page, "不備の印").click();
   await expect(button(page, "印を付けた")).toBeVisible();
   await page.getByRole("button", { name: /^結果を見る/ }).click();
+  await expect(
+    page.getByText("数える問題がありませんでした（すべてに不備の印）"),
+  ).toBeVisible();
+});
+
+test("飛ばしたあとに不備の印を付けると、その場で「印を付けた」に変わり、記録と上の数は残り、Result では不備の印に数える", async ({
+  page,
+}) => {
+  await openSetup(page, topicQuestions("Decorators", 1));
+  await start(page).click();
+  await skip(page);
+  await button(page, "不備の印").click();
+  await expect(button(page, "印を付けた")).toBeVisible();
+  await expect(page.getByLabel("不正解の数", { exact: true })).toHaveText("1");
+  expect(await countAnswers()).toBe(1);
+  await next(page);
   await expect(
     page.getByText("数える問題がありませんでした（すべてに不備の印）"),
   ).toBeVisible();
