@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import { db } from "@/server/db/client";
 import { answers, questions, subjects } from "@/server/db/schema";
-import { getContinueSubject } from "./continue";
+import { getSubjectsAndContinue } from "./continue";
 
 async function insertSubject(name: string): Promise<number> {
   const [row] = await db
@@ -38,9 +38,9 @@ beforeEach(async () => {
   await db.delete(subjects);
 });
 
-describe("getContinueSubject", () => {
+describe("getSubjectsAndContinue", () => {
   test("Subject がなければ null", async () => {
-    expect(await getContinueSubject()).toBeNull();
+    expect((await getSubjectsAndContinue()).next).toBeNull();
   });
 
   test("答えがなければ、いちばん上（subjects.id がいちばん小さい）の Subject", async () => {
@@ -49,7 +49,7 @@ describe("getContinueSubject", () => {
     await insertQuestion(python, "a1");
     await insertQuestion(python, "a2");
 
-    expect(await getContinueSubject()).toEqual({
+    expect((await getSubjectsAndContinue()).next).toEqual({
       id: python,
       name: "Python",
       remaining: 2,
@@ -81,7 +81,7 @@ describe("getContinueSubject", () => {
       },
     ]);
 
-    expect(await getContinueSubject()).toMatchObject({
+    expect((await getSubjectsAndContinue()).next).toMatchObject({
       id: linux,
       name: "Linux",
     });
@@ -102,7 +102,7 @@ describe("getContinueSubject", () => {
       { questionId: turnedCorrect, correct: true },
     ]);
 
-    expect(await getContinueSubject()).toEqual({
+    expect((await getSubjectsAndContinue()).next).toEqual({
       id: python,
       name: "Python",
       remaining: 2,

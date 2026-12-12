@@ -1,4 +1,5 @@
 // 作業場所（questions/）のほかのファイルから、同じ Subject の ID を集める（docs/design.md の「問題づくり」）。
+import { isRecord } from "../import/validate.ts";
 
 export type WorkspaceFile = {
   // 同じファイルかを比べるためのパス（scripts/ が絶対パスにそろえて渡す）
@@ -44,8 +45,4 @@ function parse(
       : [],
   );
   return { subject: value.subject, ids };
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

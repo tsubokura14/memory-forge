@@ -64,7 +64,7 @@ async function insertStreak(daysBack: number[]) {
 }
 
 // 「続きから」を Python にする。Python の最後に正解した問題（s1-c0）に正解を足すので、身についている具合は変わらない。
-// 同じ日時の答えは、あとに入れた答えを最近とする（getContinueSubject）
+// 同じ日時の答えは、あとに入れた答えを最近とする（getSubjectsAndContinue）
 async function answerPythonLast(answeredAt?: Date) {
   await insertAnswers([{ questionId: "s1-c0", correct: true, answeredAt }]);
 }

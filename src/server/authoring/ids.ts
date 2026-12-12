@@ -1,5 +1,6 @@
 // 問題のファイルの、ID が空（""）かない問題に ID を付ける（npm run questions:ids。docs/design.md の「問題づくり」）。
 import { randomInt } from "node:crypto";
+import { isRecord } from "../import/validate.ts";
 import { collectWorkspaceIds, type WorkspaceFile } from "./workspace.ts";
 
 export type IdsTarget = {
@@ -109,8 +110,4 @@ export function assignIds(
 
 function failed(name: string, message: string): IdsResult {
   return { ok: false, lines: [`${name}：${message}`] };
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
