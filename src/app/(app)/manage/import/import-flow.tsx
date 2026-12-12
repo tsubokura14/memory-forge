@@ -45,8 +45,7 @@ type Phase =
 export function ImportFlow() {
   const [phase, setPhase] = useState<Phase>({ kind: "select" });
 
-  // Cache Components では、ほかの画面に移っても、この画面は消えずに隠れて残る（Activity）。
-  // 残ったままだと、取り込んだあとに開き直しても取り込んだ表示のままになるので、隠れるときにファイルを選ぶところへ戻す
+  // 隠れるときに、ファイルを選ぶところへ戻す（docs/design.md の「画面の中で切り替える手順は、隠れるときに最初に戻す」）
   useLayoutEffect(() => () => setPhase({ kind: "select" }), []);
 
   async function check(fileName: string, content: string) {

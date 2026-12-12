@@ -1,7 +1,7 @@
 "use client";
 
 import { unstable_rethrow, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { signOutAction } from "@/app/(app)/actions";
 import { AppBar } from "@/components/app-bar";
 import { PageHeader } from "@/components/page-header";
@@ -44,6 +44,13 @@ type Phase =
       index: number;
     };
 
+const INITIAL_CHOICES: Choices = {
+  topic: null,
+  target: "all",
+  order: "in-order",
+  count: 10,
+};
+
 export function Study({
   subjectId,
   setup,
@@ -52,13 +59,17 @@ export function Study({
   setup: Setup;
 }) {
   const router = useRouter();
-  const [choices, setChoices] = useState<Choices>({
-    topic: null,
-    target: "all",
-    order: "in-order",
-    count: 10,
-  });
+  const [choices, setChoices] = useState<Choices>(INITIAL_CHOICES);
   const [phase, setPhase] = useState<Phase>({ kind: "setup", failed: false });
+
+  // 隠れるときに、最初の選び方の Setup へ戻す（docs/design.md の「画面の中で切り替える手順は、隠れるときに最初に戻す」）
+  useLayoutEffect(
+    () => () => {
+      setChoices(INITIAL_CHOICES);
+      setPhase({ kind: "setup", failed: false });
+    },
+    [],
+  );
 
   // 画面を切り替えたら、一番上から見せる（同じ URL のままなので、ブラウザはスクロールを戻さない）
   useEffect(() => {

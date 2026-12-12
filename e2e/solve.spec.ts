@@ -247,6 +247,23 @@ test("対象を選んでやめると、選んだ対象のまま Setup に戻り�
   await expect(segment(page, "対象", "すべて")).toBeChecked();
 });
 
+test("間違えた Result から Home に戻って同じ Subject を開くと、最初の選び方の Setup が出る", async ({
+  page,
+}) => {
+  await openSetup(page, topicQuestions("Async", 3));
+  await segment(page, "対象", "未出題").click();
+  await start(page).click();
+  for (let i = 1; i <= 3; i++) await button(page, "飛ばす").click();
+  await expect(button(page, "間違えた問題を解き直す")).toBeVisible();
+
+  await page.getByRole("link", { name: "ホームへ戻る" }).click();
+  await expect(page).toHaveURL("/");
+  await page.getByRole("main").locator('a[href^="/subjects/"]').first().click();
+
+  await expect(start(page)).toBeVisible();
+  await expect(segment(page, "対象", "すべて")).toBeChecked();
+});
+
 // setup-many の Topic ごとの [correct, wrong, new]。30の Topic でくり返す
 const MANY_COUNTS = [
   [1, 1, 3],
