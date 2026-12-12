@@ -8,6 +8,7 @@ import { Button } from "@/components/button";
 import { Choice, type ChoiceMark } from "@/components/choice";
 import { Dialog } from "@/components/dialog";
 import { RichText } from "@/components/rich-text";
+import { RootMark } from "@/components/root-mark";
 import { SolveBar } from "@/components/solve-bar";
 import { choiceLetter } from "@/server/import/validate";
 import type { AnswerResult } from "@/server/solve/answer";
@@ -157,6 +158,7 @@ export function SolveView({
 
   return (
     <div className="flex min-h-screen flex-col">
+      <RootMark name="data-solving" />
       <SolveBar
         correct={counts.correct}
         wrong={counts.wrong}
