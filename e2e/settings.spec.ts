@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./fixtures";
+import { expect, isServerAction, test } from "./fixtures";
 import { resetGoogleAccounts } from "./google-accounts";
 import { SIGNED_IN_STATE, TEST_USER } from "./test-user";
 
@@ -14,15 +14,12 @@ function banner(page: Page) {
   return page.getByRole("main").getByRole("alert");
 }
 
-// /settings へのサーバーアクションの通信（next-action の付いた POST）を、返事を返さずに止める（abort なら失敗させる）
+// /settings へのサーバーアクションの通信を、返事を返さずに止める（abort なら失敗させる）
 async function holdServerActions(page: Page, mode: "hold" | "abort") {
   await page.route(
     (url) => url.pathname === "/settings",
     async (route) => {
-      const request = route.request();
-      const isAction =
-        request.method() === "POST" && "next-action" in request.headers();
-      if (!isAction) return route.continue();
+      if (!isServerAction(route.request())) return route.continue();
       if (mode === "abort") return route.abort();
       // hold：返事を返さない
     },

@@ -1,7 +1,5 @@
-import { drizzle } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
-import { withVerifyFull } from "../src/server/db/connection-url";
 import * as schema from "../src/server/db/schema";
+import { withDatabase } from "./database";
 import { FIXED_NOW } from "./fixtures";
 
 // 画面のテストで、test（CI では使い捨て）のデータベースの Subject と問題を入れ直す。
@@ -42,53 +40,34 @@ export function questionFile(subject: string, questions: TestQuestion[]) {
 export async function resetQuestions(
   subjects: { name: string; questions: TestQuestion[] }[] = [],
 ): Promise<number[]> {
-  const pool = new Pool({
-    connectionString: withVerifyFull(process.env.DATABASE_URL),
-  });
-  const ids: number[] = [];
-  try {
-    const db = drizzle({ client: pool, schema });
+  return withDatabase(async (db) => {
     // questions は subjects を消すと一緒に消える
     await db.delete(schema.subjects);
     // Manage で消した問題の答えた日時も、ほかのテストの連続日数に残らないように消す
     await db.delete(schema.deletedAnswers);
-    for (const subject of subjects) {
-      const [row] = await db
-        .insert(schema.subjects)
-        .values({ name: subject.name })
-        .returning({ id: schema.subjects.id });
-      ids.push(row.id);
-      await db.insert(schema.questions).values(
-        subject.questions.map((q) => ({
-          subjectId: row.id,
-          questionId: q.id,
-          topic: q.topic,
-          type: q.type,
-          text: q.text,
-          choices: q.choices,
-          correct: q.correct,
-          explanation: q.explanation,
-          flagged: q.flagged ?? false,
+    if (subjects.length === 0) return [];
+    const rows = await db
+      .insert(schema.subjects)
+      .values(subjects.map(({ name }) => ({ name })))
+      .returning({ id: schema.subjects.id });
+    await db.insert(schema.questions).values(
+      subjects.flatMap((subject, i) =>
+        subject.questions.map(({ id, ...question }) => ({
+          ...question,
+          subjectId: rows[i].id,
+          questionId: id,
         })),
-      );
-    }
-  } finally {
-    await pool.end();
-  }
-  return ids;
+      ),
+    );
+    return rows.map((row) => row.id);
+  });
 }
 
 // 答えた記録の行の数
 export async function countAnswers(): Promise<number> {
-  const pool = new Pool({
-    connectionString: withVerifyFull(process.env.DATABASE_URL),
-  });
-  try {
-    const db = drizzle({ client: pool, schema });
-    return (await db.select().from(schema.answers)).length;
-  } finally {
-    await pool.end();
-  }
+  return withDatabase(
+    async (db) => (await db.select().from(schema.answers)).length,
+  );
 }
 
 // 答えた記録を入れる。questionId はファイルの ID（resetQuestions で入れた問題の中から探す）。
@@ -96,11 +75,7 @@ export async function countAnswers(): Promise<number> {
 export async function insertAnswers(
   records: { questionId: string; correct: boolean; answeredAt?: Date }[],
 ): Promise<void> {
-  const pool = new Pool({
-    connectionString: withVerifyFull(process.env.DATABASE_URL),
-  });
-  try {
-    const db = drizzle({ client: pool, schema });
+  await withDatabase(async (db) => {
     const rows = await db
       .select({
         id: schema.questions.id,
@@ -119,7 +94,5 @@ export async function insertAnswers(
         };
       }),
     );
-  } finally {
-    await pool.end();
-  }
+  });
 }

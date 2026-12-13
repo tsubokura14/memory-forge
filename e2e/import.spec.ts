@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./fixtures";
+import { expect, isServerAction, test } from "./fixtures";
 import {
   questionFile,
   resetQuestions,
@@ -63,11 +63,6 @@ async function chooseFile(page: Page, name: string, content: string) {
     mimeType: "application/json",
     buffer: Buffer.from(content),
   });
-}
-
-// サーバーアクションの通信（next-action の付いた POST）だけを選ぶ
-function isServerAction(request: { method(): string; headers(): object }) {
-  return request.method() === "POST" && "next-action" in request.headers();
 }
 
 async function openImport(page: Page) {

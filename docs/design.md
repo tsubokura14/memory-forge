@@ -26,6 +26,7 @@ src/
     db/         接続（client.ts）と表の定義（schema.ts）
     auth/       ログインの設定（Better Auth）と決まり（移る先、紐づけた Google アカウント）
     <機能>/     機能ごとの読み書きと決まり（例：server/import/）。計算は、データベースを使わない関数に分ける
+    test-data.ts  データベースを使う Vitest のテストの準備（表を空にする、科目と問題をまとめて入れる）
   styles/
     tokens.css  トークン（色・余白・文字の値はここにだけ書く）
     globals.css Tailwind の読み込みと、トークンの登録。kinari-md のトークンと本文の CSS も読み込む
@@ -129,7 +130,7 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 - 接続は `pg` の接続プールと `drizzle-orm/node-postgres`（`src/server/db/client.ts`）
   - 理由：取り込みで、途中で読んで判断するトランザクションを使うため。手元・CI・本番が同じ書き方になる
 - つなぐときは、どこでも接続先の URL を `withVerifyFull`（`src/server/db/connection-url.ts`）に通し、`sslmode` を `verify-full` にする。サーバーの証明書と接続先の名前を確かめるため
-  - 通している場所：`src/server/db/client.ts`・`drizzle.config.ts`・`scripts/create-user.ts`・`e2e/global-setup.ts`・`e2e/session.ts`・`e2e/questions.ts`・`e2e/google-accounts.ts`。新しくつなぐ場所（`new Pool()` など）を作るときも通す。例外は、証明書を作り、それでつながるかを確かめる `scripts/ci-database.mjs` だけ
+  - 通している場所：`src/server/db/client.ts`・`drizzle.config.ts`・`scripts/create-user.ts`・`e2e/database.ts`（画面のテストは、どれもここの `withDatabase` でつなぐ）。新しくつなぐ場所（`new Pool()` など）を作るときも通す。例外は、証明書を作り、それでつながるかを確かめる `scripts/ci-database.mjs` だけ
   - 理由：本番と Preview の接続先は連携が入れ、Preview は公開のたびに作られるので、人間が URL を書き換えられない。アプリの側で置き換えれば、どこでも同じ確かめ方になる
   - 前提（崩れたら見直す）：`pg` は、URL の `sslmode` を `ssl` の設定より優先する。`pg` の大きな版を上げるときは、`verify-full` の意味が変わっていないか確かめる
 - 形の変更を当てる場所
@@ -268,7 +269,7 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 - 理由：「戻る」のたびに積み直すと、Chrome は、操作のないまま積んだ履歴を「戻る」で飛ばすので、続けて押したときに画面から出てしまう。`history.go(1)` は履歴を足さないので、何度でも受け止められる
 - 前提（崩れたら見直す）：
   - 同時に受け止めるものは1つだけ。重ねるなら、順番を持つ
-  - Next.js が、`popstate` を `useEffect` で `window` に登録して受け（`window` では登録した順に動く）、URL を渡さない `history.pushState` では組み立て直さない。Next.js の版を上げたら、「戻る」の画面のテスト（`e2e/solve.spec.ts`・`e2e/manage.spec.ts`）で気づける
+  - Next.js が、`popstate` を `useEffect` で `window` に登録して受け（`window` では登録した順に動く）、URL を渡さない `history.pushState` では組み立て直さない。Next.js の版を上げたら、「戻る」の画面のテスト（`e2e/solve-back.spec.ts`・`e2e/manage.spec.ts`）で気づける
   - Chrome が操作のない履歴を飛ばす動きは、テストでは再現できない。作り方を変えたら、Android の端末で確かめる
 - 当てはまる場所：`src/app/subjects/[id]/solve-view.tsx`・`review-view.tsx`、`src/app/(app)/manage/manage-view.tsx`、`src/app/layout.tsx`。確認のダイアログを足すとき
 

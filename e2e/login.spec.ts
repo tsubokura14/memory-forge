@@ -1,15 +1,10 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./fixtures";
+import { expect, isServerAction, test } from "./fixtures";
 import { SIGNED_IN_STATE } from "./test-user";
 
 // 帯。Next.js が画面の移動を読み上げるために置く role="alert" の部品は、main の外にあるので含めない
 function banner(page: Page) {
   return page.getByRole("main").getByRole("alert");
-}
-
-// サーバーアクションの通信（next-action の付いた POST）だけを選ぶ
-function isServerAction(request: { method(): string; headers(): object }) {
-  return request.method() === "POST" && "next-action" in request.headers();
 }
 
 test("login-default", async ({ page }) => {
