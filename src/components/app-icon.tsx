@@ -2,9 +2,9 @@ import { ImageResponse } from "next/og";
 import { HAMMER_PATHS } from "@/components/icons";
 import { readAppColors } from "@/server/app-colors";
 
-// hammer の線（線の太さ 2 を含む）の外枠は、24 の方眼の中で x 2.006〜23、y 4.259〜21.994。
-// 中心（12.503, 13.127）が方眼の中心（12, 12）に来るように viewBox をずらし、見た目で真ん中に置く
-const VIEW_BOX = "0.5 1.13 24 24";
+// hammer の線（線の太さ 2 を含む）の外枠は、24 の方眼の中で x 1〜23、y 2〜22.99。
+// 中心（12, 12.495）が方眼の中心（12, 12）に来るように viewBox をずらし、見た目で真ん中に置く
+const VIEW_BOX = "0 0.5 24 24";
 
 // アプリのアイコンの画像（docs/specs/home-screen-app.md の「アイコン」）。md-leaf のアイコンと同じ作り。
 // 見た目（地あり：ホーム画面、透明：ブラウザのタブ）と理由は docs/ui.md の「アプリのアイコン」
