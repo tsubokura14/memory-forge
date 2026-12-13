@@ -1,49 +1,35 @@
-import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, test } from "vitest";
 import { db } from "@/server/db/client";
-import { answers, questions, subjects } from "@/server/db/schema";
+import { answers } from "@/server/db/schema";
 import { previewImport } from "@/server/import/import";
+import { insertQuestions, insertSubjects, resetData } from "@/server/test-data";
 import { exportFileName, exportSubject } from "./export";
 
-async function insertSubject(name: string) {
-  const [row] = await db
-    .insert(subjects)
-    .values({ name })
-    .returning({ id: subjects.id });
-  return row.id;
-}
+// 書き出す中身も確かめる問題
+const multiple = {
+  type: "multiple" as const,
+  text: "a1 の問題文\n\n```python\n  print(1)\n```",
+  choices: ["A の選択肢", " B の選択肢 "],
+  correct: ["A", "B"],
+};
 
-async function insertQuestion(subjectId: number, id: string, topic: string) {
-  const [row] = await db
-    .insert(questions)
-    .values({
-      subjectId,
-      questionId: id,
-      topic,
-      type: "multiple",
-      text: `${id} の問題文\n\n\`\`\`python\n  print(1)\n\`\`\``,
-      choices: ["A の選択肢", " B の選択肢 "],
-      correct: ["A", "B"],
-      explanation: "解説",
-    })
-    .returning({ id: questions.id });
-  return row.id;
-}
-
-beforeEach(async () => {
-  // questions と answers は subjects を消すと一緒に消える
-  await db.delete(subjects);
-});
+beforeEach(resetData);
 
 describe("exportSubject", () => {
   test("Subject の全部の問題を、取り込むファイルと同じ項目だけで、取り込んだ順に書き出す", async () => {
-    const python = await insertSubject("Python");
-    const a = await insertQuestion(python, "a1", "Generators");
-    await insertQuestion(python, "b2", "Decorators");
-    await insertQuestion(python, "c3", "Generators");
+    const [python, other] = await insertSubjects("Python", "AWS SAA");
+    const [a] = await insertQuestions([
+      {
+        subjectId: python,
+        questionId: "a1",
+        topic: "Generators",
+        ...multiple,
+      },
+      { subjectId: python, questionId: "b2", topic: "Decorators" },
+      { subjectId: python, questionId: "c3", topic: "Generators" },
+      { subjectId: other, questionId: "z9", topic: "IAM" },
+    ]);
     await db.insert(answers).values({ questionId: a, correct: true });
-    const other = await insertSubject("AWS SAA");
-    await insertQuestion(other, "z9", "IAM");
 
     const exported = await exportSubject(python, false);
     expect(exported?.fileName).toBe("python.json");
@@ -66,9 +52,16 @@ describe("exportSubject", () => {
   });
 
   test("書き出したものを取り込み直すと、全部「変わらない」になる", async () => {
-    const python = await insertSubject("Python");
-    await insertQuestion(python, "a1", "Generators");
-    await insertQuestion(python, "b2", "Decorators");
+    const [python] = await insertSubjects("Python");
+    await insertQuestions([
+      {
+        subjectId: python,
+        questionId: "a1",
+        topic: "Generators",
+        ...multiple,
+      },
+      { subjectId: python, questionId: "b2", topic: "Decorators" },
+    ]);
 
     const exported = await exportSubject(python, false);
     expect(await previewImport(exported!.content)).toMatchObject({
@@ -79,18 +72,23 @@ describe("exportSubject", () => {
   });
 
   test("印の付いた問題だけのときは、Topic をまたいで同じ名前と形で書き出す", async () => {
-    const python = await insertSubject("Python");
-    const a = await insertQuestion(python, "a1", "Generators");
-    await insertQuestion(python, "b2", "Decorators");
-    const c = await insertQuestion(python, "c3", "Decorators");
-    const other = await insertSubject("AWS SAA");
-    const z = await insertQuestion(other, "z9", "IAM");
-    for (const id of [a, c, z]) {
-      await db
-        .update(questions)
-        .set({ flagged: true })
-        .where(eq(questions.id, id));
-    }
+    const [python, other] = await insertSubjects("Python", "AWS SAA");
+    await insertQuestions([
+      {
+        subjectId: python,
+        questionId: "a1",
+        topic: "Generators",
+        flagged: true,
+      },
+      { subjectId: python, questionId: "b2", topic: "Decorators" },
+      {
+        subjectId: python,
+        questionId: "c3",
+        topic: "Decorators",
+        flagged: true,
+      },
+      { subjectId: other, questionId: "z9", topic: "IAM", flagged: true },
+    ]);
 
     const exported = await exportSubject(python, true);
     expect(exported?.fileName).toBe("python.json");

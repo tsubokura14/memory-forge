@@ -1,47 +1,8 @@
-import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, test } from "vitest";
 import { db } from "@/server/db/client";
-import {
-  answers,
-  deletedAnswers,
-  questions,
-  subjects,
-} from "@/server/db/schema";
+import { answers, questions, subjects } from "@/server/db/schema";
+import { insertQuestions, insertSubjects, resetData } from "@/server/test-data";
 import { deleteQuestion, deleteSubject, deleteTopic } from "./delete";
-
-async function insertSubject(name: string) {
-  const [row] = await db
-    .insert(subjects)
-    .values({ name })
-    .returning({ id: subjects.id });
-  return row.id;
-}
-
-// 問題を入れ、それぞれに記録を1つ付ける。入れた問題の id を返す
-async function insertQuestions(
-  subjectId: number,
-  items: [questionId: string, topic: string][],
-) {
-  const rows = await db
-    .insert(questions)
-    .values(
-      items.map(([questionId, topic]) => ({
-        subjectId,
-        questionId,
-        topic,
-        type: "single" as const,
-        text: "問題文",
-        choices: ["A", "B"],
-        correct: ["A"],
-        explanation: "解説",
-      })),
-    )
-    .returning({ id: questions.id });
-  await db
-    .insert(answers)
-    .values(rows.map((row) => ({ questionId: row.id, correct: true })));
-  return rows.map((row) => row.id);
-}
 
 async function questionIds() {
   const rows = await db
@@ -66,22 +27,25 @@ async function answerCount() {
 let python: number;
 let aws: number;
 let linux: number;
-let pythonQuestions: number[];
+let firstPython: number;
+let linuxQuestion: number;
 
+// それぞれの問題に、記録を1つ付ける
 beforeEach(async () => {
-  // questions と answers は subjects を消すと一緒に消える
-  await db.delete(subjects);
-  await db.delete(deletedAnswers);
-  python = await insertSubject("Python");
-  pythonQuestions = await insertQuestions(python, [
-    ["p1", "Decorators"],
-    ["p2", "Decorators"],
-    ["p3", "Typing"],
+  await resetData();
+  [python, aws, linux] = await insertSubjects("Python", "AWS SAA", "Linux");
+  const ids = await insertQuestions([
+    { subjectId: python, questionId: "p1", topic: "Decorators" },
+    { subjectId: python, questionId: "p2", topic: "Decorators" },
+    { subjectId: python, questionId: "p3", topic: "Typing" },
+    { subjectId: aws, questionId: "a1", topic: "IAM" },
+    { subjectId: linux, questionId: "l1", topic: "Shell" },
   ]);
-  aws = await insertSubject("AWS SAA");
-  await insertQuestions(aws, [["a1", "IAM"]]);
-  linux = await insertSubject("Linux");
-  await insertQuestions(linux, [["l1", "Shell"]]);
+  [firstPython] = ids;
+  linuxQuestion = ids[4];
+  await db
+    .insert(answers)
+    .values(ids.map((questionId) => ({ questionId, correct: true })));
 });
 
 describe("deleteSubject", () => {
@@ -116,7 +80,7 @@ describe("deleteTopic", () => {
 
 describe("deleteQuestion", () => {
   test("1問と記録を消し、ほかの問題は残す", async () => {
-    expect(await deleteQuestion(pythonQuestions[0])).toEqual({
+    expect(await deleteQuestion(firstPython)).toEqual({
       subjectDeleted: false,
     });
     expect(await questionIds()).toEqual(["p2", "p3", "a1", "l1"]);
@@ -124,11 +88,7 @@ describe("deleteQuestion", () => {
   });
 
   test("Subject の最後の1問を消すと、Subject も消える", async () => {
-    const [last] = await db
-      .select({ id: questions.id })
-      .from(questions)
-      .where(eq(questions.subjectId, linux));
-    expect(await deleteQuestion(last.id)).toEqual({
+    expect(await deleteQuestion(linuxQuestion)).toEqual({
       subjectDeleted: true,
       remaining: [python, aws],
     });
@@ -136,8 +96,8 @@ describe("deleteQuestion", () => {
   });
 
   test("もうない問題を消しても、何も変えない", async () => {
-    await deleteQuestion(pythonQuestions[0]);
-    expect(await deleteQuestion(pythonQuestions[0])).toEqual({
+    await deleteQuestion(firstPython);
+    expect(await deleteQuestion(firstPython)).toEqual({
       subjectDeleted: false,
     });
     expect(await questionIds()).toEqual(["p2", "p3", "a1", "l1"]);

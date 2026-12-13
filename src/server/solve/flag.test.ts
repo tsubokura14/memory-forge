@@ -1,32 +1,16 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@/server/db/client";
-import { answers, questions, subjects } from "@/server/db/schema";
+import { answers, questions } from "@/server/db/schema";
+import { insertQuestions, insertSubjects, resetData } from "@/server/test-data";
 import { flagQuestion, unflagQuestion } from "./flag";
 
 let questionId: number;
 
 beforeEach(async () => {
-  // questions と answers は subjects を消すと一緒に消える
-  await db.delete(subjects);
-  const [subject] = await db
-    .insert(subjects)
-    .values({ name: "Python" })
-    .returning({ id: subjects.id });
-  const [question] = await db
-    .insert(questions)
-    .values({
-      subjectId: subject.id,
-      questionId: "k3f9a2",
-      topic: "Decorators",
-      type: "single",
-      text: "問題文",
-      choices: ["A の選択肢", "B の選択肢"],
-      correct: ["A"],
-      explanation: "解説",
-    })
-    .returning({ id: questions.id });
-  questionId = question.id;
+  await resetData();
+  const [subjectId] = await insertSubjects("Python");
+  [questionId] = await insertQuestions([{ subjectId, questionId: "k3f9a2" }]);
   await db.insert(answers).values({ questionId, correct: true });
 });
 

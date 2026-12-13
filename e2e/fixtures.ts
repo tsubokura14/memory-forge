@@ -37,4 +37,12 @@ export async function pressBack(page: Page, { guarded }: { guarded: boolean }) {
   await page.goBack();
 }
 
+// サーバーアクションの通信（next-action の付いた POST）だけを選ぶ
+export function isServerAction(request: {
+  method(): string;
+  headers(): object;
+}) {
+  return request.method() === "POST" && "next-action" in request.headers();
+}
+
 export { expect };

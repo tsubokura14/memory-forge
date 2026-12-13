@@ -1,5 +1,5 @@
 import type { Download, Page } from "@playwright/test";
-import { expect, pressBack, test } from "./fixtures";
+import { expect, isServerAction, pressBack, test } from "./fixtures";
 import {
   insertAnswers,
   resetQuestions,
@@ -121,11 +121,6 @@ async function resetManyPython() {
       ).flat(),
     },
   ]);
-}
-
-// サーバーアクションの通信（next-action の付いた POST）だけを選ぶ
-function isServerAction(request: { method(): string; headers(): object }) {
-  return request.method() === "POST" && "next-action" in request.headers();
 }
 
 function dropdown(page: Page, name: "科目" | "Topic") {
