@@ -15,11 +15,16 @@ export type Mastery = {
   accuracy: number | null;
 };
 
+// 正答率の %。整数に四捨五入する。total が0のときの見せ方は、呼ぶ側が決める
+export function accuracyOf(correct: number, total: number): number {
+  return Math.round((correct / total) * 100);
+}
+
 export function mastery({ total, answered, correct }: MasteryCounts): Mastery {
   return {
     correct,
     wrong: answered - correct,
     new: total - answered,
-    accuracy: answered === 0 ? null : Math.round((correct / answered) * 100),
+    accuracy: answered === 0 ? null : accuracyOf(correct, answered),
   };
 }

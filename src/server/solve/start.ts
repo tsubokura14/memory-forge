@@ -26,6 +26,19 @@ export type SolveQuestion = {
   correctBefore: boolean;
 };
 
+// 解く画面に渡す問題にするために取り出す列（retry.ts も使う）。correctCount は answers を left join して数える
+export const solveColumns = {
+  id: questions.id,
+  questionId: questions.questionId,
+  topic: questions.topic,
+  type: questions.type,
+  text: questions.text,
+  choices: questions.choices,
+  correctCount: sql<number>`count(*) filter (where ${answers.correct})`.mapWith(
+    Number,
+  ),
+};
+
 // topic が null なら、その Subject の全部の Topic（All）。呼んだ時点の記録で対象を絞り、ある分だけ返す
 export async function startSession(
   subjectId: number,
@@ -36,15 +49,8 @@ export async function startSession(
 ): Promise<SolveQuestion[]> {
   const rows = await db
     .select({
-      id: questions.id,
-      questionId: questions.questionId,
-      topic: questions.topic,
-      type: questions.type,
-      text: questions.text,
-      choices: questions.choices,
+      ...solveColumns,
       answerCount: countRows(answers.id),
-      correctCount:
-        sql<number>`count(*) filter (where ${answers.correct})`.mapWith(Number),
       // 最後の答えは、Setup の数（setup.ts）と同じ lastAnswer で読む。
       // Setup に出した「間違い」などの数と、ここで絞る問題の数え方を1つの決まりにそろえるため。
       // lastAnswer は問題ごとに1行なので、answers との left join の行は増えない
@@ -62,27 +68,32 @@ export async function startSession(
     )
     .groupBy(questions.id, lastAnswer.correct);
 
-  return pickQuestions(rows, target, order, count).map(
-    ({ id, questionId, topic, type, text, choices, correctCount }) => ({
-      id,
-      questionId,
-      topic,
-      type,
-      text,
-      choices,
-      ...renderQuestion(text, choices),
-      correctBefore: correctCount > 0,
-    }),
-  );
+  return pickQuestions(rows, target, order, count).map(toSolveQuestion);
 }
 
-// 問題文と選択肢を、画面に出す HTML にする（retry.ts も使う）
-export function renderQuestion(
-  text: string,
-  choices: string[],
-): Pick<SolveQuestion, "textHtml" | "choicesHtml"> {
+// solveColumns で取り出した行を、画面に渡す形にする（retry.ts も使う）。
+// 行にほかの列があっても渡さないように、渡す項目だけを並べる
+export function toSolveQuestion({
+  id,
+  questionId,
+  topic,
+  type,
+  text,
+  choices,
+  correctCount,
+}: Pick<
+  SolveQuestion,
+  "id" | "questionId" | "topic" | "type" | "text" | "choices"
+> & { correctCount: number }): SolveQuestion {
   return {
+    id,
+    questionId,
+    topic,
+    type,
+    text,
+    choices,
     textHtml: renderQuestionText(text),
     choicesHtml: choices.map(renderChoice),
+    correctBefore: correctCount > 0,
   };
 }

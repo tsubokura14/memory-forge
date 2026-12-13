@@ -174,7 +174,8 @@ function fail(errors: FileError[]): ValidateResult {
   return { ok: false, errors };
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+// 問題づくり（src/server/authoring/）も使う
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 

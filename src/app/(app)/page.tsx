@@ -6,6 +6,7 @@ import { Banner } from "@/components/banner";
 import { buttonClass } from "@/components/button";
 import { DayStreakLine } from "@/components/day-streak";
 import { EmptyState } from "@/components/empty-state";
+import { LoadingRows } from "@/components/loading-rows";
 import { MasteryAccuracy, MasteryBar } from "@/components/mastery";
 import { RetryButton } from "@/components/retry-button";
 import { RootMark } from "@/components/root-mark";
@@ -14,9 +15,9 @@ import { mastery } from "@/server/mastery/mastery";
 import { getDayStreak } from "@/server/streak/streak";
 import {
   type ContinueSubject,
-  getContinueSubject,
+  getSubjectsAndContinue,
 } from "@/server/subjects/continue";
-import { listSubjects } from "@/server/subjects/subjects";
+import type { SubjectRow } from "@/server/subjects/subjects";
 
 // Home。上から「続きから」のカード（右上に連続日数）、科目、設定
 export default function Home() {
@@ -44,13 +45,9 @@ export default function Home() {
 async function SubjectsAndContinue() {
   // ビルドのときにデータベースを読まず、開くたびに読む
   await connection();
-  let subjects: Awaited<ReturnType<typeof listSubjects>>;
-  let next: ContinueSubject | null;
+  let home: Awaited<ReturnType<typeof getSubjectsAndContinue>>;
   try {
-    [subjects, next] = await Promise.all([
-      listSubjects(),
-      getContinueSubject(),
-    ]);
+    home = await getSubjectsAndContinue();
   } catch {
     return (
       <section className="flex flex-col gap-2">
@@ -60,6 +57,7 @@ async function SubjectsAndContinue() {
     );
   }
 
+  const { subjects, next } = home;
   return (
     <>
       {next && <ContinueCard subject={next} />}
@@ -123,11 +121,7 @@ function SubjectsHeading() {
   );
 }
 
-function Subjects({
-  subjects,
-}: {
-  subjects: Awaited<ReturnType<typeof listSubjects>>;
-}) {
+function Subjects({ subjects }: { subjects: SubjectRow[] }) {
   if (subjects.length === 0) {
     return (
       <EmptyState
@@ -176,17 +170,5 @@ function Subjects({
 
 // docs/ui.md の「読み込み中」。Subject の行（名前・線・数）と同じ高さの枠を4つ点滅させる
 function SubjectsSkeleton() {
-  return (
-    <div
-      data-testid="subjects-loading"
-      className="flex animate-pulse flex-col gap-2"
-    >
-      {Array.from({ length: 4 }, (_, i) => (
-        <div
-          key={i}
-          className="h-20 rounded-md border border-border bg-surface"
-        />
-      ))}
-    </div>
-  );
+  return <LoadingRows testId="subjects-loading" count={4} height="h-20" />;
 }

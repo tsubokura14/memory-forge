@@ -8,6 +8,7 @@ import { Button } from "@/components/button";
 import { Dialog } from "@/components/dialog";
 import { Dropdown } from "@/components/dropdown";
 import { EmptyState } from "@/components/empty-state";
+import { LoadingRows } from "@/components/loading-rows";
 import { Pagination } from "@/components/pagination";
 import { QuestionRow } from "@/components/question-row";
 import type { Manage, ManageQuestion } from "@/server/manage/list";
@@ -420,17 +421,5 @@ function Field({
 
 // docs/ui.md の「読み込み中」。問題の行の形の枠を6つ点滅させる
 export function QuestionsSkeleton() {
-  return (
-    <div
-      data-testid="questions-loading"
-      className="flex animate-pulse flex-col gap-2"
-    >
-      {Array.from({ length: 6 }, (_, i) => (
-        <div
-          key={i}
-          className="h-14 rounded-md border border-border bg-surface"
-        />
-      ))}
-    </div>
-  );
+  return <LoadingRows testId="questions-loading" count={6} height="h-14" />;
 }

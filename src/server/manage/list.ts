@@ -1,6 +1,7 @@
 import { and, count, eq, min, sql } from "drizzle-orm";
 import { db } from "@/server/db/client";
 import { answers, questions, subjects } from "@/server/db/schema";
+import { accuracyOf } from "@/server/mastery/mastery";
 import { lastPage, PAGE_SIZE } from "./pages";
 import { resolveSelection, type Saved, type Selection } from "./selection";
 
@@ -113,7 +114,7 @@ export async function getManage(saved: Saved | null): Promise<Manage> {
       topics,
       questions: page.map(({ correct, ...q }) => ({
         ...q,
-        accuracy: q.tries === 0 ? null : Math.round((correct / q.tries) * 100),
+        accuracy: q.tries === 0 ? null : accuracyOf(correct, q.tries),
       })),
     },
   };

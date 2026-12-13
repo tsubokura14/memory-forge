@@ -1,4 +1,4 @@
-// 数の枠。上に等幅の数、下にラベル。数の色は呼ぶ側が決める（取り込む前の確認の new・replaced・unchanged、解き終わりの結果の4つの数）
+// 数の枠。上に等幅の数、下にラベル。数の色は呼ぶ側が決める（取り込む前の確認の new・replaced・unchanged）
 export function CountBox({
   count,
   label,
@@ -6,12 +6,11 @@ export function CountBox({
 }: {
   count: number;
   label: string;
-  tone: "success" | "warning" | "danger" | "muted";
+  tone: "success" | "warning" | "muted";
 }) {
   const color = {
     success: "text-success",
     warning: "text-warning",
-    danger: "text-danger",
     muted: "text-muted",
   }[tone];
   return (

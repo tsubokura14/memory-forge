@@ -1,4 +1,5 @@
 // 解き終わりの結果の数え方。データベースは使わない（解く画面がブラウザで数える）
+import { accuracyOf } from "@/server/mastery/mastery";
 import type { SolveQuestion } from "./start";
 
 // 見直しの画面に出す、答えたときの中身。selected は選んだ答え（何も選ばずに答え合わせしたら空）、answer と explanationHtml（解説の HTML）は答え合わせで返ってきたもの。
@@ -54,11 +55,6 @@ export type SessionResult = {
   accuracy: number | null;
   topics: TopicResult[];
 };
-
-// % は整数に四捨五入する
-function accuracyOf(correct: number, total: number): number {
-  return Math.round((correct / total) * 100);
-}
 
 // topicOrder は Setup の Topic の名前の並び。解いた回に出た順は、random などでは Setup の順と違うので使わない。
 // Setup を開いたあとに取り込み直して増えた Topic は、Setup の順のあとに、出た順で置く
