@@ -1,45 +1,25 @@
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, test } from "vitest";
 import { db } from "@/server/db/client";
-import { answers, questions, subjects } from "@/server/db/schema";
+import { answers, questions } from "@/server/db/schema";
 import { renderChoice, renderQuestionText } from "@/server/questions/render";
+import { insertQuestions, insertSubjects, resetData } from "@/server/test-data";
 import { startSession } from "./start";
 
 let python: number;
-const ids: Record<string, number> = {};
-
-async function insertQuestion(subjectId: number, id: string, topic: string) {
-  const [row] = await db
-    .insert(questions)
-    .values({
-      subjectId,
-      questionId: id,
-      topic,
-      type: "single",
-      text: `${id} の問題文`,
-      choices: ["A の選択肢", "B の選択肢"],
-      correct: ["A"],
-      explanation: "解説",
-    })
-    .returning({ id: questions.id });
-  ids[id] = row.id;
-}
+let ids: { a1: number; b2: number; c3: number };
 
 beforeEach(async () => {
-  // questions と answers は subjects を消すと一緒に消える
-  await db.delete(subjects);
-  [{ id: python }] = await db
-    .insert(subjects)
-    .values({ name: "Python" })
-    .returning({ id: subjects.id });
-  await insertQuestion(python, "a1", "Decorators");
-  await insertQuestion(python, "b2", "Generators");
-  await insertQuestion(python, "c3", "Decorators");
-  const [{ id: other }] = await db
-    .insert(subjects)
-    .values({ name: "AWS SAA" })
-    .returning({ id: subjects.id });
-  await insertQuestion(other, "z9", "Decorators");
+  await resetData();
+  const [subjectId, other] = await insertSubjects("Python", "AWS SAA");
+  python = subjectId;
+  const [a1, b2, c3] = await insertQuestions([
+    { subjectId: python, questionId: "a1", topic: "Decorators" },
+    { subjectId: python, questionId: "b2", topic: "Generators" },
+    { subjectId: python, questionId: "c3", topic: "Decorators" },
+    { subjectId: other, questionId: "z9", topic: "Decorators" },
+  ]);
+  ids = { a1, b2, c3 };
 });
 
 const questionIds = (picked: { questionId: string }[]) =>
@@ -123,10 +103,12 @@ describe("startSession", () => {
     // a1：最後が不正解（前に正解あり）、b2：最後が正解、c3：未出題。
     // 最後の答えは日時ではなく足した順（answers.id）で決まる
     beforeEach(async () => {
-      await db.insert(answers).values({ questionId: ids.a1, correct: true });
-      await db.insert(answers).values({ questionId: ids.a1, correct: false });
-      await db.insert(answers).values({ questionId: ids.b2, correct: false });
-      await db.insert(answers).values({ questionId: ids.b2, correct: true });
+      await db.insert(answers).values([
+        { questionId: ids.a1, correct: true },
+        { questionId: ids.a1, correct: false },
+        { questionId: ids.b2, correct: false },
+        { questionId: ids.b2, correct: true },
+      ]);
     });
 
     test("unanswered は、一度も答えていない問題だけ", async () => {

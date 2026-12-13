@@ -1,56 +1,20 @@
-import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, test } from "vitest";
 import { db } from "@/server/db/client";
-import { answers, questions, subjects } from "@/server/db/schema";
+import { answers } from "@/server/db/schema";
+import { insertQuestions, insertSubjects, resetData } from "@/server/test-data";
 import { getManage } from "./list";
 
-async function insertSubject(name: string) {
-  const [row] = await db
-    .insert(subjects)
-    .values({ name })
-    .returning({ id: subjects.id });
-  return row.id;
-}
-
-async function insertQuestion(
-  subjectId: number,
-  id: string,
-  topic: string,
-  type: "single" | "multiple" = "single",
-) {
-  const [row] = await db
-    .insert(questions)
-    .values({
-      subjectId,
-      questionId: id,
-      topic,
-      type,
-      text: `${id} の問題文`,
-      choices: ["A の選択肢", "B の選択肢"],
-      correct: type === "single" ? ["A"] : ["A", "B"],
-      explanation: "解説",
-    })
-    .returning({ id: questions.id });
-  return row.id;
-}
-
-async function flag(id: number) {
-  await db.update(questions).set({ flagged: true }).where(eq(questions.id, id));
-}
-
-beforeEach(async () => {
-  // questions と answers は subjects を消すと一緒に消える
-  await db.delete(subjects);
-});
+beforeEach(resetData);
 
 describe("getManage", () => {
   test("Subject を取り込んだ順に、Topic を問題が最初に出てくる順に、問題数つきで並べる", async () => {
-    const python = await insertSubject("Python");
-    await insertQuestion(python, "a1", "Generators");
-    await insertQuestion(python, "b2", "Decorators");
-    await insertQuestion(python, "c3", "Generators");
-    const aws = await insertSubject("AWS SAA");
-    await insertQuestion(aws, "z9", "IAM");
+    const [python, aws] = await insertSubjects("Python", "AWS SAA");
+    await insertQuestions([
+      { subjectId: python, questionId: "a1", topic: "Generators" },
+      { subjectId: python, questionId: "b2", topic: "Decorators" },
+      { subjectId: python, questionId: "c3", topic: "Generators" },
+      { subjectId: aws, questionId: "z9", topic: "IAM" },
+    ]);
 
     const manage = await getManage(null);
     expect(manage.subjects).toEqual([
@@ -76,10 +40,12 @@ describe("getManage", () => {
   });
 
   test("Topic を選ぶと、その Topic の問題だけを取り込んだ順に並べる", async () => {
-    const python = await insertSubject("Python");
-    await insertQuestion(python, "a1", "Generators");
-    await insertQuestion(python, "b2", "Decorators");
-    await insertQuestion(python, "c3", "Generators");
+    const [python] = await insertSubjects("Python");
+    await insertQuestions([
+      { subjectId: python, questionId: "a1", topic: "Generators" },
+      { subjectId: python, questionId: "b2", topic: "Decorators" },
+      { subjectId: python, questionId: "c3", topic: "Generators" },
+    ]);
 
     const manage = await getManage({
       subjectId: python,
@@ -95,9 +61,17 @@ describe("getManage", () => {
   });
 
   test("問題ごとに、種類・問題文・正答率（四捨五入）・解いた回数を出す。解いていない問題は正答率なし", async () => {
-    const python = await insertSubject("Python");
-    const a = await insertQuestion(python, "a1", "Generators", "multiple");
-    await insertQuestion(python, "b2", "Generators");
+    const [python] = await insertSubjects("Python");
+    const [a] = await insertQuestions([
+      {
+        subjectId: python,
+        questionId: "a1",
+        topic: "Generators",
+        type: "multiple",
+        correct: ["A", "B"],
+      },
+      { subjectId: python, questionId: "b2", topic: "Generators" },
+    ]);
     await db.insert(answers).values([
       { questionId: a, correct: true },
       { questionId: a, correct: true },
@@ -121,18 +95,11 @@ describe("getManage", () => {
   });
 
   test("2ページ目は、51問目から出す", async () => {
-    const python = await insertSubject("Python");
-    // 1問ずつ入れると遅いので、まとめて入れる
-    await db.insert(questions).values(
+    const [python] = await insertSubjects("Python");
+    await insertQuestions(
       Array.from({ length: 51 }, (_, i) => ({
         subjectId: python,
         questionId: `q${i + 1}`,
-        topic: "Basics",
-        type: "single" as const,
-        text: "問題文",
-        choices: ["A の選択肢", "B の選択肢"],
-        correct: ["A"],
-        explanation: "解説",
       })),
     );
 
@@ -149,12 +116,23 @@ describe("getManage", () => {
   });
 
   test("Subject と Topic に印の数を出し、問題の行に印の有無を出す", async () => {
-    const python = await insertSubject("Python");
-    await flag(await insertQuestion(python, "a1", "Generators"));
-    await insertQuestion(python, "b2", "Decorators");
-    await flag(await insertQuestion(python, "c3", "Generators"));
-    const aws = await insertSubject("AWS SAA");
-    await insertQuestion(aws, "z9", "IAM");
+    const [python, aws] = await insertSubjects("Python", "AWS SAA");
+    await insertQuestions([
+      {
+        subjectId: python,
+        questionId: "a1",
+        topic: "Generators",
+        flagged: true,
+      },
+      { subjectId: python, questionId: "b2", topic: "Decorators" },
+      {
+        subjectId: python,
+        questionId: "c3",
+        topic: "Generators",
+        flagged: true,
+      },
+      { subjectId: aws, questionId: "z9", topic: "IAM" },
+    ]);
 
     const manage = await getManage(null);
     expect(manage.subjects).toEqual([
@@ -173,10 +151,22 @@ describe("getManage", () => {
   });
 
   test("flagged のときは、印の付いた問題だけを取り込んだ順に出し、Topic はそのまま並べる", async () => {
-    const python = await insertSubject("Python");
-    await flag(await insertQuestion(python, "a1", "Generators"));
-    await insertQuestion(python, "b2", "Decorators");
-    await flag(await insertQuestion(python, "c3", "Decorators"));
+    const [python] = await insertSubjects("Python");
+    await insertQuestions([
+      {
+        subjectId: python,
+        questionId: "a1",
+        topic: "Generators",
+        flagged: true,
+      },
+      { subjectId: python, questionId: "b2", topic: "Decorators" },
+      {
+        subjectId: python,
+        questionId: "c3",
+        topic: "Decorators",
+        flagged: true,
+      },
+    ]);
 
     const manage = await getManage({
       subjectId: python,
@@ -196,10 +186,17 @@ describe("getManage", () => {
   });
 
   test("flagged と Topic を組み合わせる。その Topic に印がなければ0件", async () => {
-    const python = await insertSubject("Python");
-    await flag(await insertQuestion(python, "a1", "Generators"));
-    await insertQuestion(python, "b2", "Generators");
-    await insertQuestion(python, "c3", "Decorators");
+    const [python] = await insertSubjects("Python");
+    await insertQuestions([
+      {
+        subjectId: python,
+        questionId: "a1",
+        topic: "Generators",
+        flagged: true,
+      },
+      { subjectId: python, questionId: "b2", topic: "Generators" },
+      { subjectId: python, questionId: "c3", topic: "Decorators" },
+    ]);
 
     const generators = await getManage({
       subjectId: python,
@@ -229,18 +226,14 @@ describe("getManage", () => {
   });
 
   test("flagged の2ページ目は、印の付いた問題の51問目から出す", async () => {
-    const python = await insertSubject("Python");
-    await insertQuestion(python, "plain", "Basics");
-    await db.insert(questions).values(
+    const [python] = await insertSubjects("Python");
+    await insertQuestions([
+      { subjectId: python, questionId: "plain", topic: "Basics" },
+    ]);
+    await insertQuestions(
       Array.from({ length: 51 }, (_, i) => ({
         subjectId: python,
         questionId: `q${i + 1}`,
-        topic: "Basics",
-        type: "single" as const,
-        text: "問題文",
-        choices: ["A の選択肢", "B の選択肢"],
-        correct: ["A"],
-        explanation: "解説",
         flagged: true,
       })),
     );

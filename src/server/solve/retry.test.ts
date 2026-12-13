@@ -1,36 +1,22 @@
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, test } from "vitest";
 import { db } from "@/server/db/client";
-import { answers, questions, subjects } from "@/server/db/schema";
+import { answers, questions } from "@/server/db/schema";
 import { renderChoice, renderQuestionText } from "@/server/questions/render";
+import { insertQuestions, insertSubjects, resetData } from "@/server/test-data";
 import { retryQuestions } from "./retry";
 
 let ids: number[];
 
 beforeEach(async () => {
-  // questions と answers は subjects を消すと一緒に消える
-  await db.delete(subjects);
-  const [subject] = await db
-    .insert(subjects)
-    .values({ name: "Python" })
-    .returning({ id: subjects.id });
-  const rows = await db
-    .insert(questions)
-    .values(
-      ["q1", "q2", "q3", "q4"].map((questionId, i) => ({
-        subjectId: subject.id,
-        questionId,
-        topic: "Decorators",
-        type: "single" as const,
-        text: `問題${i + 1}`,
-        choices: ["a", "b"],
-        correct: ["A"],
-        explanation: "解説",
-        flagged: questionId === "q4",
-      })),
-    )
-    .returning({ id: questions.id });
-  ids = rows.map((r) => r.id);
+  await resetData();
+  const [subjectId] = await insertSubjects("Python");
+  ids = await insertQuestions([
+    { subjectId, questionId: "q1" },
+    { subjectId, questionId: "q2" },
+    { subjectId, questionId: "q3", text: "問題3", choices: ["a", "b"] },
+    { subjectId, questionId: "q4", flagged: true },
+  ]);
 });
 
 describe("retryQuestions", () => {

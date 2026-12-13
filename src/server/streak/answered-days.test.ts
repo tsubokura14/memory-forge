@@ -1,55 +1,23 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import { db } from "@/server/db/client";
-import {
-  answers,
-  deletedAnswers,
-  questions,
-  subjects,
-} from "@/server/db/schema";
+import { answers } from "@/server/db/schema";
 import {
   deleteQuestion,
   deleteSubject,
   deleteTopic,
 } from "@/server/manage/delete";
+import { insertQuestions, insertSubjects, resetData } from "@/server/test-data";
 import { listAnsweredDays } from "./answered-days";
 
-async function insertQuestion(
-  subjectId: number,
-  id: string,
-  flagged = false,
-  topic = "Decorators",
-): Promise<number> {
-  const [row] = await db
-    .insert(questions)
-    .values({
-      subjectId,
-      questionId: id,
-      topic,
-      type: "single",
-      text: "問題文",
-      choices: ["A の選択肢", "B の選択肢"],
-      correct: ["A"],
-      explanation: "解説",
-      flagged,
-    })
-    .returning({ id: questions.id });
-  return row.id;
-}
-
-beforeEach(async () => {
-  // questions と answers は subjects を消すと一緒に消える
-  await db.delete(subjects);
-  await db.delete(deletedAnswers);
-});
+beforeEach(resetData);
 
 describe("listAnsweredDays", () => {
   test("答えた日を日本時間の日付で、重ねずに古い順に返す。不正解も数え、印の付いた問題の答えは数えない", async () => {
-    const [python] = await db
-      .insert(subjects)
-      .values({ name: "Python" })
-      .returning({ id: subjects.id });
-    const question = await insertQuestion(python.id, "a1");
-    const flagged = await insertQuestion(python.id, "a2", true);
+    const [python] = await insertSubjects("Python");
+    const [question, flagged] = await insertQuestions([
+      { subjectId: python, questionId: "a1" },
+      { subjectId: python, questionId: "a2", flagged: true },
+    ]);
     await db.insert(answers).values([
       // 日本時間の0時の前後で別の日
       {
@@ -97,14 +65,12 @@ describe("listAnsweredDays", () => {
 
     // 1/12 は Decorators、1/13 は Typing、1/14 は印の付いた問題だけに答えた。1/15 はどれにも答えていない
     beforeEach(async () => {
-      const [row] = await db
-        .insert(subjects)
-        .values({ name: "Python" })
-        .returning({ id: subjects.id });
-      python = row.id;
-      decorators = await insertQuestion(python, "a1");
-      typing = await insertQuestion(python, "a2", false, "Typing");
-      flagged = await insertQuestion(python, "a3", true);
+      [python] = await insertSubjects("Python");
+      [decorators, typing, flagged] = await insertQuestions([
+        { subjectId: python, questionId: "a1" },
+        { subjectId: python, questionId: "a2", topic: "Typing" },
+        { subjectId: python, questionId: "a3", flagged: true },
+      ]);
       await db.insert(answers).values([
         {
           questionId: decorators,

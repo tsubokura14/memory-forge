@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { db } from "@/server/db/client";
 import { answers, questions, subjects } from "@/server/db/schema";
 import { renderChoice, renderExplanation } from "@/server/questions/render";
+import { resetData } from "@/server/test-data";
 import { applyImport, previewImport } from "./import";
 import type { FileQuestion } from "./validate";
 
@@ -79,10 +80,7 @@ const first = [
   question({ id: "c3", topic: "Decorators" }),
 ];
 
-beforeEach(async () => {
-  // questions は subjects を消すと一緒に消える
-  await db.delete(subjects);
-});
+beforeEach(resetData);
 
 describe("previewImport", () => {
   test("まだない Subject なら、新しくできることと増える数を出し、何も書かない", async () => {

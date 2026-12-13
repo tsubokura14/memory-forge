@@ -21,16 +21,20 @@ async function userId(email: string) {
   return row.id;
 }
 
-async function linkGoogle(ownerId: string, email: string, createdAt: Date) {
-  await db.insert(account).values({
-    id: randomUUID(),
-    accountId: randomUUID(),
-    providerId: "google",
-    userId: ownerId,
-    idToken: fakeIdToken(email),
-    createdAt,
-    updatedAt: createdAt,
-  });
+async function linkGoogle(
+  links: { ownerId: string; email: string; createdAt: Date }[],
+) {
+  await db.insert(account).values(
+    links.map(({ ownerId, email, createdAt }) => ({
+      id: randomUUID(),
+      accountId: randomUUID(),
+      providerId: "google",
+      userId: ownerId,
+      idToken: fakeIdToken(email),
+      createdAt,
+      updatedAt: createdAt,
+    })),
+  );
 }
 
 beforeEach(async () => {
@@ -51,13 +55,13 @@ describe("listGoogleAccounts", () => {
   test("自分の Google の行だけを、紐づけた順に、ID トークンのメールアドレスで返す", async () => {
     const me = await userId("me@example.com");
     const other = await userId("other@example.com");
-    await linkGoogle(me, "me.work@gmail.com", new Date("2026-11-02T00:00:00Z"));
-    await linkGoogle(me, "me@gmail.com", new Date("2026-11-01T00:00:00Z"));
-    await linkGoogle(
-      other,
-      "other@gmail.com",
-      new Date("2026-11-01T00:00:00Z"),
-    );
+    const first = new Date("2026-11-01T00:00:00Z");
+    const second = new Date("2026-11-02T00:00:00Z");
+    await linkGoogle([
+      { ownerId: me, email: "me.work@gmail.com", createdAt: second },
+      { ownerId: me, email: "me@gmail.com", createdAt: first },
+      { ownerId: other, email: "other@gmail.com", createdAt: first },
+    ]);
 
     const accounts = await listGoogleAccounts(me);
 
