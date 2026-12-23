@@ -21,9 +21,6 @@ import {
   ViewToggle,
 } from "./question-view";
 
-// 保存できなかった操作。「もう一度保存する」は同じ中身で送り直す（selected は、何も選ばずに答え合わせしたら空。flag は旗を付ける・外す）
-type Failed = { kind: "submit"; selected: string[] } | { kind: "flag" };
-
 // 1問ずつ解く。最後の問題の「結果を見る」・「飛ばす」で onComplete（1問ずつの結果を渡す）、やめるのダイアログの「やめる」で onQuit
 export function SolveView({
   questions,
@@ -44,8 +41,11 @@ export function SolveView({
   const [view, setView] = useState<View>("question");
   // 答えか旗を送っている間は、不備と下のボタンを押せない（二重に記録しないため）
   const [busy, setBusy] = useState(false);
-  // 帯を出している間も、選び直し・submit・toggleFlag はできる。送る操作のどれかが通るか、次の問題に進むと消す
-  const [failed, setFailed] = useState<Failed | null>(null);
+  // 保存できなかった答え（何も選ばずに答え合わせしたら空）。「もう一度保存する」は同じ答えで送り直す。null なら失敗していない。
+  // 答えと旗の失敗は別々に持ち、それぞれ自分の操作が通るか、次の問題に進むと消す。帯を出している間も、選び直し・submit・toggleFlag はできる
+  const [failedAnswer, setFailedAnswer] = useState<string[] | null>(null);
+  // 旗を保存できなかったか。失敗しても flagged は変わらないので、付ける・外すのどちらの失敗かは flagged で決まる
+  const [flagFailed, setFlagFailed] = useState(false);
   const [quitting, setQuitting] = useState(false);
   // 選ばずに答え合わせの確認を開いているか
   const [confirming, setConfirming] = useState(false);
@@ -71,7 +71,8 @@ export function SolveView({
     setSelected([]);
     setResult(null);
     setView("question");
-    setFailed(null);
+    setFailedAnswer(null);
+    setFlagFailed(false);
     setFlagged(false);
   }
 
@@ -93,7 +94,7 @@ export function SolveView({
     try {
       const answered = await answerAction(question.id, answer);
       setSelected(answer);
-      setFailed(null);
+      setFailedAnswer(null);
       setResult(answered);
       setOutcomes([
         ...outcomes,
@@ -111,7 +112,7 @@ export function SolveView({
       );
     } catch (error) {
       unstable_rethrow(error);
-      setFailed({ kind: "submit", selected: answer });
+      setFailedAnswer(answer);
     } finally {
       setBusy(false);
     }
@@ -122,19 +123,14 @@ export function SolveView({
     setBusy(true);
     try {
       await (flagged ? unflagAction : flagAction)(question.id);
-      setFailed(null);
+      setFlagFailed(false);
       setFlagged(!flagged);
     } catch (error) {
       unstable_rethrow(error);
-      setFailed({ kind: "flag" });
+      setFlagFailed(true);
     } finally {
       setBusy(false);
     }
-  }
-
-  function retry() {
-    if (failed?.kind === "submit") submit(failed.selected);
-    else toggleFlag();
   }
 
   // ダイアログが開いていれば閉じるだけ。どれも開いていなければ、移らずに「途中でやめますか？」を出す
@@ -142,22 +138,6 @@ export function SolveView({
     if (confirming) setConfirming(false);
     else setQuitting(!quitting);
   });
-
-  const failedBanner = failed && (
-    <Banner
-      action={
-        <Button variant="danger" disabled={busy} onClick={retry}>
-          もう一度保存する
-        </Button>
-      }
-    >
-      {failed.kind === "submit"
-        ? "答えを保存できませんでした。"
-        : flagged
-          ? "不備を取りやめられませんでした。"
-          : "不備にできませんでした。"}
-    </Banner>
-  );
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -184,6 +164,13 @@ export function SolveView({
             不備
           </Button>
         </QuestionMeta>
+        {flagFailed && (
+          <SaveErrorBanner disabled={busy} onRetry={toggleFlag}>
+            {flagged
+              ? "不備を取りやめられませんでした。"
+              : "不備にできませんでした。"}
+          </SaveErrorBanner>
+        )}
         {view === "explanation" && result ? (
           <Explanation html={result.explanationHtml} />
         ) : (
@@ -195,7 +182,11 @@ export function SolveView({
             onToggle={toggle}
           />
         )}
-        {failedBanner}
+        {failedAnswer && (
+          <SaveErrorBanner disabled={busy} onRetry={() => submit(failedAnswer)}>
+            答えを保存できませんでした。
+          </SaveErrorBanner>
+        )}
       </main>
       {/* fixed でなく sticky にして、問題が長いときも、最後の選択肢がバーの下に隠れないようにする */}
       <div className="sticky bottom-0 border-t border-border bg-bg">
@@ -282,6 +273,28 @@ export function SolveView({
         }
       />
     </div>
+  );
+}
+
+function SaveErrorBanner({
+  children,
+  disabled,
+  onRetry,
+}: {
+  children: React.ReactNode;
+  disabled: boolean;
+  onRetry: () => void;
+}) {
+  return (
+    <Banner
+      action={
+        <Button variant="danger" disabled={disabled} onClick={onRetry}>
+          もう一度保存する
+        </Button>
+      }
+    >
+      {children}
+    </Banner>
   );
 }
 
