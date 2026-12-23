@@ -192,5 +192,5 @@ Result
   - 失敗の帯は、このタスクでは今の場所に1つのまま。外すほうの失敗は「不備を取りやめられませんでした。」にする
   - 今の動きを確かめている `e2e/solve.spec.ts`・`e2e/result.spec.ts` のテストも、新しい動きに合わせて直す
   - 撮る画面：`solve-flagged.png`・`solve-answered-flagged.png`（撮り直し）、`solve-flagged-mobile.png`（足す）。合わせるのは同じ名前のスクリーンショット
-- [ ] 2. 失敗の帯を分ける：旗の帯が「不備」のすぐ下に、答えの帯と別々に出て、それぞれの操作が通るか次の問題に進むと消えたら完了
+- [x] 2. 失敗の帯を分ける：旗の帯が「不備」のすぐ下に、答えの帯と別々に出て、それぞれの操作が通るか次の問題に進むと消えたら完了
   - 撮る画面：`solve-flag-error.png`・`solve-flag-error-explanation.png`・`solve-unflag-error.png`（足す）。合わせるのは同じ名前のスクリーンショット
