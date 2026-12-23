@@ -213,6 +213,17 @@ export async function next(page: Page) {
   await page.getByRole("button", { name: /^(次の問題へ|結果を見る)/ }).click();
 }
 
+// 「不備」を押して旗を付ける・外し、保存が通って見た目が変わるのを待つ
+export async function flag(page: Page) {
+  await button(page, "不備").click();
+  await expect(button(page, "不備")).toHaveAttribute("aria-pressed", "true");
+}
+
+export async function unflag(page: Page) {
+  await button(page, "不備").click();
+  await expect(button(page, "不備")).toHaveAttribute("aria-pressed", "false");
+}
+
 // Result の「間違えた問題」の行
 export function missedRows(page: Page) {
   return page.getByRole("list", { name: "間違えた問題" }).getByRole("button");

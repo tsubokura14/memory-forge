@@ -8,6 +8,7 @@ import {
   choice,
   decorators,
   failActions,
+  flag,
   missedRows,
   next,
   openSetup,
@@ -15,6 +16,7 @@ import {
   start,
   startDecorators,
   topicQuestions,
+  unflag,
 } from "./study";
 import { SIGNED_IN_STATE } from "./test-user";
 
@@ -32,12 +34,13 @@ test("result-default：解き終わりの結果。得点を大きく出し、正
   await insertAnswers([{ questionId: "dec4", correct: true }]);
   await start(page).click();
   await expect(page.getByText("1 / 10", { exact: true })).toBeVisible();
-  // Decorators 3/4（dec5 は答える前に印を付ける）・Generators 2/3・Async 1/2（最後は何も選ばない）
+  // Decorators 3/4（dec5 は印を付けて飛ばす）・Generators 2/3・Async 1/2（最後は何も選ばない）
   for (const letter of ["C", "C", "C", "A"]) {
     await answer(page, letter);
     await next(page);
   }
-  await button(page, "不備").click();
+  await flag(page);
+  await button(page, "飛ばす").click();
   await expect(page.getByText("6 / 10", { exact: true })).toBeVisible();
   for (const letter of ["C", "C", "A", "C"]) {
     await answer(page, letter);
@@ -257,16 +260,18 @@ test("解き直しの問題を読めなかったら、Result のまま帯を出�
   await expect(missedRows(page)).toHaveCount(2);
 });
 
-test("result-all-flagged：全部の問題に印を付けると、最後は Result に移り、数える問題がない表示になる", async ({
+test("result-all-flagged：全部の問題に印を付けて飛ばすと、最後は Result に移り、数える問題がない表示になる", async ({
   page,
 }) => {
   await openSetup(page, topicQuestions("Decorators", 3));
   await start(page).click();
   for (const n of [2, 3]) {
-    await button(page, "不備").click();
+    await flag(page);
+    await button(page, "飛ばす").click();
     await expect(page.getByText(`${n} / 3`, { exact: true })).toBeVisible();
   }
-  await button(page, "不備").click();
+  await flag(page);
+  await button(page, "飛ばす").click();
   await expect(
     page.getByText("数える問題がありませんでした（すべて不備）"),
   ).toBeVisible();
@@ -285,26 +290,39 @@ test("答えたあとに不備にした問題は、Result で不備に数え、�
   await openSetup(page, topicQuestions("Decorators", 1));
   await start(page).click();
   await answer(page, "C");
-  await button(page, "不備").click();
-  await expect(button(page, "印を付けた")).toBeVisible();
+  await flag(page);
   await page.getByRole("button", { name: /^結果を見る/ }).click();
   await expect(
     page.getByText("数える問題がありませんでした（すべて不備）"),
   ).toBeVisible();
 });
 
-test("選ばずに答え合わせしたあとに不備にすると、その場で「印を付けた」に変わり、記録と上の数は残り、Result では不備に数える", async ({
+test("選ばずに答え合わせしたあとに不備にすると、記録と上の数は残り、Result では不備に数える", async ({
   page,
 }) => {
   await openSetup(page, topicQuestions("Decorators", 1));
   await start(page).click();
   await answerUnselected(page);
-  await button(page, "不備").click();
-  await expect(button(page, "印を付けた")).toBeVisible();
+  await flag(page);
   await expect(page.getByLabel("不正解の数", { exact: true })).toHaveText("1");
   expect(await countAnswers()).toBe(1);
   await next(page);
   await expect(
     page.getByText("数える問題がありませんでした（すべて不備）"),
   ).toBeVisible();
+});
+
+test("旗を付けて取りやめた不正解の問題は、付けなかったときと同じく、不正解と間違えた問題の一覧に入る", async ({
+  page,
+}) => {
+  await openSetup(page, topicQuestions("Decorators", 1));
+  await start(page).click();
+  await flag(page);
+  await answer(page, "A");
+  await unflag(page);
+  await next(page);
+  await expect(page.getByRole("main")).toContainText("0 / 1問 正解");
+  await expect(page.getByRole("main")).toContainText("不正解 1");
+  await expect(page.getByRole("main")).toContainText("不備（数えない） 0");
+  await expect(missedRows(page)).toHaveCount(1);
 });
