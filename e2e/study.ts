@@ -229,8 +229,11 @@ export function missedRows(page: Page) {
   return page.getByRole("list", { name: "間違えた問題" }).getByRole("button");
 }
 
-export function failActions(page: Page) {
-  return page.route(/\/subjects\/\d+$/, (route) =>
+// サーバーアクションの通信を失敗させる。書体の通信を送った直後に横取りを始めると、その応答が来ないままになり、
+// 画像を撮れないので、先に書体を読み終えるのを待つ
+export async function failActions(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
+  await page.route(/\/subjects\/\d+$/, (route) =>
     isServerAction(route.request()) ? route.abort() : route.continue(),
   );
 }

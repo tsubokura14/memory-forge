@@ -487,8 +487,6 @@ test("solve-flag-error-explanation：解説を見ているときに旗を付け�
   await answer(page, "A");
   await button(page, "解説を見る").click();
   await expect(page.getByText("解説", { exact: true })).toBeVisible();
-  // 解説で初めて使う文字の書体を読んでいる最中に通信の横取りを始めると、その通信が終わらず、画像を撮れない
-  await page.evaluate(() => document.fonts.ready);
   await failActions(page);
   await button(page, "不備").click();
   await expect(saveError(page)).toHaveText(/不備にできませんでした。/);
