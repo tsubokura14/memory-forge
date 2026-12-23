@@ -94,15 +94,18 @@ export type View = "question" | "explanation";
 
 export function ViewToggle({
   view,
+  disabled,
   onChange,
 }: {
   view: View;
+  disabled?: boolean;
   onChange: (view: View) => void;
 }) {
   return (
     <Button
       variant="outline"
       size="lg"
+      disabled={disabled}
       onClick={() => onChange(view === "question" ? "explanation" : "question")}
     >
       {view === "question" ? "解説を見る" : "問題に戻る"}
