@@ -419,20 +419,28 @@ test("旗を付けたまま選ばずに答え合わせすると、同じ確認�
   await expect(button(page, "飛ばす")).toHaveCount(0);
 });
 
+// 読み込み直し、Setup を読み終えるのを待つ。流し込みの途中は、差し込む前と後の要素が一瞬2つある
+async function reloadSetup(page: Page) {
+  await page.reload();
+  await expect(page.getByTestId("setup-loading")).toHaveCount(0);
+  await expect(start(page)).toBeVisible();
+}
+
 test("旗は押した時点で保存し、読み込み直した Setup の数に出る。外して読み込み直すと出ない", async ({
   page,
 }) => {
-  const excluded = page.getByText("問は不備があるので出しません");
+  const excluded = page
+    .getByRole("main")
+    .getByText("問は不備があるので出しません");
   await startDecorators(page);
   await flag(page);
   await unflag(page);
-  await page.reload();
-  await expect(start(page)).toBeVisible();
+  await reloadSetup(page);
   await expect(excluded).toHaveCount(0);
 
   await start(page).click();
   await flag(page);
-  await page.reload();
+  await reloadSetup(page);
   await expect(excluded).toBeVisible();
 });
 
@@ -478,6 +486,9 @@ test("solve-flag-error-explanation：解説を見ているときに旗を付け�
   await toFourthUnselected(page);
   await answer(page, "A");
   await button(page, "解説を見る").click();
+  await expect(page.getByText("解説", { exact: true })).toBeVisible();
+  // 解説で初めて使う文字の書体を読んでいる最中に通信の横取りを始めると、その通信が終わらず、画像を撮れない
+  await page.evaluate(() => document.fonts.ready);
   await failActions(page);
   await button(page, "不備").click();
   await expect(saveError(page)).toHaveText(/不備にできませんでした。/);
