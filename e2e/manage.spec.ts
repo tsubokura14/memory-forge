@@ -1,5 +1,11 @@
 import type { Download, Page } from "@playwright/test";
-import { expect, isServerAction, pressBack, test } from "./fixtures";
+import {
+  expect,
+  expectFullPage,
+  isServerAction,
+  pressBack,
+  test,
+} from "./fixtures";
 import {
   insertAnswers,
   resetQuestions,
@@ -170,7 +176,10 @@ test("manage-default：開くと、最初の Subject と All topics の1ペー�
   await expect(dropdown(page, "科目")).toHaveText(/Python/);
   await expect(dropdown(page, "Topic")).toHaveText(/すべての Topic/);
   await expect(rows(page)).toHaveCount(10);
-  await expect(page).toHaveScreenshot("manage-default.png", { fullPage: true });
+  await expectFullPage(page, "manage-default.png");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectFullPage(page, "manage-default-mobile.png");
 });
 
 test("manage-subject-open", async ({ page }) => {
@@ -178,9 +187,7 @@ test("manage-subject-open", async ({ page }) => {
   await openManage(page);
   await dropdown(page, "科目").click();
   await expect(page.getByRole("option")).toHaveCount(4);
-  await expect(page).toHaveScreenshot("manage-subject-open.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "manage-subject-open.png");
 });
 
 test("manage-topic-open：Topic を選ぶと、その問題だけになる", async ({
@@ -191,9 +198,7 @@ test("manage-topic-open：Topic を選ぶと、その問題だけになる", asy
   await choose(page, "Topic", "Decorators");
   await expect(rows(page)).toHaveCount(3);
   await dropdown(page, "Topic").click();
-  await expect(page).toHaveScreenshot("manage-topic-open.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "manage-topic-open.png");
 });
 
 test("manage-topics-many", async ({ page }) => {
@@ -209,9 +214,7 @@ test("manage-topics-many", async ({ page }) => {
   ]);
   await openManage(page);
   await dropdown(page, "Topic").click();
-  await expect(page).toHaveScreenshot("manage-topics-many.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "manage-topics-many.png");
 });
 
 test("manage-empty", async ({ page }) => {
@@ -219,7 +222,7 @@ test("manage-empty", async ({ page }) => {
   await page.goto("/manage");
   await expect(page.getByText("まだ科目がありません。")).toBeVisible();
   await expect(dropdown(page, "科目")).toHaveCount(0);
-  await expect(page).toHaveScreenshot("manage-empty.png", { fullPage: true });
+  await expectFullPage(page, "manage-empty.png");
 });
 
 test("manage-many：ページを移ると、その50問になる", async ({ page }) => {
@@ -233,13 +236,11 @@ test("manage-many：ページを移ると、その50問になる", async ({ page
   await page.getByRole("button", { name: "4ページ" }).click();
   await expect(page.getByText("480問中 151–200")).toBeVisible();
   await expect(rows(page)).toHaveCount(50);
-  await expect(page).toHaveScreenshot("manage-many.png", { fullPage: true });
+  await expectFullPage(page, "manage-many.png");
 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByText("4 / 10")).toBeVisible();
-  await expect(page).toHaveScreenshot("manage-many-mobile.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "manage-many-mobile.png");
 });
 
 test("Subject を変えると All topics と1ページ目に戻り、読み込み直しても Home から戻っても同じ選び方のまま", async ({
@@ -280,7 +281,7 @@ test("manage-loading：選び方を変えて読み込んでいる間は、行の
   });
   await choose(page, "Topic", "Decorators");
   await expect(page.getByTestId("questions-loading")).toBeVisible();
-  await expect(page).toHaveScreenshot("manage-loading.png", { fullPage: true });
+  await expectFullPage(page, "manage-loading.png");
 });
 
 test("manage-error：読み込めなかったら帯と retry を出し、retry で出る", async ({
@@ -293,7 +294,7 @@ test("manage-error：読み込めなかったら帯と retry を出し、retry �
   );
   await choose(page, "Topic", "Decorators");
   await expect(loadError(page)).toHaveText(/問題を読み込めませんでした。/);
-  await expect(page).toHaveScreenshot("manage-error.png", { fullPage: true });
+  await expectFullPage(page, "manage-error.png");
 
   await page.unrouteAll();
   await page.getByRole("button", { name: "もう一度読み込む" }).click();
@@ -327,9 +328,7 @@ test("manage-export-error：書き出せなかったら、絞り込みの下に�
   await page.getByRole("button", { name: "Python を書き出す" }).click();
   await expect(loadError(page)).toHaveText(/Python を書き出せませんでした。/);
   await expect(rows(page)).toHaveCount(10);
-  await expect(page).toHaveScreenshot("manage-export-error.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "manage-export-error.png");
 });
 
 function dialog(page: Page) {
@@ -345,9 +344,7 @@ test("manage-delete-subject：cancel と Esc と外側ではそのまま、delet
   await expect(dialog(page)).toContainText(
     "5 の Topic と 10 問、その記録を削除します。元に戻せません。",
   );
-  await expect(page).toHaveScreenshot("manage-delete-subject.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "manage-delete-subject.png");
 
   await page.keyboard.press("Escape");
   await expect(dialog(page)).toBeHidden();
@@ -414,9 +411,7 @@ test("manage-delete-topic：All topics では Topic の delete を出さず、To
   await expect(dialog(page)).toContainText(
     "3問と、その記録を削除します。元に戻せません。",
   );
-  await expect(page).toHaveScreenshot("manage-delete-topic.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "manage-delete-topic.png");
   await dialog(page).getByRole("button", { name: "削除する" }).click();
   await expect(dropdown(page, "Topic")).toHaveText(/すべての Topic/);
   await expect(rows(page)).toHaveCount(7);
@@ -432,9 +427,7 @@ test("manage-delete-question：1問を消す", async ({ page }) => {
   await expect(dialog(page)).toContainText(
     "次のコードを実行したとき、出力されるものはどれか。",
   );
-  await expect(page).toHaveScreenshot("manage-delete-question.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "manage-delete-question.png");
   await dialog(page).getByRole("button", { name: "削除する" }).click();
   await expect(rows(page)).toHaveCount(9);
   await expect(page.getByText("k3f9a2")).toHaveCount(0);
@@ -498,9 +491,7 @@ test("manage-delete-error：消せなかったら、ダイアログの中に帯�
   await expect(dialog(page).getByRole("alert")).toHaveText(
     "削除できませんでした。",
   );
-  await expect(page).toHaveScreenshot("manage-delete-error.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "manage-delete-error.png");
 
   // 閉じて開き直すと、帯は消えている
   await dialog(page).getByRole("button", { name: "やめる" }).click();
@@ -520,7 +511,7 @@ test("manage-flagged：flagged で印の付いた問題だけになり、Topic �
   await expect(
     page.getByRole("button", { name: "Python の不備を書き出す" }),
   ).toBeVisible();
-  await expect(page).toHaveScreenshot("manage-flagged.png", { fullPage: true });
+  await expectFullPage(page, "manage-flagged.png");
 
   await choose(page, "Topic", "Decorators");
   await expect(rows(page)).toHaveCount(1);
@@ -589,9 +580,7 @@ test("manage-flagged-empty：Subject に印がなければ、0件の表示で ex
     page.getByText("Python に不備の問題はありません。"),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: /書き出す$/ })).toHaveCount(0);
-  await expect(page).toHaveScreenshot("manage-flagged-empty.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "manage-flagged-empty.png");
 });
 
 test("flagged を Topic で絞って0件なら Topic の名前を出し、Subject のほかの Topic に印があれば export flagged を出す", async ({

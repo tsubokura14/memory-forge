@@ -24,6 +24,21 @@ export async function scrollToTop(page: Page) {
   await page.evaluate(() => window.scrollTo(0, 0));
 }
 
+// 絵と紙の画面（src/components/scene/scene-layout.tsx）の全体の画像を比べる。
+// 640px 以上では、絵を画面の高さで止めている。中身が画面より長いままで全体を撮ると、絵が途中で切れて写るので（実際の画面では切れない）、
+// 撮る間だけ画面の高さを中身の高さに広げる
+export async function expectFullPage(page: Page, name: string) {
+  await scrollToTop(page);
+  const viewport = page.viewportSize()!;
+  const height = await page.evaluate(
+    () => document.documentElement.scrollHeight,
+  );
+  const grow = viewport.width >= 640 && height > viewport.height;
+  if (grow) await page.setViewportSize({ width: viewport.width, height });
+  await expect(page).toHaveScreenshot(name, { fullPage: true });
+  if (grow) await page.setViewportSize(viewport);
+}
+
 // 「戻る」を受け止める履歴（src/components/back-guard.ts）を、積み終えた・下ろし終えたところまで待つ。履歴の移動は、少しあとに終わるため
 export async function waitForBackGuard(page: Page, guarded: boolean) {
   await expect
