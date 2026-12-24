@@ -19,6 +19,20 @@ export async function expectBarStays(page: Page, y: number) {
   expect((await page.getByRole("banner").boundingBox())?.y).toBe(0);
 }
 
+export async function scrollTo(page: Page, y: number) {
+  await page.evaluate((top) => window.scrollTo(0, top), y);
+}
+
+// 画面に見えている絵の高さ（画面の上から、絵の下の端まで）
+export async function expectSceneHeight(page: Page, height: number) {
+  await expect
+    .poll(async () => {
+      const box = (await page.getByRole("banner").boundingBox())!;
+      return Math.round(box.y + box.height);
+    })
+    .toBe(height);
+}
+
 // 全体の画像を撮る前に、ページを一番上へ戻す（docs/design.md の「画面の画像を撮る・比べる仕組み」）
 export async function scrollToTop(page: Page) {
   await page.evaluate(() => window.scrollTo(0, 0));

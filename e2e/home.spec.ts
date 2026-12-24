@@ -3,9 +3,11 @@ import {
   expect,
   expectBarStays,
   expectFullPage,
+  expectSceneHeight,
   FIXED_NOW,
   menuButton,
   openMenu,
+  scrollTo,
   test,
 } from "./fixtures";
 import {
@@ -103,20 +105,6 @@ function fadingStreak(page: Page) {
 
 function smallStreak(page: Page) {
   return page.getByTestId("streak-small");
-}
-
-async function scrollTo(page: Page, y: number) {
-  await page.evaluate((top) => window.scrollTo(0, top), y);
-}
-
-// 画面に見えている絵の高さ（画面の上から、絵の下の端まで）
-async function expectSceneHeight(page: Page, height: number) {
-  await expect
-    .poll(async () => {
-      const box = (await page.getByRole("banner").boundingBox())!;
-      return Math.round(box.y + box.height);
-    })
-    .toBe(height);
 }
 
 test.describe("ログインした状態を保存したもので開く", () => {

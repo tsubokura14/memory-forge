@@ -1,5 +1,13 @@
-import type { Page } from "@playwright/test";
-import { expect, expectBarStays, scrollToTop, test } from "./fixtures";
+import type { Locator, Page } from "@playwright/test";
+import {
+  expect,
+  expectBarStays,
+  expectSceneHeight,
+  menuButton,
+  scrollTo,
+  scrollToTop,
+  test,
+} from "./fixtures";
 import { countAnswers, insertAnswers } from "./questions";
 import {
   answer,
@@ -171,20 +179,105 @@ test("solve-review：間違えた問題の行を押すと、答えたあとの�
   expect(await countAnswers()).toBe(before);
 });
 
-test("ページを送っても、Solve と見直しの上のバーが上に残る", async ({
+// スマホの幅では、送ると絵が低くなって bar（絵の上のもの）が残り、戻すと元の高さになる。広い幅では絵が動かない
+async function expectSceneShrinks(page: Page, bar: Locator[]) {
+  await page.setViewportSize({ width: 390, height: 400 });
+  await scrollTo(page, 0);
+  await expectSceneHeight(page, 130);
+  await scrollTo(page, 200);
+  await expectSceneHeight(page, 88);
+  for (const item of bar) await expect(item).toBeInViewport({ ratio: 1 });
+  await scrollTo(page, 0);
+  await expectSceneHeight(page, 130);
+
+  await page.setViewportSize({ width: 1280, height: 400 });
+  await expectBarStays(page, 200);
+  await expectSceneHeight(page, 400);
+  for (const item of bar) await expect(item).toBeInViewport({ ratio: 1 });
+}
+
+test("スマホの幅で送ると、解く・見直しの絵が低くなり、「やめる」と数、「結果に戻る」は残る。広い幅では絵が動かない", async ({
   page,
 }) => {
   await openSetup(page, [decorators[3]]);
-  await page.setViewportSize({ width: 390, height: 400 });
   await start(page).click();
-  await expect(page.getByText("1 / 1", { exact: true })).toBeVisible();
-  await expectBarStays(page, 200);
+  const number = page.getByText("1 / 1", { exact: true });
+  await expect(number).toBeVisible();
+  await expectSceneShrinks(page, [
+    button(page, "やめる"),
+    page.getByLabel("正解の数", { exact: true }),
+    page.getByLabel("不正解の数", { exact: true }),
+    number,
+  ]);
+  await expect(menuButton(page)).toHaveCount(0);
 
   await answer(page, "A");
   await next(page);
   await missedRows(page).first().click();
   await expect(button(page, "結果に戻る")).toBeVisible();
-  await expectBarStays(page, 200);
+  await expectSceneShrinks(page, [button(page, "結果に戻る")]);
+  await expect(menuButton(page)).toHaveCount(0);
+});
+
+// 絵の道の上のしるし。種類を、解いた順に見る
+async function expectMarks(page: Page, kinds: ("correct" | "incorrect")[]) {
+  await expect
+    .poll(() =>
+      page
+        .getByTestId("trail-mark")
+        .evaluateAll((marks) =>
+          marks.map((mark) => mark.getAttribute("data-kind")),
+        ),
+    )
+    .toEqual(kinds);
+}
+
+// 今いる場所の月の、横の位置
+async function moonX(page: Page) {
+  return (await page.getByTestId("trail-moon").boundingBox())!.x;
+}
+
+test("絵の道のしるしと月は、答え合わせでは動かず、次へ進むと増える。不備にして答えた問題は答えの正解・不正解、飛ばした問題はしるしなし。解き直しでは、その回の分だけになる", async ({
+  page,
+}) => {
+  await openSetup(page, topicQuestions("Decorators", 5));
+  await start(page).click();
+  await expect(page.getByText("1 / 5", { exact: true })).toBeVisible();
+  await expectMarks(page, []);
+  const first = await moonX(page);
+  await answer(page, "C");
+  await expectMarks(page, []);
+  expect(await moonX(page)).toBe(first);
+  await next(page);
+  await expect(page.getByText("2 / 5", { exact: true })).toBeVisible();
+  await expectMarks(page, ["correct"]);
+  const second = await moonX(page);
+  expect(second).toBeGreaterThan(first);
+
+  await answer(page, "A");
+  await flag(page);
+  await next(page);
+  await expect(page.getByText("3 / 5", { exact: true })).toBeVisible();
+  await expectMarks(page, ["correct", "incorrect"]);
+  const third = await moonX(page);
+
+  await flag(page);
+  await button(page, "飛ばす").click();
+  await expect(page.getByText("4 / 5", { exact: true })).toBeVisible();
+  await expectMarks(page, ["correct", "incorrect"]);
+  expect(await moonX(page)).toBeGreaterThan(third);
+
+  for (let i = 0; i < 2; i++) {
+    await answer(page, "A");
+    await next(page);
+  }
+  await button(page, "間違えた問題を解き直す").click();
+  await expect(page.getByText("1 / 2", { exact: true })).toBeVisible();
+  await expectMarks(page, []);
+  await answer(page, "C");
+  await next(page);
+  await expect(page.getByText("2 / 2", { exact: true })).toBeVisible();
+  await expectMarks(page, ["correct"]);
 });
 
 test("solve-review-unselected：選ばずに答え合わせした問題の見直しは、正解にだけ色を付け、「不正解。答えは A, B」を出す", async ({
