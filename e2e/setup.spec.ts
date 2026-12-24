@@ -128,7 +128,9 @@ test("setup-few：問題が足りないと、出せる数を案内し、解き�
   await expect(start(page)).toHaveText("8問を解きはじめる");
   await expectFullPage(page, "setup-few.png");
 
-  await page.setViewportSize({ width: 390, height: 664 });
+  // 高さ 664 では、選んだ行が一覧の下に隠れて写らない
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole("radio", { name: "Typing" })).toBeInViewport();
   await expectFullPage(page, "setup-few-mobile.png");
 });
 
