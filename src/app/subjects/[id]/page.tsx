@@ -51,7 +51,7 @@ function SetupSkeleton() {
           <span className="block h-7 w-32 animate-pulse rounded-sm bg-surface" />
         }
       />
-      <LoadingRows testId="setup-loading" count={6} height="h-14" />
+      <LoadingRows testId="setup-loading" count={6} />
     </SetupScreen>
   );
 }

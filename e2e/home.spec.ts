@@ -96,6 +96,11 @@ function bigStreak(page: Page) {
   return page.getByTestId("streak");
 }
 
+// 大きい連続日数と炎を、まとめて薄くする入れ物
+function fadingStreak(page: Page) {
+  return page.locator('[data-shrink="out"]');
+}
+
 function smallStreak(page: Page) {
   return page.getByTestId("streak-small");
 }
@@ -271,7 +276,7 @@ test.describe("ログインした状態を保存したもので開く", () => {
     await expectFullPage(page, "home-many.png");
     await expectBarStays(page, 100);
     await expectSceneHeight(page, 720);
-    await expect(bigStreak(page)).toHaveCSS("opacity", "1");
+    await expect(fadingStreak(page)).toHaveCSS("opacity", "1");
 
     await page.setViewportSize({ width: 390, height: 844 });
     await scrollTo(page, 0);
@@ -280,7 +285,7 @@ test.describe("ログインした状態を保存したもので開く", () => {
 
     await scrollTo(page, 400);
     await expectSceneHeight(page, 88);
-    await expect(bigStreak(page)).toHaveCSS("opacity", "0");
+    await expect(fadingStreak(page)).toHaveCSS("opacity", "0");
     await expect(smallStreak(page)).toHaveCSS("opacity", "1");
     await expect(smallStreak(page)).toHaveText("12日連続");
     await expect(menuButton(page)).toBeInViewport({ ratio: 1 });
@@ -288,7 +293,7 @@ test.describe("ログインした状態を保存したもので開く", () => {
 
     await scrollTo(page, 0);
     await expectSceneHeight(page, 281);
-    await expect(bigStreak(page)).toHaveCSS("opacity", "1");
+    await expect(fadingStreak(page)).toHaveCSS("opacity", "1");
     await expect(smallStreak(page)).toHaveCSS("opacity", "0");
   });
 });

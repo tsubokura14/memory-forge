@@ -44,6 +44,26 @@ export function MasteryBar({
   );
 }
 
+// 身についた割合の線だけのもの。最後に正解した問題（mark）・最後に間違えた問題（border-strong）を全体に対する割合の幅で左から塗る。
+// 割合は、呼ぶ側が文字か読み上げの名前でも伝える
+export function MasteryLine({ mastery }: { mastery: Mastery }) {
+  const all = mastery.correct + mastery.wrong + mastery.new;
+  // 全部が不備で数える問題がないときは塗らない
+  const width = (n: number) => `${all === 0 ? 0 : (n / all) * 100}%`;
+  return (
+    <span
+      aria-hidden
+      className="flex h-1.5 overflow-hidden rounded-full bg-border"
+    >
+      <span className="bg-mark" style={{ width: width(mastery.correct) }} />
+      <span
+        className="bg-border-strong"
+        style={{ width: width(mastery.wrong) }}
+      />
+    </span>
+  );
+}
+
 // 行の右に出す %。解いた問題がないときは「—」。TopicResultRow の % と同じ幅で右にそろえる
 export function MasteryAccuracy({ accuracy }: { accuracy: number | null }) {
   return (

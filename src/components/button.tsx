@@ -22,11 +22,13 @@ const VARIANTS = {
 // lg は、幅いっぱいに大きく置く操作（Setup の start、解く画面の下に固定した操作）。
 // banner は、帯が高くなりすぎないように、md より上下の余白を狭くしたもの。
 // 下に固定した操作では、文字の小さい outline を横の primary と並べるので、並べた入れ物の高さまで伸ばし、文字を上下の真ん中に置く。
+// wide は、0件の面の真ん中に1つだけ置く操作。
 // icon は、プルダウンと同じ高さの正方形。filter は、プルダウンと同じ高さで、左に印を置く
 const SIZES = {
   md: "px-4 py-2",
   banner: "px-4 py-1.5",
   lg: "flex h-full w-full items-center justify-center px-4 py-3",
+  wide: "px-7 py-2.5",
   sm: "px-2 py-1",
   icon: "flex size-10 shrink-0 items-center justify-center",
   filter: "flex items-center gap-1 px-4 py-2",

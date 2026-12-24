@@ -1,139 +1,131 @@
-import { Icon } from "@/components/icons";
 import Link from "next/link";
 import { connection } from "next/server";
-import { Suspense } from "react";
-import { AppBar } from "@/components/app-bar";
+import { cache, Suspense } from "react";
 import { Banner } from "@/components/banner";
 import { buttonClass } from "@/components/button";
-import { DayStreakLine } from "@/components/day-streak";
+import {
+  DayStreakHero,
+  DayStreakSkeleton,
+  DayStreakSmall,
+} from "@/components/day-streak";
 import { EmptyState } from "@/components/empty-state";
-import { LoadingRows } from "@/components/loading-rows";
-import { MasteryAccuracy, MasteryBar } from "@/components/mastery";
+import { MasteryLine } from "@/components/mastery";
 import { RetryButton } from "@/components/retry-button";
 import { RootMark } from "@/components/root-mark";
+import { SceneLayout } from "@/components/scene/scene-layout";
+import { SceneNav } from "@/components/scene/scene-nav";
 import { now } from "@/server/clock";
 import { mastery } from "@/server/mastery/mastery";
+import type { DayStreak } from "@/server/streak/day-streak";
 import { getDayStreak } from "@/server/streak/streak";
-import {
-  type ContinueSubject,
-  getSubjectsAndContinue,
-} from "@/server/subjects/continue";
-import type { SubjectRow } from "@/server/subjects/subjects";
+import { listSubjects, type SubjectRow } from "@/server/subjects/subjects";
 import { signOutAction } from "./actions";
 
-// Home。上から「続きから」のカード（右上に連続日数）、科目、設定
+// 絵の側（連続日数）と紙の側（科目）で同じ読み込みを使うので、1回開くごとに分け合う
+const loadSubjects = cache(listSubjects);
+// 開いたときにサーバーで1回だけ組み立てる。開いたまま日付が変わっても変えない
+const loadDayStreak = cache(() => getDayStreak(now()));
+
+// ホーム。絵の上に連続日数、紙に科目のカード
 export default function Home() {
   return (
-    <>
-      <AppBar signOutAction={signOutAction} />
-      <main className="mx-auto flex max-w-page flex-col gap-6 px-4 pt-6 pb-10">
-        <RootMark name="data-pull-refresh" />
-        {/* 「続きから」は科目の一覧と同じ読み込みにし、一覧を読み込み中・読み込めないときはカードを出さない */}
-        <Suspense
-          fallback={
-            <section className="flex flex-col gap-2">
-              <SubjectsHeading />
-              <SubjectsSkeleton />
-            </section>
-          }
-        >
-          <SubjectsAndContinue />
+    <SceneLayout
+      scene="home"
+      header={
+        <>
+          <div className="sticky top-0 z-20">
+            <SceneNav signOutAction={signOutAction} />
+            <Suspense fallback={null}>
+              <SmallDayStreak />
+            </Suspense>
+          </div>
+          <div
+            data-shrink="out"
+            className="relative px-5.5 pt-2 text-scene-text sm:pr-9 sm:pl-6.5"
+          >
+            <Suspense fallback={null}>
+              <DayStreakIfSubjects />
+            </Suspense>
+          </div>
+        </>
+      }
+    >
+      <RootMark name="data-pull-refresh" />
+      <div className="flex flex-col gap-3 pt-5.25 pb-12 sm:pt-9">
+        <h1 className="text-base font-bold sm:text-lg">科目</h1>
+        <Suspense fallback={<SubjectsSkeleton />}>
+          <Subjects />
         </Suspense>
-        <Link href="/settings" className="self-start text-sm text-muted">
-          設定
-        </Link>
-      </main>
-    </>
+      </div>
+    </SceneLayout>
   );
 }
 
-async function SubjectsAndContinue() {
+// 科目が0件のとき、科目を読み込んでいる間・読み込めなかったときは、連続日数を出さない
+async function hasSubjects() {
   // ビルドのときにデータベースを読まず、開くたびに読む
   await connection();
-  let home: Awaited<ReturnType<typeof getSubjectsAndContinue>>;
   try {
-    home = await getSubjectsAndContinue();
+    return (await loadSubjects()).length > 0;
+  } catch {
+    return false;
+  }
+}
+
+// 科目が1つ以上あるとわかってから、連続日数の読み込み中の枠を出す
+async function DayStreakIfSubjects() {
+  if (!(await hasSubjects())) return null;
+  return (
+    <Suspense fallback={<DayStreakSkeleton />}>
+      <DayStreakSection />
+    </Suspense>
+  );
+}
+
+async function DayStreakSection() {
+  await connection();
+  let streak: DayStreak;
+  try {
+    streak = await loadDayStreak();
+  } catch {
+    return <p className="pt-1 text-sm">連続日数を読み込めませんでした</p>;
+  }
+  return <DayStreakHero streak={streak} />;
+}
+
+async function SmallDayStreak() {
+  if (!(await hasSubjects())) return null;
+  let streak: DayStreak;
+  try {
+    streak = await loadDayStreak();
+  } catch {
+    // 読み込めなかったことは DayStreakSection が出す
+    return null;
+  }
+  return <DayStreakSmall streak={streak} />;
+}
+
+async function Subjects() {
+  await connection();
+  let subjects: SubjectRow[];
+  try {
+    subjects = await loadSubjects();
   } catch {
     return (
-      <section className="flex flex-col gap-2">
-        <SubjectsHeading />
-        <Banner action={<RetryButton />}>科目を読み込めませんでした。</Banner>
-      </section>
+      <Banner action={<RetryButton />}>科目を読み込めませんでした。</Banner>
     );
   }
 
-  const { subjects, next } = home;
-  return (
-    <>
-      {next && <ContinueCard subject={next} />}
-      <section className="flex flex-col gap-2">
-        <SubjectsHeading />
-        <Subjects subjects={subjects} />
-      </section>
-    </>
-  );
-}
-
-function ContinueCard({ subject }: { subject: ContinueSubject }) {
-  return (
-    <section
-      aria-labelledby="continue-heading"
-      className="mb-2 flex flex-col rounded-md border border-border p-6"
-    >
-      <div className="flex items-center justify-between gap-3">
-        <h2 id="continue-heading" className="text-xs font-bold text-muted">
-          続きから
-        </h2>
-        {/* 連続日数は「続きから」とは別に読み込み、読み込み中は何も出さない */}
-        <Suspense fallback={null}>
-          <DayStreakSection />
-        </Suspense>
-      </div>
-      <p className="mt-3 text-lg font-bold break-words">{subject.name}</p>
-      <p className="text-sm text-muted">
-        {subject.remaining}問がまだ身についていません
-      </p>
-      <Link
-        href={`/subjects/${subject.id}`}
-        className={`mt-5 text-center ${buttonClass("primary", "lg")}`}
-      >
-        解きはじめる
-      </Link>
-    </section>
-  );
-}
-
-// 開いたときにサーバーで1回だけ組み立てる。開いたまま日付が変わっても変えない
-async function DayStreakSection() {
-  await connection();
-  let streak: Awaited<ReturnType<typeof getDayStreak>>;
-  try {
-    streak = await getDayStreak(now());
-  } catch {
-    return <p className="text-xs text-muted">連続日数を読み込めませんでした</p>;
-  }
-  return <DayStreakLine streak={streak} />;
-}
-
-function SubjectsHeading() {
-  return (
-    <div className="flex items-baseline justify-between gap-3">
-      <h2 className="text-xs font-bold text-muted">科目</h2>
-      <Link href="/manage" className="text-sm text-muted">
-        問題の管理
-      </Link>
-    </div>
-  );
-}
-
-function Subjects({ subjects }: { subjects: SubjectRow[] }) {
   if (subjects.length === 0) {
     return (
       <EmptyState
-        title="まだ科目がありません。"
+        title={<span className="font-bold">まだ科目がありません</span>}
         description="問題のファイルを取り込むと、ここに科目が並びます。"
       >
-        <Link href="/manage/import" className={`mt-3 ${buttonClass()}`}>
+        <Link
+          href="/manage/import"
+          className={`mt-4 ${buttonClass("primary", "wide")}`}
+        >
           取り込む
         </Link>
       </EmptyState>
@@ -141,39 +133,50 @@ function Subjects({ subjects }: { subjects: SubjectRow[] }) {
   }
 
   return (
-    <ul
-      aria-label="科目"
-      className="flex flex-col divide-y divide-border overflow-hidden rounded-md border border-border bg-bg"
-    >
-      {subjects.map((subject) => {
-        const m = mastery(subject);
-        return (
-          <li key={subject.id}>
-            {/* 長い名前は折り返し、% と印は縦の真ん中のまま */}
-            <Link
-              href={`/subjects/${subject.id}`}
-              className="flex items-center gap-4 px-4 py-3 text-base hover:bg-surface"
-            >
-              <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <span className="break-words">{subject.name}</span>
-                {/* Home では印の数を出さない（印は Setup と Manage で見る） */}
-                <MasteryBar mastery={m} />
-              </span>
-              <MasteryAccuracy accuracy={m.accuracy} />
-              {/* 印の行の高さで行が高くならないように、行の高さを文字の大きさにそろえる */}
-              <Icon
-                name="chevron-right"
-                className="shrink-0 text-lg leading-none text-muted"
-              />
-            </Link>
-          </li>
-        );
-      })}
+    <ul aria-label="科目" className={GRID}>
+      {subjects.map((subject) => (
+        <li key={subject.id}>
+          <SubjectCard subject={subject} />
+        </li>
+      ))}
     </ul>
   );
 }
 
-// docs/ui.md の「読み込み中」。Subject の行（名前・線・数）と同じ高さの枠を4つ点滅させる
+// 640〜1024px では、絵のぶん紙が狭いので2列のままにする
+const GRID = "grid grid-cols-2 gap-3 lg:grid-cols-3";
+
+function SubjectCard({ subject }: { subject: SubjectRow }) {
+  const m = mastery(subject);
+  return (
+    <Link
+      href={`/subjects/${subject.id}`}
+      className="flex h-full min-h-24 flex-col justify-between gap-4 rounded-md bg-surface p-4 text-sm hover:bg-accent-soft"
+    >
+      <span className="font-bold break-words">{subject.name}</span>
+      <span className="flex items-center gap-3">
+        <span
+          role="img"
+          aria-label={`正解 ${m.correct}、不正解 ${m.wrong}、まだ ${m.new}`}
+          className="min-w-0 flex-1"
+        >
+          <MasteryLine mastery={m} />
+        </span>
+        <span className="tabular-nums">
+          {m.accuracy === null ? "—" : `${m.accuracy}%`}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+// 科目のカードと同じ形の枠を4つ点滅させる
 function SubjectsSkeleton() {
-  return <LoadingRows testId="subjects-loading" count={4} height="h-20" />;
+  return (
+    <div data-testid="subjects-loading" className={`animate-pulse ${GRID}`}>
+      {Array.from({ length: 4 }, (_, i) => (
+        <div key={i} className="h-24 rounded-md bg-surface" />
+      ))}
+    </div>
+  );
 }

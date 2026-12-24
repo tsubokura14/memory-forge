@@ -71,6 +71,13 @@
     background-color: var(--color-bg);
   }
 
+  /* 絵の見える範囲。低くなるときに、中の絵をずらしても外へはみ出さないように切る */
+  [data-scene-window] {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
   [data-scene-art] {
     position: absolute;
     inset: 0;
@@ -102,6 +109,44 @@
     [data-scene="solve"],
     [data-scene="review"] {
       --overlap: var(--scene-overlap-shrink);
+    }
+
+    /*
+      送った分だけ上へ動き、--scene-height-min だけ残ったところで止まる。高さを変えないので、紙の中身はずれない。
+      紙より上に重ねて、送った中身を、丸い角ごと絵の下に隠す
+    */
+    [data-scene="home"] > header,
+    [data-scene="solve"] > header,
+    [data-scene="review"] > header {
+      position: sticky;
+      top: calc(var(--scene-height-min) - var(--art-height));
+      z-index: 20;
+    }
+
+    /*
+      --scene-shrink は、低くなった割合（0〜1。shrink.tsx が書く）。
+      送るたびに描き直しや配置の計算をさせないように、変えるのは transform と opacity だけにする
+    */
+    [data-scene="home"] [data-scene-art],
+    [data-scene="solve"] [data-scene-art],
+    [data-scene="review"] [data-scene-art] {
+      /* 絵をゆっくり動かし、低くなっても、山だけでなく夕日や道が見えるようにする */
+      transform: translateY(
+        calc(
+          var(--scene-shrink, 0) * 0.4 *
+            (var(--art-height) - var(--scene-height-min))
+        )
+      );
+      will-change: transform;
+    }
+    /* 小さい連続日数を読みやすくする暗がり */
+    [data-scene="home"] [data-scene-window]::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-color: rgb(10 12 30);
+      opacity: calc(var(--scene-shrink, 0) * 0.55);
+      will-change: opacity;
     }
   }
 
@@ -136,6 +181,14 @@
       height: auto;
       border-radius: var(--overlap) 0 0 var(--overlap);
     }
+  }
+
+  /* 絵の上のもの。out は低くなるときに早めに消え、in は低くなりきるころに出る。広い幅では --scene-shrink が 0 のまま */
+  [data-shrink="out"] {
+    opacity: calc(1 - 2 * var(--scene-shrink, 0));
+  }
+  [data-shrink="in"] {
+    opacity: calc(5 * var(--scene-shrink, 0) - 4);
   }
 
   /* 解く・ログインは、絵の上に読みにくい文字がないので暗くしない */

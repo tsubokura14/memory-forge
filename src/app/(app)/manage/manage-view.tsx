@@ -423,5 +423,5 @@ function Field({
 
 // docs/ui.md の「読み込み中」。問題の行の形の枠を6つ点滅させる
 export function QuestionsSkeleton() {
-  return <LoadingRows testId="questions-loading" count={6} height="h-14" />;
+  return <LoadingRows testId="questions-loading" count={6} />;
 }

@@ -47,3 +47,15 @@ export function dayStreak(answeredDays: string[], today: string): DayStreak {
     ),
   };
 }
+
+// 7日分（DayStreak の week）の読み上げの名前。絵の上の炎は見た目だけなので、解いた日を文字で並べる
+export function weekLabel(week: boolean[]): string {
+  const days = week.flatMap((answered, i) => {
+    if (!answered) return [];
+    const ago = week.length - 1 - i;
+    return [ago === 0 ? "今日" : ago === 1 ? "昨日" : `${ago}日前`];
+  });
+  return days.length === 0
+    ? "7日間に解いた日はありません"
+    : `7日間のうち解いた日：${days.join("、")}`;
+}
