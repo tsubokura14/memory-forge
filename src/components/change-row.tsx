@@ -2,7 +2,7 @@ import { Icon } from "@/components/icons";
 import { RichText } from "./rich-text";
 
 // 置き換わる問題の、開閉する行。行に ID と問題文の1行目（印が付いていたら、右に印と記録が消えること）、開くと変わった項目ごとに前（danger）と後（success）を並べる。
-// スマホの幅では、前と後を縦に並べる
+// 行は薄い地の面、前と後は枠のない danger-soft・success-soft の面。スマホの幅では、前と後を縦に並べる
 export function ChangeRow({
   id,
   text,
@@ -23,11 +23,8 @@ export function ChangeRow({
   defaultOpen?: boolean;
 }) {
   return (
-    <details
-      open={defaultOpen}
-      className="group rounded-md border border-border bg-bg"
-    >
-      <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-sm">
+    <details open={defaultOpen} className="group rounded-md bg-surface">
+      <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 text-sm">
         <span aria-hidden className="flex text-base text-muted">
           <Icon name="chevron-right" className="group-open:hidden" />
           {/* Icon が inline-block を付け、それが hidden より CSS の後ろに来て勝つので、隠すほうを変化形にする */}
@@ -42,9 +39,9 @@ export function ChangeRow({
           </span>
         )}
       </summary>
-      <div className="flex flex-col gap-4 border-t border-border px-4 py-3">
+      <div className="flex flex-col gap-3 border-t border-border px-4 py-3">
         {changes.map((change) => (
-          <div key={change.item} className="flex flex-col gap-1.5">
+          <div key={change.item} className="flex flex-col gap-1">
             <span className="text-xs text-muted">{change.item}</span>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <Side
@@ -85,12 +82,12 @@ function Side({
   tone: "danger" | "success";
 }) {
   const colors = {
-    danger: { box: "border-danger bg-danger-soft", label: "text-danger" },
-    success: { box: "border-success bg-success-soft", label: "text-success" },
+    danger: { box: "bg-danger-soft", label: "text-danger" },
+    success: { box: "bg-success-soft", label: "text-success" },
   }[tone];
   return (
     <div
-      className={`flex min-w-0 flex-col gap-1 rounded-md border px-3 py-2 ${colors.box}`}
+      className={`flex min-w-0 flex-col gap-1 rounded-md px-4 py-3 ${colors.box}`}
     >
       <span className={`text-xs ${colors.label}`}>{label}</span>
       {html !== undefined ? (

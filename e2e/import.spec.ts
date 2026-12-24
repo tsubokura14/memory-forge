@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, isServerAction, test } from "./fixtures";
+import { expect, expectFullPage, isServerAction, test } from "./fixtures";
 import {
   questionFile,
   resetQuestions,
@@ -80,7 +80,7 @@ test.beforeEach(async () => {
 
 test("import-select", async ({ page }) => {
   await openImport(page);
-  await expect(page).toHaveScreenshot("import-select.png", { fullPage: true });
+  await expectFullPage(page, "import-select.png");
 });
 
 test("作り方のリンクは、main の docs/questions.md を別のタブで開く", async ({
@@ -112,9 +112,7 @@ test("確かめている間は、ファイル名と checking… を出し、フ�
   await expect(
     page.getByRole("button", { name: "ファイルを選ぶ" }),
   ).toHaveCount(0);
-  await expect(page).toHaveScreenshot("import-checking.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "import-checking.png");
 });
 
 test("誤りがあると、誤りの数と一覧を出し、何も取り込まない", async ({
@@ -136,7 +134,7 @@ test("誤りがあると、誤りの数と一覧を出し、何も取り込ま�
   await expect(page.getByRole("main").getByRole("alert")).toHaveText(
     "4 件の誤りが python-decorators.json にあります。何も取り込んでいません。",
   );
-  await expect(page).toHaveScreenshot("import-errors.png", { fullPage: true });
+  await expectFullPage(page, "import-errors.png");
 
   await page.getByRole("button", { name: "別のファイルを選ぶ" }).click();
   await expect(
@@ -156,7 +154,10 @@ test("取り込む前の確認で、数と置き換わる問題の前と後を�
   // 前と後の問題文は、サーバーで変換した HTML を kinari-md の本文の入れ物で出す
   const preview = page.locator('.kinari-body[data-body="preview"]');
   await expect(preview.locator(".hljs-keyword").first()).toBeVisible();
-  await expect(page).toHaveScreenshot("import-preview.png", { fullPage: true });
+  await expectFullPage(page, "import-preview.png");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectFullPage(page, "import-preview-mobile.png");
 
   await page.getByRole("button", { name: "やめる" }).click();
   await expect(
@@ -176,9 +177,7 @@ test("まだない Subject のときは new subject と出す", async ({ page })
     page.getByRole("button", { name: "すべて取り込む" }),
   ).toBeVisible();
   await expect(page.getByText("新しい科目")).toBeVisible();
-  await expect(page).toHaveScreenshot("import-preview-new.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "import-preview-new.png");
 });
 
 test("import all で取り込み、取り込んだという知らせを出す", async ({
@@ -189,7 +188,7 @@ test("import all で取り込み、取り込んだという知らせを出す", 
   await page.getByRole("button", { name: "すべて取り込む" }).click();
 
   await expect(page.getByText("Python に取り込みました")).toBeVisible();
-  await expect(page).toHaveScreenshot("import-done.png", { fullPage: true });
+  await expectFullPage(page, "import-done.png");
 });
 
 test("取り込んだあと、問題の管理から取り込みを開き直すと、ファイルを選ぶところから始まる", async ({
@@ -230,7 +229,7 @@ test("サーバーにつながらないと、帯と retry を出し、ファイ�
   await expect(
     page.getByRole("button", { name: "ファイルを選ぶ" }),
   ).toBeVisible();
-  await expect(page).toHaveScreenshot("import-error.png", { fullPage: true });
+  await expectFullPage(page, "import-error.png");
 
   // つながるようにしてから retry すると、同じ中身で確かめ直す
   await page.unrouteAll();

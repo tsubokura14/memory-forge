@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Noto_Sans_JP, Noto_Serif_JP } from "next/font/google";
 import { BackGuardListener } from "@/components/back-guard";
 import { themeScript } from "@/components/theme";
@@ -27,7 +27,7 @@ const notoSerifJp = Noto_Serif_JP({
 export const metadata: Metadata = {
   title: "memory-forge",
   // iPhone の Safari は、マニフェストではなくこれを読んで、ホーム画面から全画面で開く。
-  // viewport-fit=cover は付けない（上のバーが時刻や電池の部分の下にもぐるため）。
+  // viewport-fit=cover は付けない（絵の上のメニューなどが時刻や電池の部分の下にもぐるため）。
   // statusBarStyle は default（black-translucent は本文が帯の下にもぐり、時刻の文字がいつも白になるため）
   appleWebApp: {
     capable: true,
@@ -36,8 +36,10 @@ export const metadata: Metadata = {
   },
 };
 
+// スマホの画面のいちばん上の帯の色。どの画面も上が暗い絵なので、テーマによらず1色にする（docs/design.md の「テーマ」）
+export const viewport: Viewport = { themeColor: readAppColors().bar };
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  const colors = readAppColors();
   return (
     <html
       lang="ja"
@@ -46,14 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: themeScript({
-              light: colors.light.bg,
-              dark: colors.dark.bg,
-            }),
-          }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: themeScript() }} />
       </head>
       <body className="bg-bg font-ui text-text">
         <BackGuardListener />

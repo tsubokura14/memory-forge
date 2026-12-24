@@ -15,8 +15,8 @@ export function appIconImage(
     transparent = false,
   }: { hammerRatio?: number; transparent?: boolean } = {},
 ) {
-  const colors = readAppColors();
-  const stroke = transparent ? colors.light.accent : colors.dark.accent;
+  const { icon } = readAppColors();
+  const stroke = transparent ? icon.tab : icon.line;
   const hammer = size * hammerRatio;
   return new ImageResponse(
     <div
@@ -26,7 +26,7 @@ export function appIconImage(
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: transparent ? "transparent" : colors.dark.bg,
+        background: transparent ? "transparent" : icon.ground,
       }}
     >
       <svg

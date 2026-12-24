@@ -8,18 +8,21 @@ import { Banner } from "@/components/banner";
 import { Button } from "@/components/button";
 import { Dialog } from "@/components/dialog";
 import { RootMark } from "@/components/root-mark";
-import { SolveBar } from "@/components/solve-bar";
+import { SceneLayout } from "@/components/scene/scene-layout";
+import { SolveNav } from "@/components/scene/solve-nav";
 import type { AnswerResult } from "@/server/solve/answer";
 import type { Outcome, Review } from "@/server/solve/result";
 import type { SolveQuestion } from "@/server/solve/start";
+import { solveTrail, type TrailStep, trailStep } from "@/server/solve/trail";
 import { answerAction, flagAction, unflagAction } from "./actions";
 import {
+  BottomBar,
   Explanation,
   QuestionBody,
   QuestionMeta,
-  type View,
   ViewToggle,
 } from "./question-view";
+import { useReadingView } from "./use-reading-view";
 
 // 1問ずつ解く。最後の問題の「結果を見る」・「飛ばす」で onComplete（1問ずつの結果を渡す）、やめるのダイアログの「やめる」で onQuit
 export function SolveView({
@@ -35,10 +38,12 @@ export function SolveView({
   const [counts, setCounts] = useState({ correct: 0, wrong: 0 });
   // 終えた問題の結果。保存できた答えと、飛ばした問題だけを足す（保存できなかった操作は数えない）。旗を付け外ししても変えない（advance のコメント）
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
+  // 絵の道のしるし。次へ進むときに足すので、答え合わせをしただけでは動かない
+  const [steps, setSteps] = useState<TrailStep[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
   // null の間は、まだ答えていない
   const [result, setResult] = useState<AnswerResult | null>(null);
-  const [view, setView] = useState<View>("question");
+  const [view, changeView] = useReadingView(index);
   // 答えか旗を送っている間は、不備と下のボタンを押せない（二重に記録しないため）
   const [busy, setBusy] = useState(false);
   // 保存できなかった答え（何も選ばずに答え合わせしたら空）。「もう一度保存する」は同じ答えで送り直す。null なら失敗していない。
@@ -67,10 +72,10 @@ export function SolveView({
       return;
     }
     setOutcomes(done);
+    setSteps([...steps, trailStep(result)]);
     setIndex(index + 1);
     setSelected([]);
     setResult(null);
-    setView("question");
     setFailedAnswer(null);
     setFlagFailed(false);
     setFlagged(false);
@@ -140,22 +145,24 @@ export function SolveView({
   });
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <SceneLayout
+      scene="solve"
+      trail={solveTrail(steps, questions.length)}
+      header={
+        <SolveNav
+          progress={{ ...counts, current: index + 1, total: questions.length }}
+          onQuit={() => setQuitting(true)}
+        />
+      }
+    >
       <RootMark name="data-solving" />
-      <SolveBar
-        correct={counts.correct}
-        wrong={counts.wrong}
-        answered={outcomes.length}
-        current={index + 1}
-        total={questions.length}
-        onQuit={() => setQuitting(true)}
-      />
-      <main className="mx-auto flex w-full max-w-page flex-1 flex-col gap-4 px-4 pt-5 pb-8">
+      <div className="flex flex-col gap-3 pt-6.5 pb-6 sm:pt-9 sm:pb-9">
         <QuestionMeta question={question}>
           <Button
             variant={flagged ? "flagged" : "flag"}
-            size="sm"
-            className="ml-auto flex items-center gap-1"
+            size="flag"
+            // 押せる面を大きくしても、上の行の高さと、印と文字の右の端は変えない
+            className="-my-1.5 -mr-1 ml-auto flex items-center gap-1.5"
             aria-pressed={flagged}
             disabled={busy}
             onClick={toggleFlag}
@@ -183,58 +190,60 @@ export function SolveView({
           />
         )}
         {failedAnswer && (
-          <SaveErrorBanner disabled={busy} onRetry={() => submit(failedAnswer)}>
-            答えを保存できませんでした。
-          </SaveErrorBanner>
+          <div className="mt-1">
+            <SaveErrorBanner
+              disabled={busy}
+              onRetry={() => submit(failedAnswer)}
+            >
+              答えを保存できませんでした。
+            </SaveErrorBanner>
+          </div>
         )}
-      </main>
-      {/* fixed でなく sticky にして、問題が長いときも、最後の選択肢がバーの下に隠れないようにする */}
-      <div className="sticky bottom-0 border-t border-border bg-bg">
-        <div className="mx-auto flex max-w-page flex-col gap-2 px-4 py-3">
-          {result ? (
-            <div className="flex gap-2">
-              <div className="flex-1">
-                <ViewToggle view={view} disabled={busy} onChange={setView} />
-              </div>
-              <div className="flex-1">
-                {/* 旗を送っている間に進むと、次の問題に旗が付いて見えてしまう */}
-                <Button size="lg" disabled={busy} onClick={advance}>
-                  <span className="flex items-center justify-center gap-1">
-                    {last ? "結果を見る" : "次の問題へ"}
-                    <Icon name="arrow-right" className="text-base" />
-                  </span>
-                </Button>
-              </div>
+      </div>
+      <BottomBar>
+        {result ? (
+          <>
+            <div className="flex-1">
+              <ViewToggle view={view} disabled={busy} onChange={changeView} />
             </div>
-          ) : (
-            <div className="flex gap-2">
-              {flagged && (
-                <div className="flex-1">
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    disabled={busy}
-                    onClick={advance}
-                  >
-                    飛ばす
-                  </Button>
-                </div>
-              )}
+            <div className="flex-1">
+              {/* 旗を送っている間に進むと、次の問題に旗が付いて見えてしまう */}
+              <Button size="lg" disabled={busy} onClick={advance}>
+                <span className="flex items-center justify-center gap-1">
+                  {last ? "結果を見る" : "次の問題へ"}
+                  <Icon name="arrow-right" className="text-base" />
+                </span>
+              </Button>
+            </div>
+          </>
+        ) : (
+          <>
+            {flagged && (
               <div className="flex-1">
                 <Button
+                  variant="outline"
                   size="lg"
                   disabled={busy}
-                  onClick={() =>
-                    selected.length === 0 ? setConfirming(true) : submit()
-                  }
+                  onClick={advance}
                 >
-                  答え合わせする
+                  飛ばす
                 </Button>
               </div>
+            )}
+            <div className="flex-1">
+              <Button
+                size="lg"
+                disabled={busy}
+                onClick={() =>
+                  selected.length === 0 ? setConfirming(true) : submit()
+                }
+              >
+                答え合わせする
+              </Button>
             </div>
-          )}
-        </div>
-      </div>
+          </>
+        )}
+      </BottomBar>
       <Dialog
         open={quitting}
         title="途中でやめますか？"
@@ -272,7 +281,7 @@ export function SolveView({
           </>
         }
       />
-    </div>
+    </SceneLayout>
   );
 }
 
@@ -288,7 +297,12 @@ function SaveErrorBanner({
   return (
     <Banner
       action={
-        <Button variant="danger" disabled={disabled} onClick={onRetry}>
+        <Button
+          variant="danger"
+          size="banner"
+          disabled={disabled}
+          onClick={onRetry}
+        >
           もう一度保存する
         </Button>
       }
@@ -311,26 +325,27 @@ function outcomeOf(
   };
 }
 
-// docs/ui.md の「読み込み中」。問題の上の行・問題文・コード・選択肢の形の枠を点滅させる
-export function SolveSkeleton() {
+// 問題を受け取るまで。絵には1問目の月だけを出し、紙に、問題の上の行・問題文・コード・選択肢の形の枠を点滅させる
+export function SolveLoading({ total }: { total: number }) {
   return (
-    <main className="mx-auto max-w-page px-4 pt-6 pb-10">
+    <SceneLayout
+      scene="solve"
+      trail={solveTrail([], total)}
+      header={<SolveNav />}
+    >
       <div
         data-testid="solve-loading"
-        className="flex animate-pulse flex-col gap-4"
+        className="flex animate-pulse flex-col gap-3 pt-6.5 pb-10 sm:pt-9"
       >
         <div className="h-4 w-40 rounded-sm bg-surface" />
         <div className="h-6 w-2/3 rounded-sm bg-surface" />
-        <div className="h-48 rounded-md border border-border bg-surface" />
-        <div className="flex flex-col gap-2">
+        <div className="mt-1 h-48 rounded-md bg-surface" />
+        <div className="mt-2 flex flex-col gap-2">
           {Array.from({ length: 4 }, (_, i) => (
-            <div
-              key={i}
-              className="h-12 rounded-md border border-border bg-surface"
-            />
+            <div key={i} className="h-12 rounded-md bg-surface" />
           ))}
         </div>
       </div>
-    </main>
+    </SceneLayout>
   );
 }

@@ -1,7 +1,7 @@
 import { Icon, type IconName } from "@/components/icons";
 
 // 外のページ（GitHub のドキュメントなど）へのリンク。docs/ui.md の「外のページへのリンク」。
-// 左の印は accent の色、右に external-link の印を置き、別のタブで開く
+// 薄い地の面にし、左の印は accent の色、右に external-link の印を置き、別のタブで開く
 export function ExternalLink({
   href,
   icon,
@@ -20,7 +20,7 @@ export function ExternalLink({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={`flex items-center gap-3 rounded-md border border-border bg-bg px-4 py-3 hover:bg-surface ${className}`}
+      className={`flex items-center gap-3 rounded-md bg-surface px-4 py-3 hover:bg-accent-soft ${className}`}
     >
       <Icon name={icon} className="text-lg text-accent" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">

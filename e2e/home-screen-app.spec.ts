@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
 import { extractAppColors } from "../src/server/app-colors";
-import { expect, test } from "./fixtures";
+import { expect, menuLink, openMenu, test } from "./fixtures";
 import { resetQuestions, testQuestion } from "./questions";
 import { SIGNED_IN_STATE } from "./test-user";
 
@@ -26,8 +26,8 @@ test("ログインしていなくてもマニフェストを読め、名前・�
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: colors.dark.bg,
-    theme_color: colors.dark.bg,
+    background_color: colors.launch,
+    theme_color: colors.launch,
   });
 
   // マニフェストのアイコンは、どれもログインせずに PNG で読める
@@ -125,11 +125,12 @@ test.describe("ログインしているとき", () => {
   test("Home だけ引っ張って更新でき、アプリの中のリンクで行き来しても、今いる画面に合わせて変わる", async ({
     page,
   }) => {
-    const home = page.getByRole("link", { name: "memory-forge" });
+    const home = page.getByRole("link", { name: "ホームへ戻る" });
     await page.goto("/");
     await expectOverscroll(page, "auto", "auto");
 
-    await page.getByRole("link", { name: "設定" }).click();
+    await openMenu(page);
+    await menuLink(page, "設定").click();
     await expect(page).toHaveURL("/settings");
     await expectOverscroll(page, "auto", "none");
 

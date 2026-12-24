@@ -11,9 +11,9 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     // 開いた直後の地と Android の下の帯の色。ここには色を1つしか書けず、選んだテーマはまだ読めないので、
-    // ダークの地にする（アイコンの地とも同じ色）。ライトのときは帯が黒く見えるのを受け入れる
-    background_color: colors.dark.bg,
-    theme_color: colors.dark.bg,
+    // ダークの地にする。ライトのときは帯が黒く見えるのを受け入れる
+    background_color: colors.launch,
+    theme_color: colors.launch,
     icons: [
       { src: "/icon/192", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icon/512", sizes: "512x512", type: "image/png", purpose: "any" },

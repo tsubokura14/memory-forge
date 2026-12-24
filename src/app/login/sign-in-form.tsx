@@ -38,7 +38,7 @@ export function SignInForm({
       <fieldset disabled={pending} className="flex flex-col gap-4">
         {state.result !== "idle" && <Banner>{MESSAGES[state.result]}</Banner>}
         {next && <input type="hidden" name="next" value={next} />}
-        <Button type="submit">
+        <Button type="submit" size="lg">
           {pending ? "ログインしています…" : "Google でログインする"}
         </Button>
       </fieldset>

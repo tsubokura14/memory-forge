@@ -42,7 +42,7 @@ test("settings-default", async ({ page }) => {
   });
 });
 
-test("settings-default-mobile：スマホの幅では、テーマのボタンを枠の幅いっぱいに並べる。320px でも1行に収まる", async ({
+test("settings-default-mobile：スマホの幅では、明るさのボタンを枠の幅いっぱいに並べる。320px でも1行に収まる", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 664 });
@@ -53,7 +53,7 @@ test("settings-default-mobile：スマホの幅では、テーマのボタンを
   });
 
   await page.setViewportSize({ width: 320, height: 664 });
-  const picker = page.getByRole("radiogroup", { name: "テーマ" });
+  const picker = page.getByRole("radiogroup", { name: "明るさ" });
   for (const name of ["端末に合わせる", "ライト", "ダーク"]) {
     // 文字の高さ（折り返すと2行分になる）と、文字がボタンからはみ出していないこと
     const { lines, overflow } = await picker

@@ -151,8 +151,8 @@ export function ManageView({
         )}
       </ManageHeader>
       <div className="flex flex-col gap-3">
-        {/* スマホの幅では、Subject と Topic を縦に並べる */}
-        <div className="flex flex-col gap-3 rounded-md border border-border bg-bg p-3 sm:flex-row">
+        {/* スマホの幅と、紙が狭くて1行に入らないときは、Subject と Topic を縦に並べる */}
+        <div className="flex flex-col gap-3 rounded-md bg-surface p-4 sm:flex-row sm:flex-wrap">
           <Field label="科目">
             <Dropdown
               label="科目"
@@ -257,7 +257,11 @@ export function ManageView({
         ) : failed ? (
           <Banner
             action={
-              <Button variant="danger" onClick={() => select(failed)}>
+              <Button
+                variant="danger"
+                size="banner"
+                onClick={() => select(failed)}
+              >
                 もう一度読み込む
               </Button>
             }
@@ -270,8 +274,9 @@ export function ManageView({
             title={`${selected.topic ?? subjectName} に不備の問題はありません。`}
           />
         ) : (
-          <>
-            <div className="flex min-h-7 items-center justify-between gap-3">
+          <div className="mt-1 flex flex-col gap-2">
+            {/* 紙が狭くて番号が1行に入らないときは、下の行に右寄せで置く */}
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
               <p className="text-xs">
                 {rangeText(selected.page, selected.total)}
               </p>
@@ -288,10 +293,7 @@ export function ManageView({
                 }
               />
             </div>
-            <ul
-              aria-label="問題"
-              className="flex flex-col divide-y divide-border overflow-hidden rounded-md border border-border bg-bg"
-            >
+            <ul aria-label="問題" className="flex flex-col">
               {selected.questions.map((q) => (
                 <QuestionRow
                   key={q.id}
@@ -301,7 +303,7 @@ export function ManageView({
                 />
               ))}
             </ul>
-          </>
+          </div>
         )}
       </div>
 
@@ -410,7 +412,7 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-1.5 sm:w-64">
+    <div className="flex flex-col gap-1 sm:w-64">
       <span aria-hidden className="text-xs text-muted">
         {label}
       </span>
@@ -421,5 +423,5 @@ function Field({
 
 // docs/ui.md の「読み込み中」。問題の行の形の枠を6つ点滅させる
 export function QuestionsSkeleton() {
-  return <LoadingRows testId="questions-loading" count={6} height="h-14" />;
+  return <LoadingRows testId="questions-loading" count={6} />;
 }

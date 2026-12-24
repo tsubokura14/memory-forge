@@ -21,8 +21,8 @@ export default defineConfig({
   workers: 1,
   // 1点ごとの色の違いを、どこまで同じとみなすか。既定の 0.2 では、小さな部品の色だけの違い（warning-soft の地や muted と warning の文字など）を見逃す。
   // 0 にすると、角の丸い枠の縁の描き方のゆれ（色の値で1。0.004 以下）で失敗する。
-  // 前提（崩れたら見直す）：トークンの色どうしは、いちばん近い組（ライトの danger-soft と warning-soft）でも 0.0119 離れている。もっと近い色を足したら、その違いは見つけられない
-  expect: { toHaveScreenshot: { threshold: 0.01 } },
+  // 前提（崩れたら見直す）：トークンの色どうしは、いちばん近い組（ライトの text と code-bg）でも 0.0096 離れている。もっと近い色を足したら、その違いは見つけられない
+  expect: { toHaveScreenshot: { threshold: 0.009 } },
   use: {
     baseURL: "http://localhost:3000",
   },

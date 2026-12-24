@@ -6,7 +6,7 @@ import { SIGNED_IN_STATE } from "./test-user";
 
 // 明るさの仕組み（docs/design.md の「テーマ」）。Settings で選ぶところのほかは、ログインしていない状態の Login で確かめる
 
-// 上の帯の色（theme-color）に合わせる地の色。値を書き写さず、トークンから取り出す
+// 上の帯の色（theme-color）。値を書き写さず、トークンから取り出す
 const colors = extractAppColors(readFileSync("src/styles/tokens.css", "utf8"));
 
 function themeColor(page: Page) {
@@ -19,11 +19,9 @@ test("選んだことがなければ、OS の設定に合わせ、OS を変え�
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/login");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(themeColor(page)).toHaveAttribute("content", colors.dark.bg);
 
   await page.emulateMedia({ colorScheme: "light" });
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(themeColor(page)).toHaveAttribute("content", colors.light.bg);
 });
 
 test("端末に dark を覚えていれば、OS が明るくても、読み直しても暗い", async ({
@@ -40,21 +38,21 @@ test("端末に dark を覚えていれば、OS が明るくても、読み直�
 test.describe("Settings で選ぶ", () => {
   test.use({ storageState: SIGNED_IN_STATE });
 
-  test("上の帯の色が、選んだテーマの地にその場で変わり、画面を移ってもそのまま", async ({
+  test("上の帯の色は、テーマを変えても、画面を移っても、絵の上の色のまま", async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/settings");
-    await page.getByRole("radio", { name: "ダーク" }).click();
-    await expect(themeColor(page)).toHaveAttribute("content", colors.dark.bg);
-
     await page.getByRole("radio", { name: "ライト" }).click();
-    await expect(themeColor(page)).toHaveAttribute("content", colors.light.bg);
+    await expect(themeColor(page)).toHaveAttribute("content", colors.bar);
 
     await page.getByRole("radio", { name: "ダーク" }).click();
-    await page.getByRole("link", { name: "memory-forge" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(themeColor(page)).toHaveAttribute("content", colors.bar);
+
+    await page.getByRole("link", { name: "ホームへ戻る" }).click();
     await expect(page).toHaveURL("/");
     await expect(themeColor(page)).toHaveCount(1);
-    await expect(themeColor(page)).toHaveAttribute("content", colors.dark.bg);
+    await expect(themeColor(page)).toHaveAttribute("content", colors.bar);
   });
 });

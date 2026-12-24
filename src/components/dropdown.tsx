@@ -14,7 +14,7 @@ export type DropdownOption = {
 };
 
 // プルダウン（docs/ui.md の「プルダウン」）。押すと下に一覧を開き、選ぶ・Esc・外側を押すと閉じる。
-// 開いている間は枠を accent にし、右の印を上向きにする。一覧の高さは止めて、中をスクロールさせる
+// 枠を付けず、pick の地で、置いた面（surface）と見分ける。開いている間は右の印を上向きにする。一覧の高さは止めて、中をスクロールさせる
 export function Dropdown({
   label,
   options,
@@ -58,9 +58,7 @@ export function Dropdown({
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen(!open)}
-        className={`flex w-full items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-left text-sm ${
-          open ? "border-accent bg-bg" : "border-border bg-bg"
-        }`}
+        className="flex w-full items-center justify-between gap-2 rounded-sm bg-pick px-3 py-2.5 text-left text-sm"
       >
         <span className="truncate">{current?.label}</span>
         <Icon
@@ -73,7 +71,7 @@ export function Dropdown({
           id={listId}
           role="listbox"
           aria-label={label}
-          className="absolute top-full right-0 left-0 z-10 mt-1 max-h-72 overflow-y-auto rounded-md border border-border bg-bg py-1 shadow-popover"
+          className="absolute top-full right-0 left-0 z-10 mt-1 max-h-72 overflow-y-auto rounded-md bg-bg py-1 shadow-popover"
         >
           {options.map((option) => {
             const isSelected = option.key === selected;
@@ -90,9 +88,9 @@ export function Dropdown({
                     setOpen(false);
                     if (!isSelected) onSelect(option.key);
                   }}
-                  className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm ${
+                  className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm -outline-offset-2 ${
                     isSelected
-                      ? "bg-accent-soft text-accent"
+                      ? "bg-accent-soft font-bold text-text"
                       : "hover:bg-surface"
                   }`}
                 >
@@ -103,13 +101,13 @@ export function Dropdown({
                     {option.label}
                   </span>
                   {!!option.flagged && (
-                    <span className="flex items-center gap-1 text-xs text-warning">
+                    <span className="flex items-center gap-1 text-xs font-normal text-warning">
                       <Icon name="flag" className="text-sm leading-none" />
                       {option.flagged}
                     </span>
                   )}
                   {/* 桁の違う行でも、印の数の位置をそろえる */}
-                  <span className="min-w-8 text-right text-xs text-muted tabular-nums">
+                  <span className="min-w-8 text-right text-xs font-normal text-muted tabular-nums">
                     {option.count}
                   </span>
                 </button>

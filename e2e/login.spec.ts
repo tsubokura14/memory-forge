@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, isServerAction, test } from "./fixtures";
+import { expect, expectBarStays, isServerAction, test } from "./fixtures";
 import { SIGNED_IN_STATE } from "./test-user";
 
 // 帯。Next.js が画面の移動を読み上げるために置く role="alert" の部品は、main の外にあるので含めない
@@ -10,6 +10,21 @@ function banner(page: Page) {
 test("login-default", async ({ page }) => {
   await page.goto("/login");
   await expect(page).toHaveScreenshot("login-default.png", { fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page).toHaveScreenshot("login-default-mobile.png", {
+    fullPage: true,
+  });
+});
+
+test("広い幅では、絵は動かず、右の紙だけが送られる", async ({ page }) => {
+  // 紙の中身が入りきらない高さにして、送れるようにする
+  await page.setViewportSize({ width: 1280, height: 200 });
+  await page.goto("/login");
+  const button = page.getByRole("button", { name: "Google でログインする" });
+  const before = (await button.boundingBox())!.y;
+
+  await expectBarStays(page, 40);
+  expect((await button.boundingBox())!.y).toBeLessThan(before);
 });
 
 test("Google に移るまでの間は、ボタンがログインしています… になって押せない", async ({

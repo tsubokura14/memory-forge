@@ -17,8 +17,8 @@
 ```
 src/
   app/          画面とルート（App Router）。データを取ってきて部品に渡すだけにする
-    (app)/      上のバーの付く画面（Login と Subject の画面以外）。layout.tsx が上のバーを付ける
-    login/      Login（上のバーの付かない画面）
+    (app)/      ホーム・問題の管理・取り込み・設定
+    login/      Login
     subjects/[id]/  Subject の画面。Setup・Solve・Result を、1つの画面の中で切り替える（下の「解く画面の状態」）
   components/   画面の部品（docs/ui.md の部品）
   proxy.ts      すべての画面の前で、ログインしているかを確かめる（下の「ログインの確かめ」）
@@ -29,6 +29,7 @@ src/
     test-data.ts  データベースを使う Vitest のテストの準備（表を空にする、科目と問題をまとめて入れる）
   styles/
     tokens.css  トークン（色・余白・文字の値はここにだけ書く）
+    scene.css   絵と紙の入れ物の位置と大きさ（下の「絵と紙の入れ物」）
     globals.css Tailwind の読み込みと、トークンの登録。kinari-md のトークンと本文の CSS も読み込む
     question-body.css  問題文・選択肢・解説の入れ物ごとに、kinari-md の本文の見た目を上書きする（下の「問題文・選択肢・解説の表示」）
   **/*.test.ts  Vitest のテスト。確かめるファイルの横に置く
@@ -51,12 +52,26 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 ## 問題文・選択肢・解説の表示
 
 - Markdown の変換と本文の見た目は、シリーズで共通のパッケージ kinari-md（`docs/libraries/kinari-md.md`）に任せる。表示を直すときは、memory-forge に変換や上書きを足さず、kinari-md で直す
-  - memory-forge で上書きするのは、入れ物ごとの文字の大きさ・書体と、選択肢の中のコードブロックの枠だけ（`src/styles/question-body.css`。入れ物は `src/components/rich-text.tsx` の `data-body` で分ける）
-  - 理由：md-leaf と同じ見た目・同じ色分けを、アプリごとに書き分けずに保つため
+  - memory-forge で上書きするのは、入れ物ごとの文字の大きさ・書体（`src/styles/question-body.css`。入れ物は `src/components/rich-text.tsx` の `data-body` で分ける）と、コードの色だけ
+  - 理由：md-leaf と同じ組み方を、アプリごとに書き分けずに保つため
+  - コードの色：コードブロックは、ライトでも濃い地に明るい文字で出す。地と色分け（`--color-code-*`）は `src/styles/tokens.css` の、`@theme` の外の `:root` と `[data-theme="dark"]` で上書きし、コードの文字の色（`--color-code-text`）は `question-body.css` で当てる
+    - 理由：`@theme` に書いた値は CSS の層（layer）に入り、層に入っていない `kinari-md/tokens.css` の値に負けるため
+    - 前提（崩れたら見直す）：`src/styles/globals.css` で、`kinari-md/tokens.css` を `tokens.css` より前に読み込む。逆にすると、kinari-md の色に戻る
   - 前提（崩れたら見直す）：kinari-md の本文の CSS が読むトークン（`--color-surface`・`--font-ui`・`--reading-size`・`--color-info` など）を、memory-forge の `tokens.css` が同じ名前で持つ。kinari-md の版を上げて読むトークンが増えたら、`tokens.css` に足す
 - 変換はサーバーで行う。問題を画面に渡すサーバーの関数（`src/server/solve/start.ts`・`retry.ts`・`answer.ts`、`src/server/import/import.ts`）が、元の文字に加えて、`src/server/questions/render.ts` で変換した HTML を返す。Result の見直しは、答えたときに受け取った解説の HTML を持つ（`src/server/solve/result.ts`）。画面の部品は HTML を入れるだけにする
   - 理由：kinari-md の中の unified・highlight.js・KaTeX は、ブラウザに送ると大きい（数百 KB）。スマホでも解くので、ブラウザには HTML だけを送る。そのため `render.ts` は画面の部品から読み込まない
   - 前提（崩れたら見直す）：開くたびに変換しても重くない（1回に最大100問）。重くなったら、変換した HTML をデータベースに持つかを決め直す
+
+## 絵と紙の入れ物
+
+- 絵と紙の配置は、`src/components/scene/scene-layout.tsx`（`SceneLayout`）にまとめる。画面の種類（`scene`）ごとの大きさは `src/styles/scene.css`、値は `tokens.css` の `--scene-*`、絵の中の形と色は `src/components/scene/night-journey.ts` に書く
+- 送るのはページ全体（`window`）。紙の中だけを送る入れ物は作らない。640px 以上では、絵を `sticky` で画面の高さに止める
+  - 理由：中だけを送ると、下に引っ張っての更新・「戻る」での位置・全体の画像を撮る仕組みが、どれも効かなくなる
+  - 前提（崩れたら見直す）：絵（`<header>`）を囲む要素が、ページの下の端まで続いている
+- 640px 以上の `<header>` は z-index 20 で紙の上に重なる。紙の中で浮かせるもの（プルダウンの一覧など）は、それより小さくする
+- 絵の大きさは JavaScript で測らず、割合（%）と絵の幅を基準にした単位（`cqw`）で置く。スマホの幅で絵が低くなる動き（ホーム・解く画面・見直し）も、高さは変えずに `sticky` で上へずらし、`src/components/scene/shrink.tsx` が書く `--scene-shrink`（0〜1）で動かす（理由は `src/components/scene/scene-art.tsx` と `src/styles/scene.css` のコメント）
+- 絵の上の文字は、絵を暗くして読めるようにする。明るさの差は `e2e/scene.spec.ts` が、文字を消して撮った絵の色から測る（紙の上の文字は `src/styles/tokens.test.ts`）
+  - 前提（崩れたら見直す）：測るのは今の絵だけ。絵や、絵の上の文字を足したら、このテストに足す
 
 ## 解く画面の状態
 
@@ -68,7 +83,6 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 - 端末の「戻る」は、Solve と見直しの間だけ受け止める（下の「「戻る」は `useBackGuard` で受け止める」）。Solve では「途中でやめますか？」を出し（ダイアログが開いていれば閉じるだけ）、見直しでは Result に戻す。Setup・Result・読み込み中では受け止めず、Subject の画面ごと前の画面に移る
   - 理由：どれも同じ URL なので、受け止めないと、画面の端からの操作が「戻る」になっただけで、ブラウザにだけ持っている解いている状態がなくなる
 - ほかの画面に移るときは、最初の選び方の Setup に戻す（「どこでも守る決まり」の「画面の中で切り替える手順は、隠れるときに最初に戻す」）
-- 上のバーが Setup・Result（ほかの画面と同じ）と Solve（quit と進み具合）で違うので、上のバーを付ける `(app)` のまとまりの外に置き、画面の中で出し分ける
 
 ## Manage の選び方
 
@@ -76,7 +90,7 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
   - 画面（`src/app/(app)/manage/page.tsx`）は、cookie を読んで一覧をサーバーで組み立てる
   - 選び方を変えるアクション・消すアクション・印を外すアクション（`src/app/(app)/manage/actions.ts`）が cookie を書く。消すアクションは、消したあとに出す選び方を書く。cookie を書くと、Next.js が同じ画面をサーバーで組み立て直して返すので、一覧を読み直す処理を別に持たない
   - 読むときも書くときも `src/server/manage/selection.ts` の `parseSaved` で形を確かめ、なくなった Subject・Topic・ページは `resolveSelection` で今あるものに合わせる
-- 理由：読み込み直したときと、ほかの画面（Home の「問題の管理」、Import の戻るリンク）から来たときに、同じ選び方のまま開くため。URL に持つと、リンクから来たときに選び方がなくなる
+- 理由：読み込み直したときと、ほかの画面（メニューの「問題の管理」、取り込みの「←」）から来たときに、同じ選び方のまま開くため。URL に持つと、リンクから来たときに選び方がなくなる
 - 前提（崩れたら見直す）：選び方を、ほかの端末と分け合わない。ブラウザの戻るで、ページを1つずつ戻らなくてよい。cookie はブラウザを閉じるまでのもの（期限を付けない）
 
 ## テーマ
@@ -84,8 +98,9 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 - 選んだテーマ（`system`・`light`・`dark`）は、ブラウザの `localStorage` の `theme` に持つ。ないとき・知らない値のときは `system`
 - 明るさは `<html>` の `data-theme`（`light`・`dark`）で決める。`src/app/layout.tsx` の `<head>` に直に書いたスクリプトが、画面を描く前に付け、OS の設定が変わったときも付け直す
 - 値を読み書きし `data-theme` を付ける処理は、`src/components/theme.ts` にだけ書く。`<head>` のスクリプトも、そこの関数を文字列にして作る
-- スマホの画面のいちばん上の帯の色（`<meta name="theme-color">`）も、同じスクリプトが `data-theme` に合わせて、ライト・ダークの地（bg）にする。`data-theme` の付け直しを見張って書き換えるので、開いたとき・OS の設定が変わったとき・Settings で選んだときのどれも合う。地の色は、`layout.tsx` が `src/server/app-colors.ts` から読んでスクリプトに渡す（下の「CSS の外で使う色も、トークンから取り出す」）
-  - 理由：帯の色を、上のバーの地（bg）とつなげて見せるため
+- スマホの画面のいちばん上の帯の色（`<meta name="theme-color">`）は、テーマの明るさによらず1色にする。`src/app/layout.tsx` の `viewport.themeColor` に、トークンの `scene-bar` を渡す（下の「CSS の外で使う色も、トークンから取り出す」）
+  - 理由：帯の下には画面の上の絵が来て、絵はライトでもダークでも暗い色で始まるので、1色でどの画面ともつながって見えるため
+  - 前提（崩れたら見直す）：スマホの幅では、どの画面もいちばん上が暗い絵。明るい絵のテーマを足すときは、帯の色の決め方も見直す
 - 理由：開いた瞬間から選んだ明るさで出すため（サーバーは値を知らないので、描く前にブラウザで付ける）。cookie にしてサーバーで読むと、Cache Components でルートから下の全画面が開くたびに組み立てる画面になる
 - 前提（崩れたら見直す）：選んだテーマを、ほかの端末と分け合わない（アカウントに持つなら、サーバーで読む作りに変える）。直に書いたスクリプトを CSP で止めるようにしたら、nonce が要る
 
@@ -180,7 +195,9 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 - 状態（0件など）は、テストの前に `test` のデータベースに決まったデータを入れて作る（screenshots スキル）
   - Subject と問題は、テストごとに `e2e/questions.ts` の `resetQuestions` で入れ直す
   - 画面のテストは、ファイルを並べずに1つずつ動かす（`playwright.config.ts` の `workers: 1`）。並べると、ほかのファイルのテストが入れ直したデータで、撮っている画面が変わるため
-- ページを下へ送ったまま全体を撮るときは、先に `scrollToTop`（`e2e/fixtures.ts`）で上へ戻す。上のバーは画面の上に固定しているので、戻さないと画像の途中に写るため
+- ページを下へ送ったまま全体を撮るときは、先に `scrollToTop`（`e2e/fixtures.ts`）で上へ戻す。スマホの幅では、送ると絵が低くなって上に残るので、戻さないと低くなった絵が写るため
+- 全体の画像は `expectFullPage`（`e2e/fixtures.ts`）で撮る。中身が画面より長いときは、撮る間だけ画面の高さを中身の高さに広げる
+  - 理由：そのまま全体を撮ると、画面の高さで止めている絵が途中で切れ、下に固定したボタンが画像の途中に写るため（どちらも実際の画面では起きない）
 - ログインが要る画面は、テスト用のユーザーでログインした状態で撮る
   - global setup（`e2e/global-setup.ts`）が、`test`（CI では使い捨て）のデータベースの表を空にし、テスト用のユーザーを `scripts/insert-user.ts` で作り、ログインした cookie を `e2e/.auth/` に保存する。ログインが要るテストは、それを `storageState` で使う
     - cookie は、`e2e/session.ts` で Better Auth の `testUtils` プラグインを付けた auth を作り、`getCookies` で作る（本物の Google の画面は通せないため）。global setup と、sign out でセッションを消すテストが使う。本番の `src/server/auth/auth.ts` には付けない
@@ -294,10 +311,18 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 
 ### CSS の外で使う色も、トークンから取り出す
 
-- 決まり：CSS の `var()` を使えないところ（上の帯の色の `<meta name="theme-color">` など）で使う色は、値を TS に書き写さず、`src/server/app-colors.ts` の `readAppColors()` で読む。ビルドのときに `next.config.ts` が `src/styles/tokens.css` を読み、`extractAppColors` で取り出した色（ライト・ダークの bg・accent）を環境変数 `APP_COLORS` として埋め込む
+- 決まり：CSS の `var()` を使えないところ（上の帯の色の `<meta name="theme-color">`、マニフェスト、アプリのアイコン）で使う色は、値を TS に書き写さず、`src/server/app-colors.ts` の `readAppColors()` で読む。ビルドのときに `next.config.ts` が `src/styles/tokens.css` を読み、`extractAppColors` で取り出した色（上の帯、開いた直後の地（ダークの bg）、アイコンの3色）を環境変数 `APP_COLORS` として埋め込む
+  - アイコンの色は、画面の色と別のトークン（`--color-icon-*`）にする。画面の色を変えても、ホーム画面に置いたアイコンは変わらないようにするため
 - 理由：トークンを変えたときに、CSS の外の色だけが古いまま残らないため。開くたびに `tokens.css` を読むと、Vercel の関数にファイルを含める設定が要る
-- 前提（崩れたら見直す）：`tokens.css` の書き方が今のまま（ライトは `@theme { }`、ダークは `[data-theme="dark"] { }` の中に、`--color-bg: <値>;` の形で書く。区切りの中に入れ子の `{ }` がない）。崩れると、取り出せずにビルドが止まるので気づける。`app-colors.ts` は `next.config.ts` から読み込むので、ほかのファイルを読み込まない。色を足すときは `extractAppColors` に足す
+- 前提（崩れたら見直す）：`tokens.css` の書き方が今のまま（ライトは `@theme { }` と `:root { }`、ダークは `[data-theme="dark"] { }` の中に、`--color-bg: <値>;` の形で書く。どの区切りも1つだけで、中に入れ子の `{ }` がない。値は `#rrggbb` か `oklch(<明るさ> <濃さ> var(--hue-*))`）。崩れると、取り出せずにビルドが止まるので気づける。`app-colors.ts` は `next.config.ts` から読み込むので、ほかのファイルを読み込まない。色を足すときは `extractAppColors` に足す
 - 当てはまる場所：`next.config.ts`、`src/server/app-colors.ts`、CSS の外で色を使うすべての場所
+
+### 色は、3つの色相から作る
+
+- 決まり：紙・文字・枠・差し色は、`src/styles/tokens.css` に `oklch(0.987 0.007 var(--hue-base))` のように、決まった明るさと濃さ＋色相の変数で書く。色相は `--hue-base`（紙・文字・枠）・`--hue-accent`（身についた線と選んでいるもの、ダークの主な操作）・`--hue-ink`（ライトの主な操作）の3つだけ。緑・赤・黄と、絵の上の色は、決まった値にする
+- 理由：絵のテーマを足すときに、3つの色相を上書きするだけで、文字の読みやすさをほぼ保ったまま、全体の色みを変えられるため
+- 前提（崩れたら見直す）：明るさの差は、今の色相でだけ `src/styles/tokens.test.ts` が確かめている。色相を足したら、その色相でも確かめる
+- 当てはまる場所：`src/styles/tokens.css`
 
 ### 依存パッケージの中の版を、`overrides` で上書きする
 

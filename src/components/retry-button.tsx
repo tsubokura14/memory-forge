@@ -7,7 +7,7 @@ import { Button } from "./button";
 export function RetryButton() {
   const router = useRouter();
   return (
-    <Button variant="danger" onClick={() => router.refresh()}>
+    <Button variant="danger" size="banner" onClick={() => router.refresh()}>
       もう一度読み込む
     </Button>
   );
