@@ -7,6 +7,8 @@ export type DayStreak = {
   days: number;
   // done：今日答えた、keep：今日まだで日数が1以上、none：日数が0
   today: "done" | "keep" | "none";
+  // 今日までの7日分に、答えたか。古い順で、最後が今日
+  week: boolean[];
 };
 
 // その時刻の日本時間の日付（"YYYY-MM-DD"）。en-CA の書式が YYYY-MM-DD になる
@@ -40,5 +42,8 @@ export function dayStreak(answeredDays: string[], today: string): DayStreak {
   return {
     days,
     today: doneToday ? "done" : days > 0 ? "keep" : "none",
+    week: Array.from({ length: 7 }, (_, i) =>
+      answered.has(addDays(today, i - 6)),
+    ),
   };
 }
