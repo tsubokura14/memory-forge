@@ -1,0 +1,48 @@
+import type { ArtName } from "./night-journey";
+import { SceneArt, type SolveTrail } from "./scene-art";
+
+// 画面の種類。絵の大きさは src/styles/scene.css が決める。small は問題の管理・取り込み・設定
+const ARTS = {
+  home: "dusk",
+  setup: "evening",
+  solve: "night",
+  review: "evening",
+  result: "dawn",
+  small: "evening",
+  login: "dusk",
+} satisfies Record<string, ArtName>;
+
+// 絵と紙の入れ物。スマホの幅では上に絵・下に紙、640px 以上では左に絵・右に紙。送るのはページ全体。
+// 紙の丸い角は、<main> ではなく、絵の側に紙と同じ色の縁（data-scene-edge）として描き、広い幅では <header> を紙より上に重ねる。
+// 絵の上から開くメニューを、紙の上に重ねるため。sticky の <header> は重なりの順をひとまとめにするので、
+// 紙を絵より上に置くと、メニューだけを紙の上に出せない。
+// 前提：<header> を囲む要素が、ページの下の端まで続いている（短いと、途中で上に送られて消える）
+export function SceneLayout({
+  scene,
+  trail,
+  header,
+  children,
+}: {
+  scene: keyof typeof ARTS;
+  // solve だけ。絵の道の上のしるしと月
+  trail?: SolveTrail;
+  // 絵の上に重ねるもの
+  header?: React.ReactNode;
+  // 紙の中身
+  children: React.ReactNode;
+}) {
+  return (
+    <div data-scene={scene}>
+      <header>
+        <SceneArt art={ARTS[scene]} trail={trail} />
+        <div data-scene-edge />
+        {header}
+      </header>
+      <main>
+        <div className="mx-auto flex w-full max-w-page grow flex-col">
+          {children}
+        </div>
+      </main>
+    </div>
+  );
+}

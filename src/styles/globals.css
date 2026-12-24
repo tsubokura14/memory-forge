@@ -4,6 +4,7 @@
 @import "./tokens.css";
 @import "kinari-md/body.css";
 @import "./question-body.css";
+@import "./scene.css";
 
 /* キーボードで選んでいるところの枠 */
 @layer base {

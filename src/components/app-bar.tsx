@@ -14,7 +14,7 @@ export function AppBar({
     <header className="sticky top-0 z-20 border-b border-border bg-bg">
       <div className="mx-auto flex max-w-page items-center justify-between px-4 py-3">
         <Link href="/" className="flex">
-          <Logo size="sm" />
+          <Logo />
         </Link>
         <form action={signOutAction} className="flex">
           <button type="submit" className="text-sm text-muted">

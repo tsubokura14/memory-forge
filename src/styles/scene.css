@@ -1,0 +1,146 @@
+/*
+  絵と紙の入れ物（src/components/scene/scene-layout.tsx）の、位置と大きさ。画面の種類は data-scene で分ける。
+  絵の高さ・幅と、紙の重なりの値は tokens.css の --scene-* にある
+*/
+@layer components {
+  [data-scene] {
+    --art-width: var(--scene-width);
+    --overlap: var(--scene-overlap);
+    /* 文字を読みやすくする暗がり。スマホの横長の絵では、左から右へ薄くなる */
+    --shade: linear-gradient(
+      to right,
+      rgb(10 12 30 / 0.4),
+      rgb(10 12 30 / 0.32) 35%,
+      transparent 68%
+    );
+    /* ダークのときに、絵全体を暗くする濃さ */
+    --night: 16%;
+
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+
+  [data-scene="home"] {
+    --art-height: var(--scene-height-home);
+  }
+  [data-scene="setup"] {
+    --art-height: var(--scene-height-setup);
+  }
+  [data-scene="solve"],
+  [data-scene="review"] {
+    --art-height: var(--scene-height-solve);
+  }
+  [data-scene="result"] {
+    --art-height: var(--scene-height-result);
+    /* 文字が真ん中にあるので、横長の絵でも上から暗くする */
+    --shade: linear-gradient(rgb(10 12 30 / 0.4) 78px, transparent 123px);
+    --night: 8%;
+  }
+  [data-scene="small"] {
+    --art-height: var(--scene-height-small);
+    --art-width: var(--scene-width-small);
+  }
+  [data-scene="login"] {
+    --art-height: var(--scene-height-login);
+    --art-width: var(--scene-width-login);
+  }
+
+  [data-scene] > header {
+    position: relative;
+    flex: none;
+    height: var(--art-height);
+  }
+
+  /* 紙。位置は、絵の側に描く縁（data-scene-edge）と同じところから始まる */
+  [data-scene] > main {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    margin-top: calc(-1 * var(--overlap));
+    padding-inline: var(--scene-gutter);
+  }
+
+  [data-scene-edge] {
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--overlap);
+    border-radius: var(--overlap) var(--overlap) 0 0;
+    background-color: var(--color-bg);
+  }
+
+  [data-scene-art] {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    /* 中の cqw を、絵の幅を基準にする */
+    container-type: inline-size;
+    /* 暗がりの z-index を、絵の中だけのものにする */
+    isolation: isolate;
+  }
+
+  /* 絵を暗くするもの。before は文字のある側の暗がり、after はダークのときの全体 */
+  [data-scene-art]::before,
+  [data-scene-art]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  [data-scene-art]::before {
+    background-image: var(--shade);
+  }
+  [data-theme="dark"] [data-scene-art]::after {
+    background-color: rgb(8 10 24 / var(--night));
+  }
+
+  @media (width < 40rem) {
+    /* 送ると絵が低くなる画面 */
+    [data-scene="home"],
+    [data-scene="solve"],
+    [data-scene="review"] {
+      --overlap: var(--scene-overlap-shrink);
+    }
+  }
+
+  @media (width >= 40rem) {
+    [data-scene] {
+      --shade: linear-gradient(rgb(10 12 30 / 0.4) 105px, transparent 225px);
+
+      flex-direction: row;
+    }
+    [data-scene="small"] {
+      --shade: linear-gradient(rgb(10 12 30 / 0.4) 70px, transparent 150px);
+    }
+
+    /* z-index は、紙の中のプルダウンの一覧（z-10）より上にするため */
+    [data-scene] > header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      width: var(--art-width);
+      height: 100vh;
+    }
+
+    [data-scene] > main {
+      margin-top: 0;
+      margin-left: calc(-1 * var(--overlap));
+      padding-inline: var(--scene-gutter-wide);
+    }
+
+    [data-scene-edge] {
+      inset: 0 0 0 auto;
+      width: var(--overlap);
+      height: auto;
+      border-radius: var(--overlap) 0 0 var(--overlap);
+    }
+  }
+
+  /* 解く・ログインは、絵の上に読みにくい文字がないので暗くしない */
+  [data-scene="solve"],
+  [data-scene="login"] {
+    --shade: none;
+  }
+}

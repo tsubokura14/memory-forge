@@ -140,6 +140,9 @@
   /* 紙が絵に重なる長さ。shrink は、送ると絵が低くなる画面のスマホの幅 */
   --scene-overlap: 28px;
   --scene-overlap-shrink: 21px;
+  /* 紙の左右の余白。wide は 640px 以上。40px より狭めると、中身からはみ出して塗る面（選んでいる行など）が、絵の側の縁に隠れる */
+  --scene-gutter: 22px;
+  --scene-gutter-wide: max(40px, 4vw);
 }
 
 [data-theme="dark"] {

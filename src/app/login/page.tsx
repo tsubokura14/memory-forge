@@ -1,21 +1,23 @@
 import { Suspense } from "react";
-import { Card } from "@/components/card";
-import { Logo } from "@/components/logo";
+import { HammerStar } from "@/components/hammer-star";
+import { SceneLayout } from "@/components/scene/scene-layout";
 import { signInErrorFromGoogle } from "@/server/auth/google-errors";
 import { SignInForm } from "./sign-in-form";
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 px-4 py-10">
-      <Logo />
-      <div className="w-full max-w-sm">
-        <Card>
-          <Suspense fallback={<SignInFormSkeleton />}>
-            <SignInFormWithNext searchParams={searchParams} />
-          </Suspense>
-        </Card>
+    <SceneLayout scene="login">
+      <div className="mx-auto flex w-full max-w-sm grow flex-col pb-10 sm:justify-center sm:px-4 sm:pt-10">
+        {/* スマホの幅では、絵と紙の境目に、半分ずつ重ねる */}
+        <HammerStar className="-mt-10.5 size-21 self-center sm:mt-0" />
+        <h1 className="mt-4 mb-7 text-center text-lg font-bold">
+          memory-forge
+        </h1>
+        <Suspense fallback={<SignInFormSkeleton />}>
+          <SignInFormWithNext searchParams={searchParams} />
+        </Suspense>
       </div>
-    </main>
+    </SceneLayout>
   );
 }
 
@@ -38,7 +40,7 @@ async function SignInFormWithNext({
 function SignInFormSkeleton() {
   return (
     <div className="animate-pulse">
-      <div className="h-9 rounded-md bg-surface" />
+      <div className="h-13 rounded-full bg-surface" />
     </div>
   );
 }
