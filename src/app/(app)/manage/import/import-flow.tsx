@@ -103,19 +103,6 @@ export function ImportFlow() {
 
   return (
     <>
-      {phase.kind === "preview" && (
-        <p className="flex flex-wrap items-center gap-1 text-sm">
-          <span className="text-muted">{phase.fileName}</span>
-          <Icon name="arrow-right" className="text-base text-muted" />
-          <span>{phase.preview.subject}</span>
-          {phase.preview.isNewSubject && (
-            <span className="ml-1 rounded-sm border border-success px-1.5 text-xs text-success">
-              新しい科目
-            </span>
-          )}
-        </p>
-      )}
-
       {phase.kind === "select" && (
         <>
           {phase.failed && (
@@ -156,11 +143,13 @@ export function ImportFlow() {
 
       {phase.kind === "errors" && (
         <>
-          <Banner>
-            {countProblems(phase.errors.length)}が <span>{phase.fileName}</span>{" "}
-            にあります。何も取り込んでいません。
-          </Banner>
-          <ErrorList errors={phase.errors} />
+          <div className="flex flex-col gap-2">
+            <Banner>
+              {countProblems(phase.errors.length)}が{" "}
+              <span>{phase.fileName}</span> にあります。何も取り込んでいません。
+            </Banner>
+            <ErrorList errors={phase.errors} />
+          </div>
           <Footer>
             <Button type="button" onClick={reset}>
               別のファイルを選ぶ
@@ -171,25 +160,37 @@ export function ImportFlow() {
 
       {phase.kind === "preview" && (
         <>
-          <div className="grid grid-cols-3 gap-2">
-            <CountBox
-              count={phase.preview.counts.added}
-              label="新しい問題"
-              tone="success"
-            />
-            <CountBox
-              count={phase.preview.counts.replaced}
-              label="置き換える"
-              tone={phase.preview.counts.replaced > 0 ? "warning" : "muted"}
-            />
-            <CountBox
-              count={phase.preview.counts.unchanged}
-              label="変わらない"
-              tone="muted"
-            />
+          <div className="flex flex-col gap-3">
+            <p className="flex min-h-7 flex-wrap items-center gap-1 text-sm">
+              <span className="text-muted">{phase.fileName}</span>
+              <Icon name="arrow-right" className="text-base text-muted" />
+              <span>{phase.preview.subject}</span>
+              {phase.preview.isNewSubject && (
+                <span className="ml-1 rounded-full border border-success px-1.5 text-xs text-success">
+                  新しい科目
+                </span>
+              )}
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              <CountBox
+                count={phase.preview.counts.added}
+                label="新しい問題"
+                tone="success"
+              />
+              <CountBox
+                count={phase.preview.counts.replaced}
+                label="置き換える"
+                tone={phase.preview.counts.replaced > 0 ? "warning" : "muted"}
+              />
+              <CountBox
+                count={phase.preview.counts.unchanged}
+                label="変わらない"
+                tone="muted"
+              />
+            </div>
           </div>
           {phase.preview.replaced.length > 0 && (
-            <section className="mt-4 flex flex-col gap-2">
+            <section className="mt-2 flex flex-col gap-2">
               <h2 className="text-xs text-muted">置き換える問題</h2>
               {phase.preview.replaced.map((question, index) => (
                 <ChangeRow
@@ -226,7 +227,7 @@ export function ImportFlow() {
       )}
 
       {phase.kind === "done" && (
-        <div className="flex flex-col items-center gap-2 rounded-md border border-success bg-success-soft px-4 py-8 text-center">
+        <div className="flex flex-col items-center gap-1 rounded-md bg-success-soft px-4 py-10 text-center">
           <p className="flex items-center gap-1 text-base text-success">
             <Icon name="check" className="text-base" />
             {phase.subject} に取り込みました
@@ -235,7 +236,7 @@ export function ImportFlow() {
             新しい問題 {phase.counts.added} · 置き換え {phase.counts.replaced} ·
             変わらない {phase.counts.unchanged}
           </p>
-          <Link href="/manage" className={`mt-2 ${buttonClass()}`}>
+          <Link href="/manage" className={`mt-3 ${buttonClass()}`}>
             問題の管理で見る
           </Link>
         </div>
@@ -252,11 +253,7 @@ export function ImportFlow() {
   );
 }
 
-// 下の区切り線と、右に寄せた操作
+// 中身の下の、右に寄せた操作
 function Footer({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="mt-2 flex justify-end gap-2 border-t border-border pt-4">
-      {children}
-    </div>
-  );
+  return <div className="mt-2 flex justify-end gap-2">{children}</div>;
 }

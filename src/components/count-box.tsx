@@ -1,4 +1,4 @@
-// 数の枠。上に等幅の数、下にラベル。数の色は呼ぶ側が決める（取り込む前の確認の new・replaced・unchanged）
+// 数の面。薄い地の上に、上に等幅の数、下にラベル。数の色は呼ぶ側が決める（取り込む前の確認の new・replaced・unchanged）
 export function CountBox({
   count,
   label,
@@ -16,7 +16,7 @@ export function CountBox({
   return (
     <div
       data-testid={`count-${label}`}
-      className="flex flex-col gap-1 rounded-md border border-border bg-bg px-4 py-3"
+      className="flex flex-col rounded-md bg-surface px-4 py-3"
     >
       <span className={`text-lg tabular-nums ${color}`}>{count}</span>
       <span className="text-xs text-muted">{label}</span>
