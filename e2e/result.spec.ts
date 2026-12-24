@@ -6,11 +6,11 @@ import {
   expectSceneHeight,
   expectScrollY,
   menuButton,
+  openMenu,
   scrollTo,
-  scrollToTop,
   test,
 } from "./fixtures";
-import { countAnswers, insertAnswers } from "./questions";
+import { countAnswers, insertAnswers, resetQuestions } from "./questions";
 import {
   answer,
   answerUnselected,
@@ -32,7 +32,38 @@ import { SIGNED_IN_STATE } from "./test-user";
 
 test.use({ storageState: SIGNED_IN_STATE });
 
-test("result-default：解き終わりの結果。得点を大きく出し、正答率と数、Topic ごとの正解の数を出す", async ({
+// 絵の真ん中の丸の中の、得点の文字
+function score(page: Page) {
+  return page.getByRole("banner").getByTestId("score");
+}
+
+// 得点の文字が、絵の丸（scene-art.tsx の dawn）からはみ出していないこと。絵の幅で丸の大きさが変わるので、いちばん狭い幅でも見る
+async function expectScoreInDisc(page: Page) {
+  const desktop = page.viewportSize()!;
+  for (const width of [320, 390, 640, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const { farthest, radius } = await score(page).evaluate((e) => {
+      const art = e.closest("header")!.getBoundingClientRect();
+      const center = { x: art.width / 2, y: art.height * 0.6 };
+      const corners = [...e.querySelectorAll("span")].flatMap((span) => {
+        const box = span.getBoundingClientRect();
+        return [box.left, box.right].flatMap((x) =>
+          [box.top, box.bottom].map((y) =>
+            Math.hypot(x - center.x, y - center.y),
+          ),
+        );
+      });
+      return {
+        farthest: Math.max(...corners),
+        radius: (art.width * 58) / 390,
+      };
+    });
+    expect(farthest, `幅 ${width}`).toBeLessThan(radius);
+  }
+  await page.setViewportSize(desktop);
+}
+
+test("result-default：解き終わりの結果。絵の丸に得点を出し、紙に正答率と数、Topic ごとの正解の数を出す", async ({
   page,
 }) => {
   // 正解はどれも C。d4 は前に正解した記録があり、今回間違えるので、線の黄色になる
@@ -59,12 +90,14 @@ test("result-default：解き終わりの結果。得点を大きく出し、正
   await answerUnselected(page);
   await next(page);
 
-  await expect(page.getByText("解き終わりました")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Python を解き終わりました" }),
+  ).toBeVisible();
+  await expect(score(page)).toHaveText("6 / 9問 正解");
   const main = page.getByRole("main");
-  await expect(main).toContainText("6 / 9問 正解");
   await expect(main).toContainText("正答率 67%");
-  await expect(main).toContainText("不正解 3");
-  await expect(main).toContainText("不備（数えない） 1");
+  await expect(main).toContainText("3 不正解");
+  await expect(main).toContainText("1 不備は数えない");
   await expect(main).toContainText("Decorators3/4");
   await expect(page.getByRole("link", { name: "ホームへ戻る" })).toBeVisible();
   // 間違えた問題は、何も選ばなかった問題も解いた順に並べ、印を付けた dec5 は入れない
@@ -75,12 +108,61 @@ test("result-default：解き終わりの結果。得点を大きく出し、正
   ]);
   await expect(button(page, "間違えた問題を解き直す")).toBeVisible();
   await expect(button(page, "もう一度解く")).toHaveCount(0);
-  await expect(page).toHaveScreenshot("result-default.png", { fullPage: true });
-  await page.setViewportSize({ width: 390, height: 664 });
-  await scrollToTop(page);
-  await expect(page).toHaveScreenshot("result-default-mobile.png", {
-    fullPage: true,
+  // 「←」は置かず、メニューだけを出す
+  await expect(page.getByRole("banner").getByRole("link")).toHaveCount(0);
+  await openMenu(page);
+  await page.keyboard.press("Escape");
+  await expectFullPage(page, "result-default.png");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectFullPage(page, "result-default-mobile.png");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expectFullPage(page, "result-default-dark-mobile.png");
+
+  // スマホの幅で送ると、絵は低くならず、メニューごと上へ流れる
+  await page.setViewportSize({ width: 390, height: 400 });
+  await scrollTo(page, 320);
+  await expectScrollY(page, 320);
+  await expect(page.getByRole("banner")).not.toBeInViewport();
+});
+
+test("長い科目の名前は、スマホの幅では2行までで切り、広い幅では全部出す", async ({
+  page,
+}) => {
+  const name =
+    "AWS Certified Solutions Architect Associate の模擬試験と、間違えやすい問題のまとめ";
+  const [id] = await resetQuestions([
+    { name, questions: topicQuestions("Basics", 1) },
+  ]);
+  await page.goto(`/subjects/${id}`);
+  await start(page).click();
+  await answer(page, "C");
+  await next(page);
+  const heading = page.getByRole("heading", {
+    level: 1,
+    name: `${name} を解き終わりました`,
   });
+  await expect(heading).toBeVisible();
+  const lines = () =>
+    heading.evaluate((e) => {
+      const lineHeight = parseFloat(getComputedStyle(e).lineHeight);
+      return {
+        shown: Math.round(e.clientHeight / lineHeight),
+        all: Math.round(e.scrollHeight / lineHeight),
+      };
+    });
+  const wide = await lines();
+  expect(wide.shown).toBeGreaterThan(2);
+  expect(wide.all).toBe(wide.shown);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const narrow = await lines();
+  expect(narrow.shown).toBe(2);
+  expect(narrow.all).toBeGreaterThan(2);
+  // 得点に重ならない
+  const box = (await heading.boundingBox())!;
+  expect(box.y + box.height).toBeLessThan((await score(page).boundingBox())!.y);
 });
 
 test("result-perfect：全部正解すると、間違えた問題の一覧を出さず、「もう一度解く」を出す。押すと選び方の残った Setup に戻り、答えた分が具合に入る", async ({
@@ -102,7 +184,12 @@ test("result-perfect：全部正解すると、間違えた問題の一覧を出
   await expect(page.getByText("間違えた問題", { exact: true })).toHaveCount(0);
   await expect(button(page, "もう一度解く")).toBeVisible();
   await expect(button(page, "間違えた問題を解き直す")).toHaveCount(0);
-  await expect(page).toHaveScreenshot("result-perfect.png", { fullPage: true });
+  // 0のものは出さない
+  const main = page.getByRole("main");
+  await expect(main).toContainText("正答率 100%");
+  await expect(main).not.toContainText("不正解");
+  await expect(main).not.toContainText("不備");
+  await expectFullPage(page, "result-perfect.png");
 
   await button(page, "もう一度解く").click();
   await expect(page.getByRole("radio", { name: "Decorators" })).toBeChecked();
@@ -131,7 +218,9 @@ test("result-many：間違えた問題が多いと、一覧の行が続く", asy
       ).toBeVisible();
   }
   await expect(missedRows(page)).toHaveCount(20);
-  await expect(page).toHaveScreenshot("result-many.png", { fullPage: true });
+  await expect(score(page)).toHaveText("0 / 20問 正解");
+  await expectScoreInDisc(page);
+  await expectFullPage(page, "result-many.png");
 });
 
 // 4問目（k3f9a2）を A で間違え、5問目（p81xq0）を何も選ばずに答え合わせし、残りは正解して Result まで進める
@@ -338,7 +427,7 @@ test("solve-retry：「間違えた問題を解き直す」で、一覧の問題
   await page.getByRole("button", { name: /^結果を見る/ }).click();
   await expect(page.getByText("解き終わりました")).toBeVisible();
   expect(await countAnswers()).toBe(before + 2);
-  await expect(page.getByRole("main")).toContainText("1 / 2問 正解");
+  await expect(score(page)).toHaveText("1 / 2問 正解");
   await expect(missedRows(page)).toHaveCount(1);
 
   // その回の間違えた問題で、また解き直せる
@@ -390,16 +479,21 @@ test("result-all-flagged：全部の問題に印を付けて飛ばすと、最�
   }
   await flag(page);
   await button(page, "飛ばす").click();
-  await expect(
-    page.getByText("数える問題がありませんでした（すべて不備）"),
-  ).toBeVisible();
-  await expect(page.getByRole("main")).toContainText("—");
+  await expect(score(page)).toHaveText("— 数える問題なし");
+  const main = page.getByRole("main");
+  await expect(main).toContainText("正答率 —");
+  await expect(main).toContainText("3 不備は数えない");
+  await expect(main).toContainText(
+    "すべて不備だったので、数える問題がありませんでした。",
+  );
+  await expect(main).not.toContainText("不正解");
   await expect(page.getByText("Topic ごと")).toHaveCount(0);
   await expect(page.getByText("間違えた問題", { exact: true })).toHaveCount(0);
   await expect(button(page, "もう一度解く")).toBeVisible();
-  await expect(page).toHaveScreenshot("result-all-flagged.png", {
-    fullPage: true,
-  });
+  await expectScoreInDisc(page);
+  await expectFullPage(page, "result-all-flagged.png");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectFullPage(page, "result-all-flagged-mobile.png");
 });
 
 test("答えたあとに不備にした問題は、Result で不備に数え、得点に入れない", async ({
@@ -410,9 +504,7 @@ test("答えたあとに不備にした問題は、Result で不備に数え、�
   await answer(page, "C");
   await flag(page);
   await page.getByRole("button", { name: /^結果を見る/ }).click();
-  await expect(
-    page.getByText("数える問題がありませんでした（すべて不備）"),
-  ).toBeVisible();
+  await expect(score(page)).toHaveText("— 数える問題なし");
 });
 
 test("選ばずに答え合わせしたあとに不備にすると、記録と上の数は残り、Result では不備に数える", async ({
@@ -425,9 +517,7 @@ test("選ばずに答え合わせしたあとに不備にすると、記録と�
   await expect(page.getByLabel("不正解の数", { exact: true })).toHaveText("1");
   expect(await countAnswers()).toBe(1);
   await next(page);
-  await expect(
-    page.getByText("数える問題がありませんでした（すべて不備）"),
-  ).toBeVisible();
+  await expect(score(page)).toHaveText("— 数える問題なし");
 });
 
 test("旗を付けて取りやめた不正解の問題は、付けなかったときと同じく、不正解と間違えた問題の一覧に入る", async ({
@@ -439,8 +529,8 @@ test("旗を付けて取りやめた不正解の問題は、付けなかった�
   await answer(page, "A");
   await unflag(page);
   await next(page);
-  await expect(page.getByRole("main")).toContainText("0 / 1問 正解");
-  await expect(page.getByRole("main")).toContainText("不正解 1");
-  await expect(page.getByRole("main")).toContainText("不備（数えない） 0");
+  await expect(score(page)).toHaveText("0 / 1問 正解");
+  await expect(page.getByRole("main")).toContainText("1 不正解");
+  await expect(page.getByRole("main")).not.toContainText("不備");
   await expect(missedRows(page)).toHaveCount(1);
 });
