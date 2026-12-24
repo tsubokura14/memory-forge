@@ -44,6 +44,17 @@ function contrast(a: string, b: string) {
   return (light + 0.05) / (dark + 0.05);
 }
 
+// top を ratio だけ bottom に重ねた色
+function mix(top: string, bottom: string, ratio: number) {
+  const bytes = [1, 3, 5].map((i) => {
+    const [a, b] = [top, bottom].map((hex) =>
+      parseInt(hex.slice(i, i + 2), 16),
+    );
+    return Math.round(a * ratio + b * (1 - ratio));
+  });
+  return `#${bytes.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+}
+
 describe.each(["light", "dark"] as const)("%s", (theme) => {
   test.each(
     Object.entries(TEXT_ON).flatMap(([ground, texts]) =>
@@ -55,5 +66,12 @@ describe.each(["light", "dark"] as const)("%s", (theme) => {
       tokenColor(css, theme, ground),
     );
     expect(ratio).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // src/components/choice.tsx の bg-success/15
+  test("選ばなかった正解の記号は、success-soft に success を 15% 重ねた地の上で 4.5:1 以上", () => {
+    const success = tokenColor(css, theme, "success");
+    const ground = mix(success, tokenColor(css, theme, "success-soft"), 0.15);
+    expect(contrast(success, ground)).toBeGreaterThanOrEqual(4.5);
   });
 });

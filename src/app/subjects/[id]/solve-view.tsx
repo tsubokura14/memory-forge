@@ -20,9 +20,9 @@ import {
   Explanation,
   QuestionBody,
   QuestionMeta,
-  type View,
   ViewToggle,
 } from "./question-view";
+import { useReadingView } from "./use-reading-view";
 
 // 1問ずつ解く。最後の問題の「結果を見る」・「飛ばす」で onComplete（1問ずつの結果を渡す）、やめるのダイアログの「やめる」で onQuit
 export function SolveView({
@@ -43,7 +43,7 @@ export function SolveView({
   const [selected, setSelected] = useState<string[]>([]);
   // null の間は、まだ答えていない
   const [result, setResult] = useState<AnswerResult | null>(null);
-  const [view, setView] = useState<View>("question");
+  const [view, changeView] = useReadingView(index);
   // 答えか旗を送っている間は、不備と下のボタンを押せない（二重に記録しないため）
   const [busy, setBusy] = useState(false);
   // 保存できなかった答え（何も選ばずに答え合わせしたら空）。「もう一度保存する」は同じ答えで送り直す。null なら失敗していない。
@@ -76,7 +76,6 @@ export function SolveView({
     setIndex(index + 1);
     setSelected([]);
     setResult(null);
-    setView("question");
     setFailedAnswer(null);
     setFlagFailed(false);
     setFlagged(false);
@@ -157,12 +156,13 @@ export function SolveView({
       }
     >
       <RootMark name="data-solving" />
-      <div className="flex flex-col gap-4 pt-6 pb-8 sm:pt-8">
+      <div className="flex flex-col gap-3 pt-6.5 pb-6 sm:pt-9 sm:pb-9">
         <QuestionMeta question={question}>
           <Button
             variant={flagged ? "flagged" : "flag"}
-            size="sm"
-            className="ml-auto flex items-center gap-1"
+            size="flag"
+            // 押せる面を大きくしても、上の行の高さと、印と文字の右の端は変えない
+            className="-my-1.5 -mr-1 ml-auto flex items-center gap-1.5"
             aria-pressed={flagged}
             disabled={busy}
             onClick={toggleFlag}
@@ -190,16 +190,21 @@ export function SolveView({
           />
         )}
         {failedAnswer && (
-          <SaveErrorBanner disabled={busy} onRetry={() => submit(failedAnswer)}>
-            答えを保存できませんでした。
-          </SaveErrorBanner>
+          <div className="mt-1">
+            <SaveErrorBanner
+              disabled={busy}
+              onRetry={() => submit(failedAnswer)}
+            >
+              答えを保存できませんでした。
+            </SaveErrorBanner>
+          </div>
         )}
       </div>
       <BottomBar>
         {result ? (
           <>
             <div className="flex-1">
-              <ViewToggle view={view} disabled={busy} onChange={setView} />
+              <ViewToggle view={view} disabled={busy} onChange={changeView} />
             </div>
             <div className="flex-1">
               {/* 旗を送っている間に進むと、次の問題に旗が付いて見えてしまう */}
@@ -330,12 +335,12 @@ export function SolveLoading({ total }: { total: number }) {
     >
       <div
         data-testid="solve-loading"
-        className="flex animate-pulse flex-col gap-4 pt-7 pb-10 sm:pt-9"
+        className="flex animate-pulse flex-col gap-3 pt-6.5 pb-10 sm:pt-9"
       >
         <div className="h-4 w-40 rounded-sm bg-surface" />
         <div className="h-6 w-2/3 rounded-sm bg-surface" />
-        <div className="h-48 rounded-md bg-surface" />
-        <div className="flex flex-col gap-2">
+        <div className="mt-1 h-48 rounded-md bg-surface" />
+        <div className="mt-2 flex flex-col gap-2">
           {Array.from({ length: 4 }, (_, i) => (
             <div key={i} className="h-12 rounded-md bg-surface" />
           ))}

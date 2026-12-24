@@ -17,7 +17,7 @@ export function QuestionMeta({
 }) {
   return (
     <div className="flex items-center gap-2 text-xs text-muted">
-      <span className="rounded-sm bg-surface px-1.5 py-0.5">
+      <span className="rounded-sm bg-surface px-2 py-0.5">
         {question.type === "multiple" ? "すべて選ぶ" : "1つ選ぶ"}
       </span>
       <span>{question.topic}</span>
@@ -46,9 +46,11 @@ export function QuestionBody({
     <>
       <RichText html={question.textHtml} body="question" />
       {result && (
-        <ResultBanner correct={result.correct} answer={result.answer} />
+        <div className="mt-2">
+          <ResultBanner correct={result.correct} answer={result.answer} />
+        </div>
       )}
-      <div className="flex items-center gap-3 text-xs text-muted">
+      <div className="mt-6 flex items-center gap-3 text-xs text-muted">
         <span>
           {multiple
             ? "当てはまるものをすべて選んでください"
@@ -82,7 +84,7 @@ export function QuestionBody({
 
 export function Explanation({ html }: { html: string }) {
   return (
-    <section className="flex flex-col gap-2 rounded-md border border-border bg-bg p-4">
+    <section className="flex flex-col gap-2 pt-2">
       <h2 className="text-xs text-muted">解説</h2>
       <RichText html={html} body="explanation" />
     </section>
@@ -145,7 +147,7 @@ function ResultBanner({
 }) {
   return (
     <Banner tone={correct ? "success" : "danger"}>
-      <span className="flex items-center gap-1">
+      <span className="flex items-center gap-1 font-bold">
         <Icon name={correct ? "check" : "x"} className="text-base" />
         <span>{correct ? "正解" : `不正解。答えは ${answer.join(", ")}`}</span>
       </span>

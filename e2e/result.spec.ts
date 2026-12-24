@@ -168,6 +168,10 @@ test("solve-review：間違えた問題の行を押すと、答えたあとの�
     0,
   );
   await expectFullPage(page, "solve-review.png");
+  const desktop = page.viewportSize()!;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectFullPage(page, "solve-review-mobile.png");
+  await page.setViewportSize(desktop);
 
   await button(page, "解説を見る").click();
   await expect(
