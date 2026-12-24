@@ -2,6 +2,7 @@ import { Icon } from "@/components/icons";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { AppBar } from "@/components/app-bar";
 import { Banner } from "@/components/banner";
 import { buttonClass } from "@/components/button";
 import { DayStreakLine } from "@/components/day-streak";
@@ -18,27 +19,31 @@ import {
   getSubjectsAndContinue,
 } from "@/server/subjects/continue";
 import type { SubjectRow } from "@/server/subjects/subjects";
+import { signOutAction } from "./actions";
 
 // Home。上から「続きから」のカード（右上に連続日数）、科目、設定
 export default function Home() {
   return (
-    <main className="mx-auto flex max-w-page flex-col gap-6 px-4 pt-6 pb-10">
-      <RootMark name="data-pull-refresh" />
-      {/* 「続きから」は科目の一覧と同じ読み込みにし、一覧を読み込み中・読み込めないときはカードを出さない */}
-      <Suspense
-        fallback={
-          <section className="flex flex-col gap-2">
-            <SubjectsHeading />
-            <SubjectsSkeleton />
-          </section>
-        }
-      >
-        <SubjectsAndContinue />
-      </Suspense>
-      <Link href="/settings" className="self-start text-sm text-muted">
-        設定
-      </Link>
-    </main>
+    <>
+      <AppBar signOutAction={signOutAction} />
+      <main className="mx-auto flex max-w-page flex-col gap-6 px-4 pt-6 pb-10">
+        <RootMark name="data-pull-refresh" />
+        {/* 「続きから」は科目の一覧と同じ読み込みにし、一覧を読み込み中・読み込めないときはカードを出さない */}
+        <Suspense
+          fallback={
+            <section className="flex flex-col gap-2">
+              <SubjectsHeading />
+              <SubjectsSkeleton />
+            </section>
+          }
+        >
+          <SubjectsAndContinue />
+        </Suspense>
+        <Link href="/settings" className="self-start text-sm text-muted">
+          設定
+        </Link>
+      </main>
+    </>
   );
 }
 

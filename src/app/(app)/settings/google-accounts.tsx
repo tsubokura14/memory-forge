@@ -8,7 +8,7 @@ import { Button } from "@/components/button";
 import type { GoogleAccount } from "@/server/auth/google-accounts";
 import { linkGoogleAction, unlinkGoogleAction } from "./actions";
 
-// account の枠の google の行。自分の Google アカウント、足した Google アカウントの一覧、link google account、説明、失敗の帯
+// Google アカウントの面の中身。自分の Google アカウント、足した Google アカウントの一覧、紐づけるボタン、失敗の帯
 export function GoogleAccounts({
   owner,
   accounts,
@@ -58,47 +58,38 @@ export function GoogleAccounts({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-start gap-3">
-        <span className="w-20 shrink-0 pt-1 text-xs text-muted">Google</span>
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <ul className="flex flex-col gap-2">
-            {/* 外すがなくても、ほかの行（md のボタンの高さ）とそろえる */}
-            <li className="flex min-h-9.5 min-w-0 items-center gap-1 text-sm">
-              <Icon name="check" className="text-base leading-none" />
-              <span className="truncate">{owner}</span>
+      <ul className="flex flex-col gap-2">
+        <li className="flex min-h-8 min-w-0 items-center gap-1 text-sm">
+          <Icon name="check" className="text-base leading-none" />
+          <span className="truncate">{owner}</span>
+        </li>
+        {accounts.map((account) => {
+          const pending = unlinking && unlinkingId === account.id;
+          return (
+            <li
+              key={account.id}
+              className="flex items-center justify-between gap-3"
+            >
+              <span className="flex min-w-0 items-center gap-1 text-sm">
+                <Icon name="check" className="text-base leading-none" />
+                <span className="truncate">{account.email}</span>
+              </span>
+              <Button
+                variant="outline"
+                disabled={pending}
+                onClick={() => unlink(account.id)}
+              >
+                {pending ? "外しています…" : "外す"}
+              </Button>
             </li>
-            {accounts.map((account) => {
-              const pending = unlinking && unlinkingId === account.id;
-              return (
-                <li
-                  key={account.id}
-                  className="flex items-center justify-between gap-3"
-                >
-                  <span className="flex min-w-0 items-center gap-1 text-sm">
-                    <Icon name="check" className="text-base leading-none" />
-                    <span className="truncate">{account.email}</span>
-                  </span>
-                  <Button
-                    variant="outline"
-                    disabled={pending}
-                    onClick={() => unlink(account.id)}
-                  >
-                    {pending ? "外しています…" : "外す"}
-                  </Button>
-                </li>
-              );
-            })}
-          </ul>
-          <div>
-            <Button variant="outline" disabled={linking} onClick={link}>
-              {linking ? "紐づけています…" : "Google アカウントを紐づける"}
-            </Button>
-          </div>
-        </div>
+          );
+        })}
+      </ul>
+      <div>
+        <Button variant="outline" disabled={linking} onClick={link}>
+          {linking ? "紐づけています…" : "Google アカウントを紐づける"}
+        </Button>
       </div>
-      <p className="text-xs text-muted">
-        紐づけた Google アカウントでも、ログインできます。
-      </p>
       {error === "link" && (
         <Banner>
           Google アカウントを紐づけられませんでした。もう一度試してください。

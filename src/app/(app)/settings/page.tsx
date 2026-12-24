@@ -1,7 +1,6 @@
 import { headers } from "next/headers";
 import { Suspense } from "react";
 import { Banner } from "@/components/banner";
-import { PageHeader } from "@/components/page-header";
 import { RetryButton } from "@/components/retry-button";
 import {
   type GoogleAccount,
@@ -10,28 +9,50 @@ import {
 } from "@/server/auth/google-accounts";
 import { linkErrorFromGoogle } from "@/server/auth/google-errors";
 import { getSession } from "@/server/auth/session";
+import { SmallScene } from "../small-scene";
 import { GoogleAccounts } from "./google-accounts";
 import { ThemePicker } from "./theme-picker";
 
-// Settings。見出しの下に アカウントの枠と見た目の枠
+// 設定。明るさと、Google アカウント
 export default function SettingsPage({ searchParams }: PageProps<"/settings">) {
   return (
-    <main className="mx-auto flex max-w-page flex-col gap-6 px-4 pt-6 pb-10">
-      <PageHeader title="設定" />
-      <section className="flex flex-col gap-2">
-        <h2 className="text-xs text-muted">アカウント</h2>
-        {/* 仕様では読み込み中の別の表示はないので、読み終わるまで何も出さない */}
-        <Suspense fallback={null}>
-          <AccountCard searchParams={searchParams} />
-        </Suspense>
-      </section>
-      <section className="flex flex-col gap-2">
-        <h2 className="text-xs text-muted">見た目</h2>
-        <div className="rounded-md border border-border bg-bg px-4 py-3">
+    <SmallScene title="設定" back={{ href: "/", label: "ホームへ戻る" }}>
+      <div className="flex flex-col gap-9">
+        <Section
+          title="明るさ"
+          description="「端末に合わせる」は OS の設定に従います。この端末に保存します。"
+        >
           <ThemePicker />
-        </div>
-      </section>
-    </main>
+        </Section>
+        <Section
+          title="Google アカウント"
+          description="紐づけたアカウントでも、ログインできます。"
+        >
+          {/* 仕様では読み込み中の別の表示はないので、読み終わるまで何も出さない */}
+          <Suspense fallback={null}>
+            <AccountCard searchParams={searchParams} />
+          </Suspense>
+        </Section>
+      </div>
+    </SmallScene>
+  );
+}
+
+function Section({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section>
+      <h2 className="text-base font-bold">{title}</h2>
+      <p className="mt-1 mb-3 text-xs text-muted">{description}</p>
+      {children}
+    </section>
   );
 }
 
@@ -54,29 +75,20 @@ async function AccountCard({
   }
 
   return (
-    <div className="divide-y divide-border rounded-md border border-border bg-bg">
-      <div className="px-4 py-3">
-        {google ? (
-          <GoogleAccounts
-            owner={google.owner}
-            accounts={google.added}
-            linkFailed={linkErrorFromGoogle(
-              typeof error === "string" ? error : undefined,
-            )}
-          />
-        ) : (
-          <div className="flex items-start gap-3">
-            <span className="w-20 shrink-0 pt-2 text-xs text-muted">
-              Google
-            </span>
-            <div className="min-w-0 flex-1">
-              <Banner action={<RetryButton />}>
-                Google アカウントを読み込めませんでした。
-              </Banner>
-            </div>
-          </div>
-        )}
-      </div>
+    <div className="rounded-md bg-surface px-4 pt-4 pb-3">
+      {google ? (
+        <GoogleAccounts
+          owner={google.owner}
+          accounts={google.added}
+          linkFailed={linkErrorFromGoogle(
+            typeof error === "string" ? error : undefined,
+          )}
+        />
+      ) : (
+        <Banner action={<RetryButton />}>
+          Google アカウントを読み込めませんでした。
+        </Banner>
+      )}
     </div>
   );
 }

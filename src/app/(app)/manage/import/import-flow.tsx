@@ -11,7 +11,6 @@ import { CountBox } from "@/components/count-box";
 import { DropZone } from "@/components/drop-zone";
 import { ErrorList } from "@/components/error-list";
 import { ExternalLink } from "@/components/external-link";
-import { PageHeader } from "@/components/page-header";
 import type { ImportCounts, ImportPreview } from "@/server/import/import";
 import {
   countProblems,
@@ -104,24 +103,18 @@ export function ImportFlow() {
 
   return (
     <>
-      <PageHeader
-        back={{ href: "/manage", label: "問題の管理へ戻る" }}
-        crumbs={["問題の管理", "取り込み"]}
-        title="取り込み"
-      >
-        {phase.kind === "preview" && (
-          <p className="flex flex-wrap items-center gap-1 text-sm">
-            <span className="text-muted">{phase.fileName}</span>
-            <Icon name="arrow-right" className="text-base text-muted" />
-            <span>{phase.preview.subject}</span>
-            {phase.preview.isNewSubject && (
-              <span className="ml-1 rounded-sm border border-success px-1.5 text-xs text-success">
-                新しい科目
-              </span>
-            )}
-          </p>
-        )}
-      </PageHeader>
+      {phase.kind === "preview" && (
+        <p className="flex flex-wrap items-center gap-1 text-sm">
+          <span className="text-muted">{phase.fileName}</span>
+          <Icon name="arrow-right" className="text-base text-muted" />
+          <span>{phase.preview.subject}</span>
+          {phase.preview.isNewSubject && (
+            <span className="ml-1 rounded-sm border border-success px-1.5 text-xs text-success">
+              新しい科目
+            </span>
+          )}
+        </p>
+      )}
 
       {phase.kind === "select" && (
         <>
