@@ -225,6 +225,8 @@ test.describe("ログインした状態を保存したもので開く", () => {
 
     // 絵がいちばん狭い幅でも、紙に重ならずに1行に収まる
     await page.setViewportSize({ width: 640, height: 720 });
+    // toHaveText は、流し込みの途中の、まだ見えていない要素でも通る
+    await expect(bigStreak(page)).toBeVisible();
     const streak = (await bigStreak(page).boundingBox())!;
     const paper = (await page.getByRole("main").boundingBox())!;
     expect(streak.x + streak.width).toBeLessThanOrEqual(paper.x);

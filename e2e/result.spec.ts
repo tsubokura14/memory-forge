@@ -97,9 +97,9 @@ test("result-perfect：全部正解すると、間違えた問題の一覧を出
   await button(page, "もう一度解く").click();
   await expect(page.getByRole("radio", { name: "Decorators" })).toBeChecked();
   await expect(start(page)).toHaveText("3問を解きはじめる");
-  await expect(page.getByRole("radio", { name: "Decorators" })).toContainText(
-    "正解 3 · 不正解 0 · まだ 0",
-  );
+  await expect(
+    page.getByRole("radio", { name: "Decorators" }),
+  ).toHaveAccessibleName("Decorators 正解 3 不正解 0 まだ 0 100%");
 });
 
 test("result-many：間違えた問題が多いと、一覧の行が続く", async ({ page }) => {
