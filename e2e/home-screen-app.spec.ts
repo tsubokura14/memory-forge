@@ -26,8 +26,8 @@ test("ログインしていなくてもマニフェストを読め、名前・�
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: colors.dark.bg,
-    theme_color: colors.dark.bg,
+    background_color: colors.launch,
+    theme_color: colors.launch,
   });
 
   // マニフェストのアイコンは、どれもログインせずに PNG で読める
