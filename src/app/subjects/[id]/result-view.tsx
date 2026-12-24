@@ -40,9 +40,12 @@ export function ResultView({
         <>
           <SceneNav signOutAction={signOutAction} />
           {/* 広い幅の右の余白は、紙が絵に重なる長さ（--scene-overlap の 28px）を足して、見えている絵の真ん中に置く */}
-          <h1 className="relative px-5.5 text-center text-base font-bold text-balance wrap-anywhere text-scene-text max-sm:line-clamp-2 sm:pr-12.5">
-            {name} を解き終わりました
-          </h1>
+          <div className="relative px-5.5 text-center text-scene-text sm:pr-12.5">
+            <div data-scene-shade />
+            <h1 className="relative text-base font-bold text-balance wrap-anywhere max-sm:line-clamp-2">
+              {name} を解き終わりました
+            </h1>
+          </div>
           <Score result={result} />
         </>
       }

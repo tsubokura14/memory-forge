@@ -33,8 +33,6 @@
   }
   [data-scene="result"] {
     --art-height: var(--scene-height-result);
-    /* 文字が真ん中にあるので、横長の絵でも上から暗くする */
-    --shade: linear-gradient(rgb(10 12 30 / 0.4) 78px, transparent 123px);
     --night: 8%;
   }
   [data-scene="small"] {
@@ -104,6 +102,22 @@
   }
 
   /*
+    結果の暗がり。文字が真ん中にあるので、横長の絵でも上から暗くする。
+    長い科目の名前が何行になっても文字の下まで届くように、絵ではなく見出し（result-view.tsx）の中に置き、見出しの下の端を基準にする。
+    top は、見出しの上の SceneNav の高さ
+  */
+  [data-scene-shade] {
+    --fade: 45px;
+
+    position: absolute;
+    inset: -56px 0 -39px;
+    background-image: linear-gradient(
+      rgb(10 12 30 / 0.4) calc(100% - var(--fade)),
+      transparent
+    );
+  }
+
+  /*
     解く準備は、スマホの幅で1画面に収める（縮むのは Topic の一覧だけ）。dvh なのは、スマホのブラウザのアドレスバーの出入りに合わせるため。
     min-height は、一覧を最小の高さまで縮めても収まらない低い画面で、ページを送れるようにするため
   */
@@ -125,6 +139,12 @@
     [data-scene="solve"],
     [data-scene="review"] {
       --overlap: var(--scene-overlap-shrink);
+      /* 低くなるときに、絵を元の位置に残す割合（0 なら紙と同じだけ上へ動き、1 なら動かない） */
+      --stay: 0.4;
+    }
+    /* 上へ動かすと、月が正解・不正解の数の後ろに来て読めなくなる */
+    [data-scene="solve"] {
+      --stay: 1;
     }
 
     /*
@@ -149,7 +169,7 @@
       /* 絵をゆっくり動かし、低くなっても、山だけでなく夕日や道が見えるようにする */
       transform: translateY(
         calc(
-          var(--scene-shrink, 0) * 0.4 *
+          var(--scene-shrink, 0) * var(--stay) *
             (var(--art-height) - var(--scene-height-min))
         )
       );
@@ -176,6 +196,12 @@
       --shade: linear-gradient(rgb(10 12 30 / 0.4) 70px, transparent 150px);
     }
 
+    [data-scene-shade] {
+      --fade: 120px;
+
+      bottom: -141px;
+    }
+
     /* z-index は、紙の中のプルダウンの一覧（z-10）より上にするため */
     [data-scene] > header {
       position: sticky;
@@ -192,6 +218,8 @@
     }
 
     [data-scene-edge] {
+      /* 結果の暗がり（data-scene-shade）が、紙の縁まで暗くしないように */
+      z-index: 1;
       inset: 0 0 0 auto;
       width: var(--overlap);
       height: auto;
@@ -210,8 +238,9 @@
     opacity: calc(4 * var(--scene-shrink, 0) - 2);
   }
 
-  /* 解く・ログインは、絵の上に読みにくい文字がないので暗くしない */
+  /* 解く・ログインは、絵の上に読みにくい文字がないので暗くしない。結果は data-scene-shade で暗くする */
   [data-scene="solve"],
+  [data-scene="result"],
   [data-scene="login"] {
     --shade: none;
   }

@@ -80,8 +80,6 @@
   --text-lg--line-height: 1.75rem;
   --text-xl: 1.5rem;
   --text-xl--line-height: 2rem;
-  --text-2xl: 1.75rem;
-  --text-2xl--line-height: 1;
   --text-3xl: 1.875rem;
   --text-3xl--line-height: 2.25rem;
   --text-display: 2.5rem;
@@ -100,10 +98,9 @@
   --container-md: 28rem;
   --container-page: 60rem;
 
-  /* sm は小さい部品、md はカードと帯、lg は紙 */
+  /* sm は小さい部品、md はカードと帯。紙の角は、絵に重なる長さ（--scene-overlap）と同じにする */
   --radius-sm: 8px;
   --radius-md: 16px;
-  --radius-lg: 28px;
 
   /* 浮かせて重ねるもの（プルダウンの中身、ダイアログ、メニュー）だけに使う */
   --shadow-popover: 0 4px 16px rgb(0 0 0 / 0.12);
@@ -136,7 +133,8 @@
   /* 画面の高さも低い（640px 未満）とき。1画面に収めるため */
   --scene-height-setup-short: 132px;
   --scene-height-solve: 130px;
-  --scene-height-result: 300px;
+  /* 幅が 392px より広いと、絵の幅に合わせて丸も大きくなるので、2行の見出しに重ならないように高くする */
+  --scene-height-result: max(300px, 147px + 39vw);
   --scene-height-small: 150px;
   --scene-height-login: 58svh;
   --scene-height-min: 88px;
