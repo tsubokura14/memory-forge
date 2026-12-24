@@ -131,7 +131,7 @@ export function ImportFlow() {
                 <Button
                   type="button"
                   variant="danger"
-                  className="py-1"
+                  size="banner"
                   onClick={phase.failed.retry}
                 >
                   もう一度取り込む

@@ -10,43 +10,50 @@
   --radius-*: initial;
   --shadow-*: initial;
 
-  /* 色の値は md-leaf に揃える。memory-forge だけのものは、差し色の江戸紫（accent）・炎の弁柄色（flame）・border-strong */
-  --color-bg: #fbf8f1;
-  --color-surface: #f2ede0;
-  --color-border: #e2dac7;
-  --color-border-strong: #c9c0ad;
-  --color-text: #2b2a26;
-  --color-muted: #77736a;
-  --color-accent: #6a4a8c;
+  /*
+    色は、下の :root の3つの色相（--hue-*）と、どのテーマでも同じ明るさ・濃さの式で書く（docs/design.md の「色は、3つの色相から作る」）。
+    緑・赤・黄は意味の色なので、色相によらず決まった値にする
+  */
+  --color-bg: oklch(0.987 0.007 var(--hue-base));
+  --color-surface: oklch(0.95 0.014 var(--hue-base));
+  --color-border: oklch(0.89 0.018 var(--hue-base));
+  --color-border-strong: oklch(0.76 0.035 var(--hue-base));
+  --color-text: oklch(0.28 0.045 var(--hue-base));
+  --color-muted: oklch(0.49 0.035 var(--hue-base));
+  /* 主な操作のボタン */
+  --color-accent: oklch(0.37 0.095 var(--hue-ink));
   --color-on-accent: #ffffff;
-  --color-success: #3f8a6a;
-  --color-danger: #b0453a;
-  --color-warning: #b07a1c;
+  /* 選んでいる行の地 */
+  --color-accent-soft: oklch(0.93 0.035 var(--hue-accent));
+  /* 身についた割合の線、選んだ丸、フォーカスの枠 */
+  --color-mark: oklch(0.62 0.14 var(--hue-accent));
+  /* 選んだ切り替えボタン、プルダウン、選択肢の記号の地 */
+  --color-pick: #ffffff;
+  --color-success: #226449;
+  --color-success-soft: #dcece0;
+  --color-danger: #a3382f;
+  --color-danger-soft: #f3dcd8;
+  --color-warning: #85560b;
+  --color-warning-soft: #f7e9cd;
   /* kinari-md のコールアウト（note・info）の中だけで使う。値は md-leaf と同じ */
   --color-info: #3d6ea8;
-  --color-flame: #b5562b;
-  --color-overlay: rgb(30 28 24 / 0.4);
-  /* -soft は元の色を地（bg）に混ぜて作る。割合は下の :root（ダークは [data-theme="dark"]） */
-  --color-accent-soft: color-mix(
-    in srgb,
-    var(--color-accent) var(--soft-accent),
-    var(--color-bg)
-  );
-  --color-success-soft: color-mix(
-    in srgb,
-    var(--color-success) var(--soft-success),
-    var(--color-bg)
-  );
-  --color-danger-soft: color-mix(
-    in srgb,
-    var(--color-danger) var(--soft-danger),
-    var(--color-bg)
-  );
-  --color-warning-soft: color-mix(
-    in srgb,
-    var(--color-warning) var(--soft-warning),
-    var(--color-bg)
-  );
+  --color-overlay: rgb(14 12 32 / 0.5);
+
+  /* 絵の上の文字・炎・数の色。絵はライトでもダークでも暗いので、テーマの明るさで変えない */
+  --color-scene-text: #ffffff;
+  --color-scene-flame: #ffcf7a;
+  --color-scene-flame-off: rgb(255 255 255 / 0.6);
+  --color-scene-correct: #b8f0d0;
+  --color-scene-wrong: #ffc4ba;
+  /* 結果の丸の中の文字 */
+  --color-scene-score: #2c2444;
+  /* スマホの画面のいちばん上の帯。CSS の外で使う（src/server/app-colors.ts） */
+  --color-scene-bar: #19173d;
+
+  /* アプリのアイコン（ホーム画面の地と線、タブの線）。CSS の外で使う（src/server/app-colors.ts） */
+  --color-icon-ground: #1d1c19;
+  --color-icon-line: #b9a0dc;
+  --color-icon-tab: #6a4a8c;
 
   /*
     書体は md-leaf と同じ並び。OS の書体を先に、端末にないとき（画面の画像を撮る Docker の中など）は
@@ -71,52 +78,90 @@
   --text-base--line-height: 1.75rem;
   --text-lg: 1.25rem;
   --text-lg--line-height: 1.75rem;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 2rem;
   --text-2xl: 1.75rem;
   --text-2xl--line-height: 1;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.25rem;
   --text-display: 2.5rem;
   --text-display--line-height: 1;
+  /* Home の連続日数 */
+  --text-streak: 4rem;
+  --text-streak--line-height: 1;
 
   --container-*: initial;
   --container-sm: 24rem;
   --container-md: 28rem;
-  --container-page: 72rem;
+  --container-page: 60rem;
 
-  --radius-sm: 2px;
-  --radius-md: 4px;
+  /* sm は小さい部品、md はカードと帯、lg は紙 */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
 
-  /* 浮かせて重ねるもの（プルダウンの中身、ダイアログ）だけに使う */
+  /* 浮かせて重ねるもの（プルダウンの中身、ダイアログ、メニュー）だけに使う */
   --shadow-popover: 0 4px 16px rgb(0 0 0 / 0.12);
 }
 
-/* -soft の割合。Tailwind の値ではないので @theme の外に置く */
+/* Tailwind の値ではないので @theme の外に置く */
 :root {
-  --soft-accent: 10%;
-  --soft-success: 12%;
-  --soft-danger: 12%;
-  --soft-warning: 14%;
+  /* テーマ「一晩の旅」の色相。base は紙・文字・枠、accent は身についた線と選んでいるもの、ink は主な操作 */
+  --hue-base: 305;
+  --hue-accent: 38;
+  --hue-ink: 295;
+
   /* kinari-md の本文の文字の大きさ。問題文・選択肢などの入れ物ごとに上書きする（src/styles/question-body.css） */
   --reading-size: var(--text-base);
+
+  /*
+    コードブロックは、ライトでも濃い地に明るい文字で出す。kinari-md/tokens.css の同じ名前の値を上書きする。
+    @theme に書くと、層（layer）に入って kinari-md の値に負けるので、ここに書く
+  */
+  --color-code-bg: oklch(0.27 0.05 var(--hue-base));
+  --color-code-text: #f1ecff;
+  --color-code-line: oklch(0.65 0.04 var(--hue-base));
+  --color-code-keyword: oklch(0.83 0.1 var(--hue-accent));
+  --color-code-string: #f6e3a1;
+  --color-code-comment: oklch(0.72 0.03 var(--hue-base));
+
+  /* 絵の高さ（スマホの幅）。min は、ホームと解く画面で、送ると低くなったときの高さ */
+  --scene-height-home: 281px;
+  --scene-height-setup: 184px;
+  --scene-height-solve: 130px;
+  --scene-height-result: 300px;
+  --scene-height-small: 150px;
+  --scene-height-login: 58svh;
+  --scene-height-min: 88px;
+  /* 絵の幅（640px 以上）。small は問題の管理・取り込み・設定 */
+  --scene-width: clamp(240px, 32vw, 440px);
+  --scene-width-small: clamp(200px, 22vw, 300px);
+  --scene-width-login: 58vw;
+  /* 紙が絵に重なる長さ。shrink は、送ると絵が低くなる画面のスマホの幅 */
+  --scene-overlap: 28px;
+  --scene-overlap-shrink: 21px;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --color-bg: #1d1c19;
-  --color-surface: #272520;
-  --color-border: #39362e;
-  --color-border-strong: #57534a;
-  --color-text: #e6e1d5;
-  --color-muted: #a19c8f;
-  --color-accent: #b9a0dc;
-  --color-on-accent: #1d1c19;
-  --color-success: #7fc4a4;
-  --color-danger: #e58a7f;
-  --color-warning: #e0b35e;
+  --color-bg: oklch(0.215 0.035 var(--hue-base));
+  --color-surface: oklch(0.285 0.045 var(--hue-base));
+  --color-border: oklch(0.37 0.045 var(--hue-base));
+  --color-border-strong: oklch(0.52 0.045 var(--hue-base));
+  --color-text: oklch(0.95 0.012 var(--hue-base));
+  --color-muted: oklch(0.76 0.035 var(--hue-base));
+  --color-accent: oklch(0.87 0.085 var(--hue-accent));
+  --color-on-accent: oklch(0.25 0.055 var(--hue-base));
+  --color-accent-soft: oklch(0.34 0.06 var(--hue-accent));
+  --color-mark: oklch(0.78 0.125 var(--hue-accent));
+  --color-pick: oklch(0.43 0.065 var(--hue-base));
+  --color-success: #8adbb0;
+  --color-success-soft: #234539;
+  --color-danger: #f79c8f;
+  --color-danger-soft: #4a2a30;
+  --color-warning: #edbd6a;
+  --color-warning-soft: #463720;
   --color-info: #86aee0;
-  --color-flame: #d98656;
-  --color-overlay: rgb(0 0 0 / 0.55);
-  --soft-accent: 14%;
-  --soft-success: 14%;
-  --soft-danger: 14%;
-  --soft-warning: 14%;
+  --color-code-bg: oklch(0.155 0.03 var(--hue-base));
 }

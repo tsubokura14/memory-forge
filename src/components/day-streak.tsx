@@ -2,7 +2,7 @@ import { Icon } from "@/components/icons";
 import type { DayStreak } from "@/server/streak/day-streak";
 
 // docs/ui.md の「連続日数」。Home の「続きから」のカードの右上の1行。
-// 今日答えていれば灯った炎と文字を flame で、まだなら線だけの炎と muted の文字で出す
+// 今日答えていれば灯った炎と文字を text で、まだなら線だけの炎と muted の文字で出す
 export function DayStreakLine({ streak }: { streak: DayStreak }) {
   const lit = streak.today === "done";
   const days = streak.days.toLocaleString("ja-JP");
@@ -13,7 +13,7 @@ export function DayStreakLine({ streak }: { streak: DayStreak }) {
   }[streak.today];
   return (
     <p
-      className={`flex items-center gap-1 text-xs ${lit ? "text-flame" : "text-muted"}`}
+      className={`flex items-center gap-1 text-xs ${lit ? "text-text" : "text-muted"}`}
     >
       <Icon name="flame" filled={lit} className="text-sm" />
       {text}

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Noto_Sans_JP, Noto_Serif_JP } from "next/font/google";
 import { BackGuardListener } from "@/components/back-guard";
 import { themeScript } from "@/components/theme";
@@ -36,8 +36,10 @@ export const metadata: Metadata = {
   },
 };
 
+// スマホの画面のいちばん上の帯の色。どの画面も上が暗い絵なので、テーマによらず1色にする（docs/design.md の「テーマ」）
+export const viewport: Viewport = { themeColor: readAppColors().bar };
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  const colors = readAppColors();
   return (
     <html
       lang="ja"
@@ -46,14 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: themeScript({
-              light: colors.light.bg,
-              dark: colors.dark.bg,
-            }),
-          }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: themeScript() }} />
       </head>
       <body className="bg-bg font-ui text-text">
         <BackGuardListener />

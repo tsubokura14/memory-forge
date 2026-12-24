@@ -1,9 +1,9 @@
 // text の横の余白は、320px の画面でも、テーマの3つが1行に収まる大きさ
 const WIDTHS = {
-  equal: "flex-1",
-  text: "flex-auto px-1.5 whitespace-nowrap sm:px-4",
+  equal: "flex-1 py-1.5",
+  text: "flex-auto px-1.5 py-2 whitespace-nowrap sm:px-4",
   "text-on-mobile":
-    "max-sm:flex-auto max-sm:px-1.5 max-sm:whitespace-nowrap sm:flex-1 short:py-1",
+    "py-1.5 max-sm:flex-auto max-sm:px-1.5 max-sm:whitespace-nowrap sm:flex-1 short:py-1",
 };
 
 // 少しの中から1つ選ぶもの（docs/ui.md の「選ぶもの」の、横に並べたボタン）。Setup の対象・順番・問題数と、Settings のテーマで使う。
@@ -37,7 +37,7 @@ export function Segmented<T>({
             role="radio"
             aria-checked={checked}
             onClick={() => onChange(option.value)}
-            className={`${WIDTHS[fit]} rounded-sm border py-1.5 text-sm ${checked ? "border-border bg-bg font-bold text-text" : "border-transparent text-muted"}`}
+            className={`${WIDTHS[fit]} rounded-sm text-sm ${checked ? "bg-pick font-bold text-text" : "text-muted"}`}
           >
             {option.label}
           </button>

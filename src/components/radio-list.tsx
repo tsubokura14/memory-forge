@@ -43,7 +43,7 @@ export function RadioList<T>({
             role="radio"
             aria-checked={checked}
             onClick={() => onChange(option.value)}
-            className={`flex shrink-0 items-center gap-3 border-border px-4 py-3 text-left text-sm not-first:border-t ${checked ? "bg-accent-soft" : "bg-bg hover:bg-surface"} ${fitScreen ? "short:py-2" : ""}`}
+            className={`flex shrink-0 items-center gap-3 border-border px-4 py-3 text-left text-sm -outline-offset-2 not-first:border-t ${checked ? "bg-accent-soft" : "bg-bg hover:bg-surface"} ${fitScreen ? "short:py-2" : ""}`}
           >
             <span
               aria-hidden

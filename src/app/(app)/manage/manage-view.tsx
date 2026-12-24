@@ -257,7 +257,11 @@ export function ManageView({
         ) : failed ? (
           <Banner
             action={
-              <Button variant="danger" onClick={() => select(failed)}>
+              <Button
+                variant="danger"
+                size="banner"
+                onClick={() => select(failed)}
+              >
                 もう一度読み込む
               </Button>
             }

@@ -1,9 +1,15 @@
 // CSS の外で使う色（決まりと前提は docs/design.md の「CSS の外で使う色も、トークンから取り出す」）
 
 export type AppColors = {
-  light: { bg: string; accent: string };
-  dark: { bg: string; accent: string };
+  // スマホの画面のいちばん上の帯
+  bar: string;
+  // ホーム画面から開いた直後の地と、Android の下の帯（ダークの紙の地）
+  launch: string;
+  // アプリのアイコン。ホーム画面の地と線、タブの線
+  icon: { ground: string; line: string; tab: string };
 };
+
+export type ThemeName = "light" | "dark";
 
 // 区切り（`@theme` など）のあとの、最初の { } の中身。トークンの区切りは入れ子の { } を持たない
 function block(css: string, selector: string): string {
@@ -14,25 +20,68 @@ function block(css: string, selector: string): string {
   return css.slice(open + 1, close);
 }
 
-function value(body: string, name: string, selector: string): string {
-  const match = new RegExp(`(?:^|[\\s;])${name}:\\s*([^;]+);`).exec(body);
-  if (!match) throw new Error(`tokens.css の ${selector} に ${name} がない`);
-  return match[1].trim();
+function value(body: string, name: string): string | undefined {
+  return new RegExp(`(?:^|[\\s;])${name}:\\s*([^;]+);`).exec(body)?.[1].trim();
 }
 
-function pick(css: string, selector: string) {
-  const body = block(css, selector);
-  return {
-    bg: value(body, "--color-bg", selector),
-    accent: value(body, "--color-accent", selector),
-  };
+// oklch を sRGB の16進の色にする（式は CSS Color 4）。sRGB で出せない色は、成分ごとに端の値で止める
+function oklchToHex(lightness: number, chroma: number, hue: number): string {
+  const angle = (hue * Math.PI) / 180;
+  const a = chroma * Math.cos(angle);
+  const b = chroma * Math.sin(angle);
+  const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const linear = [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ];
+  const hex = linear.map((c) => {
+    const srgb = c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
+    const byte = Math.round(Math.min(Math.max(srgb, 0), 1) * 255);
+    return byte.toString(16).padStart(2, "0");
+  });
+  return `#${hex.join("")}`;
 }
 
-// tokens.css の文字から取り出す。見つからなければ、違う色のまま出さないように例外を投げてビルドを止める
+// トークンの色（--color- のあとの名前で選ぶ）を、16進の色で返す。
+// 色相の変数を使う oklch も16進に直すのは、マニフェストとアイコンを描く仕組み（next/og）が、oklch を読めるとは限らないため。
+// 見つからない・読めない値なら、違う色のまま出さないように例外を投げて、ビルドを止める
+export function tokenColor(
+  css: string,
+  theme: ThemeName,
+  name: string,
+): string {
+  // コメントの中の文字を、区切りや値と取り違えない
+  const source = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const root = block(source, ":root");
+  const dark = block(source, '[data-theme="dark"]');
+  const raw =
+    (theme === "dark" ? value(dark, `--color-${name}`) : undefined) ??
+    value(block(source, "@theme"), `--color-${name}`) ??
+    value(root, `--color-${name}`);
+  if (!raw) throw new Error(`tokens.css に --color-${name} がない`);
+  if (/^#[0-9a-f]{6}$/i.test(raw)) return raw.toLowerCase();
+
+  const oklch = /^oklch\(([\d.]+) ([\d.]+) var\((--hue-[a-z]+)\)\)$/.exec(raw);
+  const hue = oklch && value(root, oklch[3]);
+  if (!oklch || !hue) {
+    throw new Error(`tokens.css の --color-${name} の値（${raw}）を読めない`);
+  }
+  return oklchToHex(Number(oklch[1]), Number(oklch[2]), Number(hue));
+}
+
+// next.config.ts が、ビルドのときに tokens.css の文字から取り出す
 export function extractAppColors(css: string): AppColors {
   return {
-    light: pick(css, "@theme"),
-    dark: pick(css, '[data-theme="dark"]'),
+    bar: tokenColor(css, "light", "scene-bar"),
+    launch: tokenColor(css, "dark", "bg"),
+    icon: {
+      ground: tokenColor(css, "light", "icon-ground"),
+      line: tokenColor(css, "light", "icon-line"),
+      tab: tokenColor(css, "light", "icon-tab"),
+    },
   };
 }
 

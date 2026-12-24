@@ -12,10 +12,13 @@ const TEXT_ON: Record<string, string[]> = {
   bg: ["text", "muted", "accent", "success", "danger", "warning", "info"],
   surface: ["text", "muted", "success", "danger", "warning"],
   "accent-soft": ["text", "muted", "warning"],
-  pick: ["text", "muted"],
+  // muted はダークで足りないので、pick の上の文字には使わない
+  pick: ["text"],
   accent: ["on-accent"],
-  // 削除のボタン
+  // 削除のボタンと、選択肢の選んだ記号
   danger: ["on-accent"],
+  success: ["on-accent"],
+  text: ["bg"],
   "success-soft": ["text", "success"],
   "danger-soft": ["text", "danger"],
   "warning-soft": ["text", "muted", "warning"],

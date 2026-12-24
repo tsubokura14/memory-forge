@@ -169,6 +169,7 @@ export function SetupForm({
               action={
                 <Button
                   variant="danger"
+                  size="banner"
                   className="max-sm:shrink-0"
                   onClick={onStart}
                 >

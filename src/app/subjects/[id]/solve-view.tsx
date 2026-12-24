@@ -288,7 +288,12 @@ function SaveErrorBanner({
   return (
     <Banner
       action={
-        <Button variant="danger" disabled={disabled} onClick={onRetry}>
+        <Button
+          variant="danger"
+          size="banner"
+          disabled={disabled}
+          onClick={onRetry}
+        >
           もう一度保存する
         </Button>
       }
