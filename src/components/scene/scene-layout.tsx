@@ -31,7 +31,7 @@ export function SceneLayout({
   // solve だけ。絵の道の上のしるしと月
   trail?: SolveTrail;
   // 絵の上に重ねるもの。低くなっても画面の上に残すものは sticky top-0 で囲む。
-  // data-shrink="out" は低くなるときに早めに消え、"in" は低くなりきるころに出る
+  // data-shrink="out" は低くなるときに早めに消え、"in" は入れ替わりに出る（scene.css）
   header?: React.ReactNode;
   // 紙の中身
   children: React.ReactNode;

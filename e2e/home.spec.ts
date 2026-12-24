@@ -285,6 +285,10 @@ test.describe("ログインした状態を保存したもので開く", () => {
     await expectSceneHeight(page, 281);
     await expect(smallStreak(page)).toHaveCSS("opacity", "0");
 
+    // 送れる長さが、低くなりきるまで（193px）に少し足りなくても、小さいほうが読める
+    await scrollTo(page, 145);
+    await expect(smallStreak(page)).toHaveCSS("opacity", "1");
+
     await scrollTo(page, 400);
     await expectSceneHeight(page, 88);
     await expect(fadingStreak(page)).toHaveCSS("opacity", "0");

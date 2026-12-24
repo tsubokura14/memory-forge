@@ -199,12 +199,15 @@
     }
   }
 
-  /* 絵の上のもの。out は低くなるときに早めに消え、in は低くなりきるころに出る。広い幅では --scene-shrink が 0 のまま */
+  /*
+    絵の上のもの。out は半分低くなるまでに消え、in はそこから出はじめて 0.75 で出そろう。広い幅では --scene-shrink が 0 のまま。
+    in を低くなりきるころまで遅らせないのは、送れる長さが少し足りずに途中で止まる画面で、どちらも見えなくなるため
+  */
   [data-shrink="out"] {
     opacity: calc(1 - 2 * var(--scene-shrink, 0));
   }
   [data-shrink="in"] {
-    opacity: calc(5 * var(--scene-shrink, 0) - 4);
+    opacity: calc(4 * var(--scene-shrink, 0) - 2);
   }
 
   /* 解く・ログインは、絵の上に読みにくい文字がないので暗くしない */
