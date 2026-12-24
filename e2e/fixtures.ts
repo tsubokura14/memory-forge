@@ -11,7 +11,7 @@ export const test = base.extend({
   },
 });
 
-// ページを y まで送っても、上のバーが画面のいちばん上に残っていることを確かめる
+// ページを y まで送っても、絵が画面のいちばん上に残っていることを確かめる
 export async function expectBarStays(page: Page, y: number) {
   await page.evaluate((top) => window.scrollTo(0, top), y);
   // 送れるだけの長さがないと、残っているかがわからない

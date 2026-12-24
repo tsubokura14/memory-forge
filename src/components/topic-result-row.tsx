@@ -5,19 +5,17 @@ import type { TopicResult } from "@/server/solve/result";
 export function TopicResultRow({ topic }: { topic: TopicResult }) {
   const width = (n: number) => `${(n / topic.total) * 100}%`;
   return (
-    <li className="flex items-center gap-4 px-4 py-3">
-      <span className="w-24 shrink-0 truncate text-base sm:w-48">
-        {topic.name}
-      </span>
+    <li className="flex items-center gap-2 py-3 text-sm">
+      <span className="w-30 shrink-0 truncate sm:w-50">{topic.name}</span>
       <span
         aria-hidden
-        className="flex h-1 flex-1 overflow-hidden rounded-sm bg-border"
+        className="flex h-1.5 flex-1 overflow-hidden rounded-full bg-border"
       >
         <span className="bg-success" style={{ width: width(topic.correct) }} />
         <span className="bg-warning" style={{ width: width(topic.slipped) }} />
         <span className="bg-danger" style={{ width: width(topic.wrong) }} />
       </span>
-      <span className="w-10 shrink-0 text-right text-sm tabular-nums">
+      <span className="w-10 shrink-0 text-right tabular-nums">
         {topic.correct}/{topic.total}
       </span>
     </li>

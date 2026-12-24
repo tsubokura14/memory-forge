@@ -108,10 +108,6 @@ test("result-default：解き終わりの結果。絵の丸に得点を出し、
   ]);
   await expect(button(page, "間違えた問題を解き直す")).toBeVisible();
   await expect(button(page, "もう一度解く")).toHaveCount(0);
-  // 「←」は置かず、メニューだけを出す
-  await expect(page.getByRole("banner").getByRole("link")).toHaveCount(0);
-  await openMenu(page);
-  await page.keyboard.press("Escape");
   await expectFullPage(page, "result-default.png");
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -125,6 +121,10 @@ test("result-default：解き終わりの結果。絵の丸に得点を出し、
   await scrollTo(page, 320);
   await expectScrollY(page, 320);
   await expect(page.getByRole("banner")).not.toBeInViewport();
+
+  // 「←」は置かず、メニューだけを出す
+  await expect(page.getByRole("banner").getByRole("link")).toHaveCount(0);
+  await openMenu(page);
 });
 
 test("長い科目の名前は、スマホの幅では2行までで切り、広い幅では全部出す", async ({
@@ -220,6 +220,8 @@ test("result-many：間違えた問題が多いと、一覧の行が続く", asy
   await expect(missedRows(page)).toHaveCount(20);
   await expect(score(page)).toHaveText("0 / 20問 正解");
   await expectScoreInDisc(page);
+  // 最後に押したところに指が残り、一覧の行に地が付くので、外してから撮る
+  await page.mouse.move(0, 0);
   await expectFullPage(page, "result-many.png");
 });
 

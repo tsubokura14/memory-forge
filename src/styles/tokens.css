@@ -89,6 +89,11 @@
   /* Home の連続日数 */
   --text-streak: 4rem;
   --text-streak--line-height: 1;
+  /* 結果の丸の中の数と、その下の文字。絵の幅を基準にする（丸も同じ）。label は、狭い絵でも読めるように 10px で止める */
+  --text-score: 11.8cqw;
+  --text-score--line-height: 1;
+  --text-score-label: max(3.1cqw, 10px);
+  --text-score-label--line-height: 1.2;
 
   --container-*: initial;
   --container-sm: 24rem;

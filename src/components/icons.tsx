@@ -20,7 +20,7 @@
 */
 import type { ReactNode } from "react";
 
-// ロゴの hammer。アプリのアイコンの画像（src/components/app-icon.tsx）も同じ形で描くので、パスの文字で持つ
+// アプリのアイコンの画像（src/components/app-icon.tsx）の hammer。Icon の外で描くので、パスの文字で持つ
 export const HAMMER_PATHS = [
   "m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9",
   "m18 15 4-4",
@@ -110,13 +110,6 @@ const SHAPES = {
   ),
   flame: (
     <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
-  ),
-  hammer: (
-    <>
-      {HAMMER_PATHS.map((d) => (
-        <path key={d} d={d} />
-      ))}
-    </>
   ),
 } satisfies Record<string, ReactNode>;
 
