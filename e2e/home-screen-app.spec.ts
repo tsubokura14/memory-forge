@@ -125,7 +125,7 @@ test.describe("ログインしているとき", () => {
   test("Home だけ引っ張って更新でき、アプリの中のリンクで行き来しても、今いる画面に合わせて変わる", async ({
     page,
   }) => {
-    const home = page.getByRole("link", { name: "memory-forge" });
+    const home = page.getByRole("link", { name: "ホームへ戻る" });
     await page.goto("/");
     await expectOverscroll(page, "auto", "auto");
 

@@ -50,7 +50,7 @@ test.describe("Settings で選ぶ", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await expect(themeColor(page)).toHaveAttribute("content", colors.bar);
 
-    await page.getByRole("link", { name: "memory-forge" }).click();
+    await page.getByRole("link", { name: "ホームへ戻る" }).click();
     await expect(page).toHaveURL("/");
     await expect(themeColor(page)).toHaveCount(1);
     await expect(themeColor(page)).toHaveAttribute("content", colors.bar);
