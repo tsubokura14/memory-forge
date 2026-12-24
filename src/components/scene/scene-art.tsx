@@ -87,7 +87,7 @@ function Trail({ marks, moon }: SolveTrail) {
       </svg>
       {marks.map(({ index, kind, x, y }) =>
         kind === "correct" ? (
-          <div key={index}>
+          <div key={index} data-testid="trail-mark" data-kind={kind}>
             <Halo x={x} y={y} {...TRAIL.correctHalo} />
             <svg
               viewBox="-1 -1 2 2"
@@ -95,7 +95,7 @@ function Trail({ marks, moon }: SolveTrail) {
               style={place(x, y, TRAIL.correct.r)}
             >
               <path
-                d="M0-1Q.13-.13 1 0 .13.13 0 1-.13.13-1 0-.13-.13 0-1Z"
+                d="M0-1Q.1-.1 1 0 .1.1 0 1-.1.1-1 0-.1-.1 0-1Z"
                 fill={TRAIL.correct.color}
                 stroke={TRAIL.correct.color}
                 strokeWidth="0.2"
@@ -106,6 +106,8 @@ function Trail({ marks, moon }: SolveTrail) {
         ) : (
           <svg
             key={index}
+            data-testid="trail-mark"
+            data-kind={kind}
             viewBox="-5 -5 10 10"
             style={place(x, y, (TRAIL.incorrect.r * 5) / 4)}
           >
@@ -119,7 +121,7 @@ function Trail({ marks, moon }: SolveTrail) {
         ),
       )}
       <Halo {...moon} {...TRAIL.moonHalo} />
-      <Disc {...moon} {...TRAIL.moon} />
+      <Disc {...moon} {...TRAIL.moon} testId="trail-moon" />
     </>
   );
 }
@@ -129,11 +131,24 @@ const ROAD_PATH = `M${Array.from({ length: 41 }, (_, i) => {
   return `${x.toFixed(4)} ${y.toFixed(4)}`;
 }).join("L")}`;
 
-type DiscProps = { x: number; y: number; r: number; color: string };
+type DiscProps = {
+  x: number;
+  y: number;
+  r: number;
+  color: string;
+};
 
-function Disc({ x, y, r, color, opacity }: DiscProps & { opacity?: number }) {
+function Disc({
+  x,
+  y,
+  r,
+  color,
+  opacity,
+  testId,
+}: DiscProps & { opacity?: number; testId?: string }) {
   return (
     <div
+      data-testid={testId}
       className="rounded-full"
       style={{ ...place(x, y, r), backgroundColor: color, opacity }}
     />

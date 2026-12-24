@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { useBackGuard } from "@/components/back-guard";
-import { Icon } from "@/components/icons";
+import { SceneLayout } from "@/components/scene/scene-layout";
+import { ReviewNav } from "@/components/scene/solve-nav";
 import type { MissedQuestion } from "@/server/solve/result";
 import {
+  BottomBar,
   Explanation,
   QuestionBody,
   QuestionMeta,
@@ -25,20 +27,8 @@ export function ReviewView({
   const { question, selected, answer, explanationHtml } = missed.review;
   useBackGuard(true, onBack);
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-20 border-b border-border bg-bg">
-        <div className="mx-auto flex max-w-page items-center px-4 py-2">
-          <button
-            type="button"
-            onClick={onBack}
-            className="flex items-center gap-1 text-sm text-muted"
-          >
-            <Icon name="arrow-left" className="text-base" />
-            結果に戻る
-          </button>
-        </div>
-      </header>
-      <main className="mx-auto flex w-full max-w-page flex-1 flex-col gap-4 px-4 pt-5 pb-8">
+    <SceneLayout scene="review" header={<ReviewNav onBack={onBack} />}>
+      <div className="flex flex-col gap-4 pt-7 pb-8 sm:pt-9">
         <QuestionMeta question={question} />
         {view === "explanation" ? (
           <Explanation html={explanationHtml} />
@@ -50,12 +40,10 @@ export function ReviewView({
             disabled
           />
         )}
-      </main>
-      <div className="sticky bottom-0 border-t border-border bg-bg">
-        <div className="mx-auto max-w-page px-4 py-3">
-          <ViewToggle view={view} onChange={setView} />
-        </div>
       </div>
-    </div>
+      <BottomBar>
+        <ViewToggle view={view} onChange={setView} />
+      </BottomBar>
+    </SceneLayout>
   );
 }

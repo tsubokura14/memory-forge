@@ -2,7 +2,6 @@
 
 import { unstable_rethrow, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useState } from "react";
-import { SolveBar } from "@/components/solve-bar";
 import { startNotice, topicStats } from "@/server/solve/pick";
 import {
   type MissedQuestion,
@@ -17,13 +16,13 @@ import { SetupScreen } from "./main";
 import { ResultView } from "./result-view";
 import { ReviewView } from "./review-view";
 import { type Choices, SetupForm } from "./setup-form";
-import { SolveSkeleton, SolveView } from "./solve-view";
+import { SolveLoading, SolveView } from "./solve-view";
 
 // Setup・Solve・Result を、ブラウザの中の状態だけで切り替える（docs/design.md の「解く画面の状態」）
 type Phase =
   // failed は、start で問題を読めなかったあと
   | { kind: "setup"; failed: boolean }
-  // expected は、start に添えた数（読み込み中の上のバーに出す）
+  // expected は、start に添えた数（読み込み中の絵の月の位置に使う）
   | { kind: "loading"; expected: number }
   | { kind: "solving"; questions: SolveQuestion[] }
   // missed は Result の「間違えた問題」。見直しから戻っても同じ Result を出すため、review にも持ったままにする。
@@ -142,18 +141,7 @@ export function Study({
     );
   }
   if (phase.kind === "loading") {
-    return (
-      <>
-        <SolveBar
-          correct={0}
-          wrong={0}
-          answered={0}
-          current={1}
-          total={phase.expected}
-        />
-        <SolveSkeleton />
-      </>
-    );
+    return <SolveLoading total={phase.expected} />;
   }
   if (phase.kind === "review") {
     const { result, missed } = phase;

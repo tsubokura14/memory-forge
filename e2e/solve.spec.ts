@@ -577,12 +577,15 @@ test("やめるの確かめは、外側を押すと閉じて後ろの選択肢�
   const dialog = page.getByRole("dialog");
   await choice(page, "C").scrollIntoViewIfNeeded();
   const behind = (await choice(page, "C").boundingBox())!;
-  // ダイアログの左の外で、選択肢 C の上
-  const outside = { x: behind.x + 20, y: behind.y + behind.height / 2 };
+  // ダイアログの右の外で、選択肢 C の上
+  const outside = {
+    x: behind.x + behind.width - 20,
+    y: behind.y + behind.height / 2,
+  };
   await page.getByRole("button", { name: "やめる" }).click();
   await expect(dialog).toBeVisible();
   const box = (await dialog.boundingBox())!;
-  expect(outside.x).toBeLessThan(box.x);
+  expect(outside.x).toBeGreaterThan(box.x + box.width);
   // 部品の上ではない、ダイアログの内側の余白
   const inside = { x: box.x + 8, y: box.y + 8 };
 

@@ -113,6 +113,16 @@ export function ViewToggle({
   );
 }
 
+// 画面の下に固定する操作。fixed でなく sticky にして、問題が長いときも、最後の選択肢が下に隠れないようにする。
+// 左右は、下を通る選択肢のフォーカスの枠まで隠す
+export function BottomBar({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="sticky bottom-0 -mx-3 mt-auto flex gap-2 bg-bg px-3 pt-3 pb-5">
+      {children}
+    </div>
+  );
+}
+
 // 答えたあとの選択肢の見え方
 function markOf(
   letter: string,
