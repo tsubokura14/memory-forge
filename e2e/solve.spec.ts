@@ -429,9 +429,7 @@ async function reloadSetup(page: Page) {
 test("旗は押した時点で保存し、読み込み直した Setup の数に出る。外して読み込み直すと出ない", async ({
   page,
 }) => {
-  const excluded = page
-    .getByRole("main")
-    .getByText("問は不備があるので出しません");
+  const excluded = page.getByRole("main").getByText("不備は出題なし");
   await startDecorators(page);
   await flag(page);
   await unflag(page);

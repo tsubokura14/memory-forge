@@ -2,7 +2,6 @@
 
 import { unstable_rethrow, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useState } from "react";
-import { PageHeader } from "@/components/page-header";
 import { SolveBar } from "@/components/solve-bar";
 import { startNotice, topicStats } from "@/server/solve/pick";
 import {
@@ -14,7 +13,7 @@ import {
 import type { Setup } from "@/server/solve/setup";
 import type { SolveQuestion } from "@/server/solve/start";
 import { retryAction, startSessionAction } from "./actions";
-import { KICKER, SetupScreen } from "./main";
+import { SetupScreen } from "./main";
 import { ResultView } from "./result-view";
 import { ReviewView } from "./review-view";
 import { type Choices, SetupForm } from "./setup-form";
@@ -131,8 +130,7 @@ export function Study({
 
   if (phase.kind === "setup") {
     return (
-      <SetupScreen>
-        <PageHeader kicker={KICKER} title={setup.name} />
+      <SetupScreen title={setup.name}>
         <SetupForm
           setup={setup}
           choices={choices}

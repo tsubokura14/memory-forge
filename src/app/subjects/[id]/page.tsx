@@ -3,13 +3,12 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Banner } from "@/components/banner";
 import { LoadingRows } from "@/components/loading-rows";
-import { PageHeader } from "@/components/page-header";
 import { RetryButton } from "@/components/retry-button";
 import { getSetup, type Setup } from "@/server/solve/setup";
-import { KICKER, SetupScreen } from "./main";
+import { SetupScreen } from "./main";
 import { Study } from "./study";
 
-// Setup と Solve。Setup の上のバーは、main.tsx の SetupScreen が出す（docs/design.md の「解く画面の状態」）
+// 解く準備・解く・結果（docs/design.md の「解く画面の状態」）
 export default function SubjectPage({ params }: PageProps<"/subjects/[id]">) {
   return (
     <Suspense fallback={<SetupSkeleton />}>
@@ -31,7 +30,6 @@ async function SetupLoader({ params }: { params: Promise<{ id: string }> }) {
   } catch {
     return (
       <SetupScreen>
-        <PageHeader kicker={KICKER} />
         <Banner action={<RetryButton />}>科目を読み込めませんでした。</Banner>
       </SetupScreen>
     );
@@ -41,16 +39,14 @@ async function SetupLoader({ params }: { params: Promise<{ id: string }> }) {
   return <Study subjectId={subjectId} setup={setup} />;
 }
 
-// docs/ui.md の「読み込み中」。Subject の名前と、Topic の行の形の枠を6つ点滅させる
+// 科目の名前と、Topic の行の形の枠を6つ点滅させる
 function SetupSkeleton() {
   return (
-    <SetupScreen>
-      <PageHeader
-        kicker={KICKER}
-        title={
-          <span className="block h-7 w-32 animate-pulse rounded-sm bg-surface" />
-        }
-      />
+    <SetupScreen
+      title={
+        <span className="block h-9 w-32 animate-pulse rounded-sm bg-scene-text/25 short:h-8" />
+      }
+    >
       <LoadingRows testId="setup-loading" count={6} />
     </SetupScreen>
   );

@@ -128,6 +128,8 @@
   /* 絵の高さ（スマホの幅）。min は、ホームと解く画面で、送ると低くなったときの高さ */
   --scene-height-home: 281px;
   --scene-height-setup: 184px;
+  /* 画面の高さも低い（640px 未満）とき。1画面に収めるため */
+  --scene-height-setup-short: 132px;
   --scene-height-solve: 130px;
   --scene-height-result: 300px;
   --scene-height-small: 150px;

@@ -103,6 +103,22 @@
     background-color: rgb(8 10 24 / var(--night));
   }
 
+  /*
+    解く準備は、スマホの幅で1画面に収める（縮むのは Topic の一覧だけ）。dvh なのは、スマホのブラウザのアドレスバーの出入りに合わせるため。
+    min-height は、一覧を最小の高さまで縮めても収まらない低い画面で、ページを送れるようにするため
+  */
+  @media (width < 40rem) {
+    [data-scene="setup"] {
+      height: 100dvh;
+      min-height: max-content;
+    }
+  }
+  @media (width < 40rem) and (height < 40rem) {
+    [data-scene="setup"] {
+      --art-height: var(--scene-height-setup-short);
+    }
+  }
+
   @media (width < 40rem) {
     /* 送ると絵が低くなる画面 */
     [data-scene="home"],

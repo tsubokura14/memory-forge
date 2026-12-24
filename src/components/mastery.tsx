@@ -1,45 +1,65 @@
 import { Icon } from "@/components/icons";
 import type { Mastery } from "@/server/mastery/mastery";
 
-// docs/ui.md の「今の身についている具合」の、名前の下に出す線と数。
-// 線は border の地に、最後に正解した問題（accent）・最後に間違えた問題（border-strong）を全体に対する割合の幅で左から塗り、残りがまだ解いていない問題になる。
-// 下の数は色を付けず muted の文字だけにする（差し色を accent の1色に絞るため。docs/ui.md の「色の使い分け」）
-export function MasteryBar({
+// 今の身についている具合の印。最後に正解した問題・最後に間違えた問題・まだ解いていない問題を、MasteryLine の線と同じ色の丸で表す
+const DOTS = {
+  correct: { label: "正解", dot: "bg-mark" },
+  wrong: { label: "不正解", dot: "bg-border-strong" },
+  new: { label: "まだ", dot: "border border-muted" },
+};
+const KINDS = ["correct", "wrong", "new"] as const;
+
+function Dot({ kind }: { kind: keyof typeof DOTS }) {
+  return (
+    <span
+      aria-hidden
+      className={`size-2 shrink-0 rounded-full ${DOTS[kind].dot}`}
+    />
+  );
+}
+
+// 一覧の見出しの行に1回だけ出す、印の意味。flagged は、不備のある問題があるときに、旗の意味も出す
+export function MasteryLegend({ flagged }: { flagged: boolean }) {
+  return (
+    <p className="flex flex-wrap justify-end gap-x-2.5 text-xs text-muted">
+      {KINDS.map((kind) => (
+        <span key={kind} className="flex items-center gap-1.5">
+          <Dot kind={kind} />
+          {DOTS[kind].label}
+        </span>
+      ))}
+      {flagged && (
+        <span className="flex items-center gap-1 text-warning">
+          <Icon name="flag" />
+          不備は出題なし
+        </span>
+      )}
+    </p>
+  );
+}
+
+// 行に出す、印と数だけのもの。何の数かは、見出しの行の MasteryLegend と、読み上げの名前で伝える
+export function MasteryCounts({
   mastery,
-  flagged = 0,
+  flagged,
 }: {
   mastery: Mastery;
-  flagged?: number;
+  flagged: number;
 }) {
-  const all = mastery.correct + mastery.wrong + mastery.new;
-  // 全部に印が付いて数える問題がないときは塗らず、全部 border の線にする
-  const width = (n: number) => `${all === 0 ? 0 : (n / all) * 100}%`;
   return (
-    <span className="flex flex-col gap-1">
-      <span
-        aria-hidden
-        className="flex h-1 overflow-hidden rounded-sm bg-border"
-      >
-        <span className="bg-accent" style={{ width: width(mastery.correct) }} />
-        <span
-          className="bg-border-strong"
-          style={{ width: width(mastery.wrong) }}
-        />
-      </span>
-      <span className="text-xs text-muted tabular-nums">
-        正解 {mastery.correct} · 不正解 {mastery.wrong} · まだ {mastery.new}
-        {flagged > 0 && (
-          <>
-            {" "}
-            · {/* 折り返しても、flag の印と数は分けない */}
-            {/* 印は文字より大きいので、下にそろえて行の高さを増やさない */}
-            <span className="inline-flex items-center gap-0.5 align-bottom whitespace-nowrap text-warning">
-              <Icon name="flag" className="text-sm leading-none" />
-              {flagged}
-            </span>
-          </>
-        )}
-      </span>
+    <span className="flex flex-wrap gap-x-4 text-xs text-muted tabular-nums">
+      {KINDS.map((kind) => (
+        <span key={kind} className="flex items-center gap-1.5">
+          <Dot kind={kind} />
+          <span className="sr-only">{DOTS[kind].label}</span> {mastery[kind]}
+        </span>
+      ))}
+      {flagged > 0 && (
+        <span className="flex items-center gap-1.5 text-warning">
+          <Icon name="flag" />
+          <span className="sr-only">不備</span> {flagged}
+        </span>
+      )}
     </span>
   );
 }
