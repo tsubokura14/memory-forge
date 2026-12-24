@@ -14,7 +14,7 @@ import { ManageView, QuestionsSkeleton } from "./manage-view";
 export default function ManagePage() {
   return (
     <SmallScene title="問題の管理" back={{ href: "/", label: "ホームへ戻る" }}>
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-5">
         <Suspense
           fallback={
             <>
