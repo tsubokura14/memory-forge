@@ -2,7 +2,9 @@ import type { Locator, Page } from "@playwright/test";
 import {
   expect,
   expectBarStays,
+  expectFullPage,
   expectSceneHeight,
+  expectScrollY,
   menuButton,
   scrollTo,
   scrollToTop,
@@ -165,7 +167,7 @@ test("solve-review：間違えた問題の行を押すと、答えたあとの�
   await expect(page.getByRole("button", { name: /^次の問題へ/ })).toHaveCount(
     0,
   );
-  await expect(page).toHaveScreenshot("solve-review.png", { fullPage: true });
+  await expectFullPage(page, "solve-review.png");
 
   await button(page, "解説を見る").click();
   await expect(
@@ -177,6 +179,27 @@ test("solve-review：間違えた問題の行を押すと、答えたあとの�
   await expect(page.getByText("解き終わりました")).toBeVisible();
   await expect(missedRows(page)).toHaveCount(2);
   expect(await countAnswers()).toBe(before);
+});
+
+test("見直しでも、「解説を見る」と「問題に戻る」を切り替えると、それぞれの読んでいた場所に戻る。解説は一番上から出す", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 400 });
+  await openSetup(page, [decorators[3]]);
+  await start(page).click();
+  await answer(page, "A");
+  await next(page);
+  await missedRows(page).first().click();
+  await expect(button(page, "結果に戻る")).toBeVisible();
+  await expectScrollY(page, 0);
+  await scrollTo(page, 200);
+  await button(page, "解説を見る").click();
+  await expectScrollY(page, 0);
+  await scrollTo(page, 120);
+  await button(page, "問題に戻る").click();
+  await expectScrollY(page, 200);
+  await button(page, "解説を見る").click();
+  await expectScrollY(page, 120);
 });
 
 // スマホの幅では、送ると絵が低くなって bar（絵の上のもの）が残り、戻すと元の高さになる。広い幅では絵が動かない
@@ -288,9 +311,7 @@ test("solve-review-unselected：選ばずに答え合わせした問題の見直
   await expect(page.getByText("不正解。答えは A, B")).toBeVisible();
   await expect(choice(page, "A")).toHaveAccessibleName(/ 正解$/);
   await expect(choice(page, "C")).toHaveAccessibleName(/速くなる。$/);
-  await expect(page).toHaveScreenshot("solve-review-unselected.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "solve-review-unselected.png");
 });
 
 test("solve-retry：「間違えた問題を解き直す」で、一覧の問題だけを同じ順に解き、記録し、その回の Result でまた解き直せる。全部正解すると「もう一度解く」で選び方の残った Setup に戻る", async ({
@@ -303,7 +324,7 @@ test("solve-retry：「間違えた問題を解き直す」で、一覧の問題
   await button(page, "間違えた問題を解き直す").click();
   await expect(page.getByText("1 / 2", { exact: true })).toBeVisible();
   await expect(page.getByText("k3f9a2", { exact: true })).toBeVisible();
-  await expect(page).toHaveScreenshot("solve-retry.png", { fullPage: true });
+  await expectFullPage(page, "solve-retry.png");
 
   // k3f9a2 は正解し、p81xq0 はまた何も選ばずに答え合わせする
   await answer(page, "B");

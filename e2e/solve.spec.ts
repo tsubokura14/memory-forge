@@ -1,5 +1,13 @@
 import type { Page } from "@playwright/test";
-import { expect, isServerAction, scrollToTop, test } from "./fixtures";
+import {
+  expect,
+  expectFullPage,
+  expectScrollY,
+  isServerAction,
+  pressBack,
+  scrollTo,
+  test,
+} from "./fixtures";
 import { countAnswers, testQuestion } from "./questions";
 import {
   answer,
@@ -46,7 +54,14 @@ test("答えるたびに数と番号が進み、正解・不正解の帯と、�
   await expect(page.getByLabel("正解の数", { exact: true })).toHaveText("2");
   await expect(page.getByLabel("不正解の数", { exact: true })).toHaveText("1");
   await choice(page, "B").click();
-  await expect(page).toHaveScreenshot("solve-question.png", { fullPage: true });
+  await expectFullPage(page, "solve-question.png");
+  // 送って絵が低くなったところ
+  const desktop = page.viewportSize()!;
+  await page.setViewportSize({ width: 390, height: 640 });
+  await scrollTo(page, 160);
+  await expectScrollY(page, 160);
+  await expect(page).toHaveScreenshot("solve-question-scrolled-mobile.png");
+  await page.setViewportSize(desktop);
 
   // 単一選択で選び直してから答える
   await choice(page, "A").click();
@@ -56,7 +71,10 @@ test("答えるたびに数と番号が進み、正解・不正解の帯と、�
   await expect(page.getByText("missed")).toHaveCount(0);
   await expect(choice(page, "A")).toHaveAccessibleName(/選んだ答え・不正解$/);
   await expect(choice(page, "B")).toHaveAccessibleName(/ 正解$/);
-  await expect(page).toHaveScreenshot("solve-answered.png", { fullPage: true });
+  await expectFullPage(page, "solve-answered.png");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectFullPage(page, "solve-answered-mobile.png");
+  await page.setViewportSize(desktop);
 
   await button(page, "解説を見る").click();
   await expect(page.getByText("解説", { exact: true })).toBeVisible();
@@ -65,9 +83,7 @@ test("答えるたびに数と番号が進み、正解・不正解の帯と、�
     page.locator("strong").filter({ hasText: "置き換わる" }),
   ).toBeVisible();
   await expect(page.getByText("覚え方", { exact: true })).toBeVisible();
-  await expect(page).toHaveScreenshot("solve-explanation.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "solve-explanation.png");
   await button(page, "問題に戻る").click();
   await expect(page.getByText("不正解。答えは B")).toBeVisible();
   await next(page);
@@ -80,42 +96,30 @@ test("答えるたびに数と番号が進み、正解・不正解の帯と、�
   await choice(page, "C").click();
   await expect(choice(page, "A")).toHaveAttribute("aria-pressed", "true");
   await expect(choice(page, "C")).toHaveAttribute("aria-pressed", "true");
-  await expect(page).toHaveScreenshot("solve-multiple.png", { fullPage: true });
+  await expectFullPage(page, "solve-multiple.png");
   await button(page, "答え合わせする").click();
   await expect(page.getByText("不正解。答えは A, B")).toBeVisible();
   await expect(choice(page, "A")).toHaveAccessibleName(/選んだ答え・正解$/);
   await expect(choice(page, "B")).toHaveAccessibleName(/ 正解$/);
   await expect(choice(page, "C")).toHaveAccessibleName(/選んだ答え・不正解$/);
   await expect(choice(page, "D")).toHaveAccessibleName(/ならない。$/);
-  await expect(page).toHaveScreenshot("solve-answered-multiple.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "solve-answered-multiple.png");
   await next(page);
 
   await choice(page, "B").click();
-  await expect(page).toHaveScreenshot("solve-code-choices.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "solve-code-choices.png");
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page).toHaveScreenshot("solve-code-choices-dark.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "solve-code-choices-dark.png");
   await page.emulateMedia({ colorScheme: "light" });
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  const viewport = page.viewportSize();
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page).toHaveScreenshot("solve-code-choices-mobile.png", {
-    fullPage: true,
-  });
-  if (viewport) await page.setViewportSize(viewport);
+  await expectFullPage(page, "solve-code-choices-mobile.png");
+  await page.setViewportSize(desktop);
   await choice(page, "D").click();
   await button(page, "答え合わせする").click();
   await expect(page.getByText("不正解。答えは B")).toBeVisible();
-  await scrollToTop(page);
-  await expect(page).toHaveScreenshot("solve-answered-code-choices.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "solve-answered-code-choices.png");
 });
 
 // 4問を答えて（3問正解・1問不正解）、何も選んでいない5問目（p81xq0）まで進める
@@ -133,16 +137,12 @@ test("solve-unselected：何も選ばずに答え合わせすると確認を出�
 }) => {
   await toFifth(page);
   const desktop = page.viewportSize()!;
-  const mobile = { width: 390, height: 664 };
+  const mobile = { width: 390, height: 844 };
   const dialog = page.getByRole("dialog");
   const wrong = page.getByLabel("不正解の数", { exact: true });
-  await expect(page).toHaveScreenshot("solve-unselected.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "solve-unselected.png");
   await page.setViewportSize(mobile);
-  await expect(page).toHaveScreenshot("solve-unselected-mobile.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "solve-unselected-mobile.png");
   await page.setViewportSize(desktop);
 
   await button(page, "答え合わせする").click();
@@ -150,13 +150,9 @@ test("solve-unselected：何も選ばずに答え合わせすると確認を出�
   await expect(
     dialog.getByRole("button", { name: "選択に戻る" }),
   ).toBeFocused();
-  await expect(page).toHaveScreenshot("solve-confirm-unselected.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "solve-confirm-unselected.png");
   await page.setViewportSize(mobile);
-  await expect(page).toHaveScreenshot("solve-confirm-unselected-mobile.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "solve-confirm-unselected-mobile.png");
   await page.setViewportSize(desktop);
 
   await dialog.getByRole("button", { name: "選択に戻る" }).click();
@@ -176,9 +172,7 @@ test("solve-unselected：何も選ばずに答え合わせすると確認を出�
   await expect(choice(page, "A")).toHaveAccessibleName(/ 正解$/);
   await expect(choice(page, "B")).toHaveAccessibleName(/ 正解$/);
   await expect(choice(page, "C")).toHaveAccessibleName(/速くなる。$/);
-  await expect(page).toHaveScreenshot("solve-answered-unselected.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "solve-answered-unselected.png");
 
   await button(page, "解説を見る").click();
   await expect(page.getByText("解説", { exact: true })).toBeVisible();
@@ -221,7 +215,7 @@ test("solve-last：最後の問題に答えると、「次の問題へ」の代�
   await expect(page.getByRole("button", { name: /^次の問題へ/ })).toHaveCount(
     0,
   );
-  await expect(page).toHaveScreenshot("solve-last.png", { fullPage: true });
+  await expectFullPage(page, "solve-last.png");
 });
 
 test("solve-many：問題が多いと、37 / 100 のように出す", async ({ page }) => {
@@ -243,7 +237,7 @@ test("solve-many：問題が多いと、37 / 100 のように出す", async ({ p
     ).toBeVisible();
   }
   await choice(page, "B").click();
-  await expect(page).toHaveScreenshot("solve-many.png", { fullPage: true });
+  await expectFullPage(page, "solve-many.png");
 });
 
 test("solve-loading：問題を受け取るまで、点滅する枠を出す", async ({
@@ -257,7 +251,7 @@ test("solve-loading：問題を受け取るまで、点滅する枠を出す", a
   await start(page).click();
   await expect(page.getByTestId("solve-loading")).toBeVisible();
   await expect(page.getByRole("button", { name: "やめる" })).toBeDisabled();
-  await expect(page).toHaveScreenshot("solve-loading.png", { fullPage: true });
+  await expectFullPage(page, "solve-loading.png");
 });
 
 // 3問を答えて（2問正解・1問不正解）、何も選んでいない4問目（k3f9a2）まで進める
@@ -287,9 +281,7 @@ test("solve-no-language：言語の名前のないコードは、色を付けず
       : q,
   );
   await toFourth(page, questions);
-  await expect(page).toHaveScreenshot("solve-no-language.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "solve-no-language.png");
 });
 
 function saveError(page: Page) {
@@ -306,7 +298,7 @@ test("solve-error：答えを保存できなかったら、数を進めずに帯
   await expect(page.getByLabel("正解の数", { exact: true })).toHaveText("2");
   await expect(page.getByLabel("不正解の数", { exact: true })).toHaveText("1");
   await expect(choice(page, "B")).toHaveAttribute("aria-pressed", "true");
-  await expect(page).toHaveScreenshot("solve-error.png", { fullPage: true });
+  await expectFullPage(page, "solve-error.png");
 
   await page.unrouteAll();
   await button(page, "もう一度保存する").click();
@@ -359,13 +351,10 @@ test("solve-flagged：答える前に不備を押すと、進まずに旗が付�
   await flag(page);
   await expect(button(page, "飛ばす")).toBeVisible();
   await expect(page.getByText("4 / 10", { exact: true })).toBeVisible();
-  await expect(page).toHaveScreenshot("solve-flagged.png", { fullPage: true });
+  await expectFullPage(page, "solve-flagged.png");
   const desktop = page.viewportSize()!;
   await page.setViewportSize({ width: 390, height: 844 });
-  await scrollToTop(page);
-  await expect(page).toHaveScreenshot("solve-flagged-mobile.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "solve-flagged-mobile.png");
   await page.setViewportSize(desktop);
 
   await choice(page, "B").click();
@@ -398,9 +387,7 @@ test("solve-answered-flagged：答えたあとは、解説を開いたまま旗�
   await expect(page.getByLabel("正解の数", { exact: true })).toHaveText("2");
   await expect(page.getByLabel("不正解の数", { exact: true })).toHaveText("2");
   expect(await countAnswers()).toBe(4);
-  await expect(page).toHaveScreenshot("solve-answered-flagged.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "solve-answered-flagged.png");
 
   await next(page);
   await expect(page.getByText("5 / 10", { exact: true })).toBeVisible();
@@ -451,9 +438,7 @@ test("solve-flag-error・solve-unflag-error：旗を付けられなかった・�
   await expect(saveError(page)).toHaveText(/不備にできませんでした。/);
   await expect(button(page, "不備")).toHaveAttribute("aria-pressed", "false");
   await expect(button(page, "飛ばす")).toHaveCount(0);
-  await expect(page).toHaveScreenshot("solve-flag-error.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "solve-flag-error.png");
 
   await page.unrouteAll();
   await button(page, "もう一度保存する").click();
@@ -466,9 +451,7 @@ test("solve-flag-error・solve-unflag-error：旗を付けられなかった・�
   await expect(saveError(page)).toHaveText(/不備を取りやめられませんでした。/);
   await expect(button(page, "不備")).toHaveAttribute("aria-pressed", "true");
   await expect(button(page, "飛ばす")).toBeVisible();
-  await expect(page).toHaveScreenshot("solve-unflag-error.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "solve-unflag-error.png");
 
   await page.unrouteAll();
   await button(page, "もう一度保存する").click();
@@ -486,9 +469,7 @@ test("solve-flag-error-explanation：解説を見ているときに旗を付け�
   await failActions(page);
   await button(page, "不備").click();
   await expect(saveError(page)).toHaveText(/不備にできませんでした。/);
-  await expect(page).toHaveScreenshot("solve-flag-error-explanation.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "solve-flag-error-explanation.png");
 
   await page.unrouteAll();
   await next(page);
@@ -553,7 +534,7 @@ test("solve-quit：やめるで確かめのダイアログを出す。「続け�
   await page.getByRole("button", { name: "やめる" }).click();
   await expect(dialog).toContainText("途中でやめますか？");
   await expect(dialog).toContainText("ここまでの答えは残ります。");
-  await expect(page).toHaveScreenshot("solve-quit.png", { fullPage: true });
+  await expectFullPage(page, "solve-quit.png");
 
   await dialog.getByRole("button", { name: "続ける" }).click();
   await expect(dialog).toBeHidden();
@@ -607,4 +588,82 @@ test("やめるの確かめは、外側を押すと閉じて後ろの選択肢�
   await expect(page.getByText("4 / 10", { exact: true })).toBeVisible();
   await expect(choice(page, "B")).toHaveAttribute("aria-pressed", "true");
   await expect(choice(page, "C")).toHaveAttribute("aria-pressed", "false");
+});
+
+// 高さの低いスマホの幅にし、問題も解説も、ページを送って読む長さにする
+async function startLong(page: Page) {
+  await page.setViewportSize({ width: 390, height: 400 });
+  await openSetup(page, [
+    decorators[3],
+    { ...decorators[3], id: "long2" },
+    { ...decorators[3], id: "long3" },
+  ]);
+  await start(page).click();
+  await expect(page.getByText("1 / 3", { exact: true })).toBeVisible();
+}
+
+test("「解説を見る」と「問題に戻る」を切り替えると、それぞれの読んでいた場所に戻る。解説を初めて開いたときと、次の問題へ進んだあとは、問題も解説も一番上から出す", async ({
+  page,
+}) => {
+  await startLong(page);
+  await answer(page, "A");
+  await scrollTo(page, 200);
+  await button(page, "解説を見る").click();
+  await expectScrollY(page, 0);
+  await scrollTo(page, 120);
+  await button(page, "問題に戻る").click();
+  await expectScrollY(page, 200);
+  await button(page, "解説を見る").click();
+  await expectScrollY(page, 120);
+
+  // 解説を見たまま進む
+  await next(page);
+  await expect(page.getByText("2 / 3", { exact: true })).toBeVisible();
+  await expectScrollY(page, 0);
+  await answer(page, "A");
+  await button(page, "解説を見る").click();
+  await expectScrollY(page, 0);
+
+  // 問題を見たまま進む
+  await button(page, "問題に戻る").click();
+  await scrollTo(page, 200);
+  await next(page);
+  await expect(page.getByText("3 / 3", { exact: true })).toBeVisible();
+  await expectScrollY(page, 0);
+});
+
+test("答え合わせ・旗の付け外し・保存のエラー・「戻る」で開いたダイアログを閉じることでは、読んでいる場所が動かない", async ({
+  page,
+}) => {
+  await startLong(page);
+  await choice(page, "A").click();
+  await scrollTo(page, 200);
+  await pressBack(page, { guarded: true });
+  await button(page, "続ける").click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expectScrollY(page, 200);
+
+  await failActions(page);
+  await button(page, "答え合わせする").click();
+  await expect(answerError(page)).toBeAttached();
+  await expectScrollY(page, 200);
+  await page.unrouteAll();
+  await button(page, "答え合わせする").click();
+  await expect(button(page, "解説を見る")).toBeVisible();
+  await expectScrollY(page, 200);
+
+  // 「不備」は一緒に送られるので、まだ見えている位置で押す
+  await button(page, "解説を見る").click();
+  await scrollTo(page, 20);
+  await flag(page);
+  await expectScrollY(page, 20);
+  await failActions(page);
+  await button(page, "不備").click();
+  await expect(saveError(page)).toBeVisible();
+  await expectScrollY(page, 20);
+  await page.unrouteAll();
+  await unflag(page);
+  await expectScrollY(page, 20);
+  await button(page, "問題に戻る").click();
+  await expectScrollY(page, 200);
 });

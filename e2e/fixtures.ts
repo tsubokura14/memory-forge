@@ -23,6 +23,11 @@ export async function scrollTo(page: Page, y: number) {
   await page.evaluate((top) => window.scrollTo(0, top), y);
 }
 
+// ページを送った位置が y になる（y のまま動いていない）ことを確かめる
+export async function expectScrollY(page: Page, y: number) {
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(y);
+}
+
 // 画面に見えている絵の高さ（画面の上から、絵の下の端まで）
 export async function expectSceneHeight(page: Page, height: number) {
   await expect
@@ -39,15 +44,15 @@ export async function scrollToTop(page: Page) {
 }
 
 // 絵と紙の画面（src/components/scene/scene-layout.tsx）の全体の画像を比べる。
-// 640px 以上では、絵を画面の高さで止めている。中身が画面より長いままで全体を撮ると、絵が途中で切れて写るので（実際の画面では切れない）、
-// 撮る間だけ画面の高さを中身の高さに広げる
+// 中身が画面より長いままで全体を撮ると、実際の画面では起きない写り方になるので、撮る間だけ画面の高さを中身の高さに広げる。
+// 広い幅では、画面の高さで止めている絵が途中で切れる。スマホの幅では、下に固定したボタンが画像の途中に写る
 export async function expectFullPage(page: Page, name: string) {
   await scrollToTop(page);
   const viewport = page.viewportSize()!;
   const height = await page.evaluate(
     () => document.documentElement.scrollHeight,
   );
-  const grow = viewport.width >= 640 && height > viewport.height;
+  const grow = height > viewport.height;
   if (grow) await page.setViewportSize({ width: viewport.width, height });
   await expect(page).toHaveScreenshot(name, { fullPage: true });
   if (grow) await page.setViewportSize(viewport);
