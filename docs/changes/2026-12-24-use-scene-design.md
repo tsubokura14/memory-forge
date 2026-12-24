@@ -458,7 +458,7 @@
 - [x] 4. メニューと「←」ができ、設定・問題の管理・取り込みが小さい絵の入れ物に入り、設定の中身が新しい見た目になったら完了。ホームには、上のバーをタスク7まで残す。画面：`settings-*`
 - [x] 5. 問題の管理の中身が新しい見た目になったら完了。画面：`manage-*`（足す：`manage-default-mobile`）
 - [x] 6. 取り込みの中身が新しい見た目になったら完了。画面：`import-*`（足す：`import-preview-mobile`）
-- [ ] 7. ホームが新しい見た目になり、連続日数と7日分の炎が絵の上に出て、スマホで絵が低くなったら完了。「続きから」を、使わなくなる処理とテストごとなくす。画面：`home-*`（足す：`home-default-dark`・`home-menu-open`・`home-no-streak-mobile`・`home-streak-pending-mobile`。`home-scrolled-mobile` は `home-many-scrolled-mobile` に合わせる）
+- [x] 7. ホームが新しい見た目になり、連続日数と7日分の炎が絵の上に出て、スマホで絵が低くなったら完了。「続きから」を、使わなくなる処理とテストごとなくす。画面：`home-*`（足す：`home-default-dark`・`home-menu-open`・`home-no-streak-mobile`・`home-streak-pending-mobile`。`home-scrolled-mobile` は `home-many-scrolled-mobile` に合わせる）
 - [ ] 8. 解く準備が新しい見た目になったら完了。画面：`setup-*`（足す：`setup-few-mobile`）
 - [ ] 9. 解く・見直しが絵と紙の入れ物に入り、絵に進み具合が出て、スマホで絵が低くなったら完了（選択肢などの中身はタスク10）。画面は撮り直さない
 - [ ] 10. 選択肢・コード・解説が新しい見た目になり、問題と解説の読んでいた場所に戻ったら完了。画面：`solve-*`（足す：`solve-question-scrolled-mobile`・`solve-answered-mobile`・`solve-review-mobile`）
