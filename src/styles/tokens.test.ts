@@ -19,7 +19,7 @@ const TEXT_ON: Record<string, string[]> = {
   danger: ["on-accent"],
   success: ["on-accent"],
   text: ["bg"],
-  "success-soft": ["text", "success"],
+  "success-soft": ["text", "muted", "success"],
   "danger-soft": ["text", "danger"],
   "warning-soft": ["text", "muted", "warning"],
   "code-bg": [
