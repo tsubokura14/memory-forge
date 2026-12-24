@@ -12,8 +12,8 @@ export type Review = {
 };
 
 // 1問ずつの結果。correctBefore は SolveQuestion のもの。
-// flagged は印を付けた問題（答える前でも答えたあとでも）で、得点・%・数・by topic に入れない。
-// review は答えた問題にだけ付ける。答える前に印を付けた問題にはない
+// flagged は、次へ進むときに旗が付いていた問題（飛ばしても答えても）で、得点・%・数・by topic に入れない。
+// review は correct・incorrect にだけ付ける
 export type Outcome = {
   topic: string;
   outcome: "correct" | "incorrect" | "flagged";
@@ -27,7 +27,7 @@ export type MissedQuestion = Outcome & {
 };
 
 // Result の「間違えた問題」。不正解の問題を、解いた順のまま返す。
-// 答えたあとに印を付けた問題は outcome が flagged に置き換わっているので入らない
+// 旗を付けたまま次へ進んだ問題は、答えていても outcome が flagged なので入らない
 export function missedQuestions(outcomes: Outcome[]): MissedQuestion[] {
   return outcomes.filter(
     (o): o is MissedQuestion =>

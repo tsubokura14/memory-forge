@@ -9,11 +9,13 @@ import {
   decorators,
   failActions,
   fence,
+  flag,
   next,
   openSetup,
   segment,
   start,
   startDecorators,
+  unflag,
 } from "./study";
 import { SIGNED_IN_STATE } from "./test-user";
 
@@ -258,8 +260,8 @@ test("solve-loading：問題を受け取るまで、点滅する枠を出す", a
   await expect(page).toHaveScreenshot("solve-loading.png", { fullPage: true });
 });
 
-// 3問を答えて（2問正解・1問不正解）、4問目で B を選んだところまで進める（solve-error と solve-quit の画像の状態）
-async function toFourth(page: Page, questions = decorators) {
+// 3問を答えて（2問正解・1問不正解）、何も選んでいない4問目（k3f9a2）まで進める
+async function toFourthUnselected(page: Page, questions = decorators) {
   await startDecorators(page, questions);
   await answer(page, "A");
   await next(page);
@@ -267,6 +269,12 @@ async function toFourth(page: Page, questions = decorators) {
   await next(page);
   await answer(page, "B");
   await next(page);
+  await expect(page.getByText("4 / 10", { exact: true })).toBeVisible();
+}
+
+// 4問目で B を選んだところまで進める（solve-error と solve-quit の画像の状態）
+async function toFourth(page: Page, questions = decorators) {
+  await toFourthUnselected(page, questions);
   await choice(page, "B").click();
 }
 
@@ -343,72 +351,204 @@ test("選ばない答えを保存できなかったあとに、選んで「答�
   await expect(page.getByText("答えを保存できませんでした。")).toHaveCount(0);
 });
 
-test("solve-flagged：答える前に不備にすると、記録せず、数を増やさずに次の問題に進み、知らせは次の操作で消える", async ({
+test("solve-flagged：答える前に不備を押すと、進まずに旗が付いて「飛ばす」が出て、選んだ答えを残したまま何度でも付け外しできる。「飛ばす」は、確認を出さず、記録せずに次へ進む", async ({
   page,
 }) => {
-  await toFourth(page);
-  await button(page, "不備").click();
-  const notice = page.getByText(
-    "k3f9a2 を不備にしました。記録せずに次へ進みました。",
-  );
-  await expect(notice).toBeVisible();
+  await toFourthUnselected(page);
+  await expect(button(page, "飛ばす")).toHaveCount(0);
+  await flag(page);
+  await expect(button(page, "飛ばす")).toBeVisible();
+  await expect(page.getByText("4 / 10", { exact: true })).toBeVisible();
+  await expect(page).toHaveScreenshot("solve-flagged.png", { fullPage: true });
+  const desktop = page.viewportSize()!;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await scrollToTop(page);
+  await expect(page).toHaveScreenshot("solve-flagged-mobile.png", {
+    fullPage: true,
+  });
+  await page.setViewportSize(desktop);
+
+  await choice(page, "B").click();
+  await unflag(page);
+  await expect(button(page, "飛ばす")).toHaveCount(0);
+  await expect(choice(page, "B")).toHaveAttribute("aria-pressed", "true");
+  await flag(page);
+  await expect(choice(page, "B")).toHaveAttribute("aria-pressed", "true");
+
+  await button(page, "飛ばす").click();
   await expect(page.getByText("5 / 10", { exact: true })).toBeVisible();
   await expect(page.getByLabel("正解の数", { exact: true })).toHaveText("2");
   await expect(page.getByLabel("不正解の数", { exact: true })).toHaveText("1");
   expect(await countAnswers()).toBe(3);
-  await expect(page).toHaveScreenshot("solve-flagged.png", { fullPage: true });
-
-  await choice(page, "A").click();
-  await expect(notice).toHaveCount(0);
+  await expect(button(page, "不備")).toHaveAttribute("aria-pressed", "false");
+  await expect(button(page, "飛ばす")).toHaveCount(0);
 });
 
-test("solve-answered-flagged：答えたあとに不備にすると、その場で「印を付けた」に変わり、上の数は減らさない", async ({
+test("solve-answered-flagged：答えたあとは、解説を開いたまま旗を何度でも付け外しでき、記録と上の数は変わらず、次の問題では付いていない", async ({
   page,
 }) => {
-  await toFourth(page);
-  await button(page, "答え合わせする").click();
+  await toFourthUnselected(page);
+  await answer(page, "A");
   await button(page, "解説を見る").click();
-  await button(page, "不備").click();
-  await expect(button(page, "印を付けた")).toBeVisible();
-  await expect(page.getByLabel("正解の数", { exact: true })).toHaveText("3");
+  await flag(page);
+  await unflag(page);
+  await flag(page);
+  await expect(page.getByText("解説", { exact: true })).toBeVisible();
+  await expect(button(page, "飛ばす")).toHaveCount(0);
+  await expect(page.getByLabel("正解の数", { exact: true })).toHaveText("2");
+  await expect(page.getByLabel("不正解の数", { exact: true })).toHaveText("2");
+  expect(await countAnswers()).toBe(4);
   await expect(page).toHaveScreenshot("solve-answered-flagged.png", {
     fullPage: true,
   });
+
+  await next(page);
+  await expect(page.getByText("5 / 10", { exact: true })).toBeVisible();
+  await expect(button(page, "不備")).toHaveAttribute("aria-pressed", "false");
 });
 
-test("答える前の不備を保存できなかったら、帯と「もう一度保存する」を出して進まず、押すと次に進む", async ({
+test("旗を付けたまま選ばずに答え合わせすると、同じ確認を出し、記録して数を増やし、旗は付いたまま", async ({
   page,
 }) => {
   await startDecorators(page);
+  await flag(page);
+  await answerUnselected(page);
+  await expect(page.getByLabel("不正解の数", { exact: true })).toHaveText("1");
+  expect(await countAnswers()).toBe(1);
+  await expect(button(page, "不備")).toHaveAttribute("aria-pressed", "true");
+  await expect(button(page, "飛ばす")).toHaveCount(0);
+});
+
+// 読み込み直し、Setup を読み終えるのを待つ。流し込みの途中は、差し込む前と後の要素が一瞬2つある
+async function reloadSetup(page: Page) {
+  await page.reload();
+  await expect(page.getByTestId("setup-loading")).toHaveCount(0);
+  await expect(start(page)).toBeVisible();
+}
+
+test("旗は押した時点で保存し、読み込み直した Setup の数に出る。外して読み込み直すと出ない", async ({
+  page,
+}) => {
+  const excluded = page
+    .getByRole("main")
+    .getByText("問は不備があるので出しません");
+  await startDecorators(page);
+  await flag(page);
+  await unflag(page);
+  await reloadSetup(page);
+  await expect(excluded).toHaveCount(0);
+
+  await start(page).click();
+  await flag(page);
+  await reloadSetup(page);
+  await expect(excluded).toBeVisible();
+});
+
+test("solve-flag-error・solve-unflag-error：旗を付けられなかった・外せなかったら、旗を変えずに「不備」のすぐ下に帯を出し、「もう一度保存する」で失敗した操作をやり直す", async ({
+  page,
+}) => {
+  await toFourthUnselected(page);
   await failActions(page);
   await button(page, "不備").click();
   await expect(saveError(page)).toHaveText(/不備にできませんでした。/);
-  await expect(page.getByText("1 / 10", { exact: true })).toBeVisible();
+  await expect(button(page, "不備")).toHaveAttribute("aria-pressed", "false");
+  await expect(button(page, "飛ばす")).toHaveCount(0);
+  // マウスが乗ったままだと、旗が付いているときと同じ色になる
+  await page.mouse.move(0, 0);
+  await expect(page).toHaveScreenshot("solve-flag-error.png", {
+    fullPage: true,
+  });
 
   await page.unrouteAll();
   await button(page, "もう一度保存する").click();
-  await expect(page.getByText("2 / 10", { exact: true })).toBeVisible();
+  await expect(button(page, "不備")).toHaveAttribute("aria-pressed", "true");
   await expect(saveError(page)).toHaveCount(0);
-  await expect(
-    page.getByText("を不備にしました。記録せずに次へ進みました。"),
-  ).toBeVisible();
+  await expect(page.getByText("4 / 10", { exact: true })).toBeVisible();
+
+  await failActions(page);
+  await button(page, "不備").click();
+  await expect(saveError(page)).toHaveText(/不備を取りやめられませんでした。/);
+  await expect(button(page, "不備")).toHaveAttribute("aria-pressed", "true");
+  await expect(button(page, "飛ばす")).toBeVisible();
+  await expect(page).toHaveScreenshot("solve-unflag-error.png", {
+    fullPage: true,
+  });
+
+  await page.unrouteAll();
+  await button(page, "もう一度保存する").click();
+  await expect(button(page, "不備")).toHaveAttribute("aria-pressed", "false");
+  await expect(saveError(page)).toHaveCount(0);
 });
 
-test("解説を見ているときに不備を保存できなかったら、解説の下に帯を出し、次の問題に進むと消える", async ({
+test("solve-flag-error-explanation：解説を見ているときに旗を付けられなかったら、解説の上に帯を出し、次の問題に進むと消える", async ({
   page,
 }) => {
-  await startDecorators(page);
+  await toFourthUnselected(page);
   await answer(page, "A");
   await button(page, "解説を見る").click();
+  await expect(page.getByText("解説", { exact: true })).toBeVisible();
   await failActions(page);
   await button(page, "不備").click();
   await expect(saveError(page)).toHaveText(/不備にできませんでした。/);
-  await expect(button(page, "不備")).toBeVisible();
+  // マウスが乗ったままだと、旗が付いているときと同じ色になる
+  await page.mouse.move(0, 0);
+  await expect(page).toHaveScreenshot("solve-flag-error-explanation.png", {
+    fullPage: true,
+  });
 
   await page.unrouteAll();
   await next(page);
+  await expect(page.getByText("5 / 10", { exact: true })).toBeVisible();
+  await expect(saveError(page)).toHaveCount(0);
+});
+
+// 1問目で A を選び、答えと旗の両方を保存できなかったところまで進める
+async function failBoth(page: Page) {
+  await startDecorators(page);
+  await choice(page, "A").click();
+  await failActions(page);
+  await button(page, "答え合わせする").click();
+  await expect(answerError(page)).toBeVisible();
+  await button(page, "不備").click();
+  await expect(flagError(page)).toBeVisible();
+  await expect(answerError(page)).toBeVisible();
+  await page.unrouteAll();
+}
+
+function answerError(page: Page) {
+  return saveError(page).filter({ hasText: "答えを保存できませんでした。" });
+}
+
+function flagError(page: Page) {
+  return saveError(page).filter({ hasText: "不備にできませんでした。" });
+}
+
+test("答えと旗の両方を保存できなかったら帯を2つ出し、旗だけ通っても答えの帯は残り、「飛ばす」で次の問題に進むと消える", async ({
+  page,
+}) => {
+  await failBoth(page);
+  await flagError(page)
+    .getByRole("button", { name: "もう一度保存する" })
+    .click();
+  await expect(button(page, "不備")).toHaveAttribute("aria-pressed", "true");
+  await expect(flagError(page)).toHaveCount(0);
+  await expect(answerError(page)).toBeVisible();
+
+  await button(page, "飛ばす").click();
   await expect(page.getByText("2 / 10", { exact: true })).toBeVisible();
   await expect(saveError(page)).toHaveCount(0);
+});
+
+test("答えと旗の両方を保存できなかったあと、答えだけ通っても旗の帯は残る", async ({
+  page,
+}) => {
+  await failBoth(page);
+  await answerError(page)
+    .getByRole("button", { name: "もう一度保存する" })
+    .click();
+  await expect(page.getByText("正解", { exact: true })).toBeVisible();
+  await expect(answerError(page)).toHaveCount(0);
+  await expect(flagError(page)).toBeVisible();
 });
 
 test("solve-quit：やめるで確かめのダイアログを出す。「続ける」と Esc は続け、「やめる」は選び方を残して Setup に戻る", async ({

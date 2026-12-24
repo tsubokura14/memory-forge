@@ -213,13 +213,27 @@ export async function next(page: Page) {
   await page.getByRole("button", { name: /^(次の問題へ|結果を見る)/ }).click();
 }
 
+// 「不備」を押して旗を付ける・外し、保存が通って見た目が変わるのを待つ
+export async function flag(page: Page) {
+  await button(page, "不備").click();
+  await expect(button(page, "不備")).toHaveAttribute("aria-pressed", "true");
+}
+
+export async function unflag(page: Page) {
+  await button(page, "不備").click();
+  await expect(button(page, "不備")).toHaveAttribute("aria-pressed", "false");
+}
+
 // Result の「間違えた問題」の行
 export function missedRows(page: Page) {
   return page.getByRole("list", { name: "間違えた問題" }).getByRole("button");
 }
 
-export function failActions(page: Page) {
-  return page.route(/\/subjects\/\d+$/, (route) =>
+// サーバーアクションの通信を失敗させる。書体の通信を送った直後に横取りを始めると、その応答が来ないままになり、
+// 画像を撮れないので、先に書体を読み終えるのを待つ
+export async function failActions(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
+  await page.route(/\/subjects\/\d+$/, (route) =>
     isServerAction(route.request()) ? route.abort() : route.continue(),
   );
 }

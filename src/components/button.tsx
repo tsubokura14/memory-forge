@@ -2,7 +2,7 @@
 // danger は、danger の帯の中に置く操作（retry）。
 // 取り消せない操作（docs/ui.md の「取り消せない操作（削除）」）は3つ。destructive は確認のダイアログの delete、
 // deleteIcon はプルダウンの右の delete の印だけのボタン（size は icon）、deleteText は一覧の行の delete（size は sm）。
-// flag は解く画面の問題に印を付ける操作（size は sm）、flagged は印を付けたあとの同じボタン。
+// flag は解く画面の不備（size は sm）、flagged は旗が付いている間の同じボタン。
 // unflag は Manage の一覧の行の印を外す操作（size は sm）。filter は Manage の絞り込みの flagged（size は filter）、filterActive は押している間の同じボタン
 const VARIANTS = {
   primary: "bg-accent text-on-accent",

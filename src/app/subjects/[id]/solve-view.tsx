@@ -12,7 +12,7 @@ import { SolveBar } from "@/components/solve-bar";
 import type { AnswerResult } from "@/server/solve/answer";
 import type { Outcome, Review } from "@/server/solve/result";
 import type { SolveQuestion } from "@/server/solve/start";
-import { answerAction, flagAction } from "./actions";
+import { answerAction, flagAction, unflagAction } from "./actions";
 import {
   Explanation,
   QuestionBody,
@@ -21,10 +21,7 @@ import {
   ViewToggle,
 } from "./question-view";
 
-// 保存できなかった操作。「もう一度保存する」は同じ中身で送り直す（selected は、何も選ばずに答え合わせしたら空）
-type Failed = { kind: "submit"; selected: string[] } | { kind: "flag" };
-
-// 1問ずつ解く。最後の問題の「結果を見る」・答える前の不備で onComplete（1問ずつの結果を渡す）、やめるのダイアログの「やめる」で onQuit
+// 1問ずつ解く。最後の問題の「結果を見る」・「飛ばす」で onComplete（1問ずつの結果を渡す）、やめるのダイアログの「やめる」で onQuit
 export function SolveView({
   questions,
   onComplete,
@@ -36,43 +33,50 @@ export function SolveView({
 }) {
   const [index, setIndex] = useState(0);
   const [counts, setCounts] = useState({ correct: 0, wrong: 0 });
-  // 保存できた答えだけを足す（保存できなかった操作は数えない）
+  // 終えた問題の結果。保存できた答えと、飛ばした問題だけを足す（保存できなかった操作は数えない）。旗を付け外ししても変えない（advance のコメント）
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
   // null の間は、まだ答えていない
   const [result, setResult] = useState<AnswerResult | null>(null);
   const [view, setView] = useState<View>("question");
-  // 答えを送っている間は、下のボタンを押せない（二重に記録しないため）
+  // 答えか旗を送っている間は、不備と下のボタンを押せない（二重に記録しないため）
   const [busy, setBusy] = useState(false);
-  // 帯を出している間も、選び直し・submit・flag はできる。送る操作のどれかが通るか、次の問題に進むと消す
-  const [failed, setFailed] = useState<Failed | null>(null);
+  // 保存できなかった答え（何も選ばずに答え合わせしたら空）。「もう一度保存する」は同じ答えで送り直す。null なら失敗していない。
+  // 答えと旗の失敗は別々に持ち、それぞれ自分の操作が通るか、次の問題に進むと消す。帯を出している間も、選び直し・submit・toggleFlag はできる
+  const [failedAnswer, setFailedAnswer] = useState<string[] | null>(null);
+  // 旗を保存できなかったか。失敗しても flagged は変わらないので、付ける・外すのどちらの失敗かは flagged で決まる
+  const [flagFailed, setFlagFailed] = useState(false);
   const [quitting, setQuitting] = useState(false);
   // 選ばずに答え合わせの確認を開いているか
   const [confirming, setConfirming] = useState(false);
-  // 答えたあとに、今の問題へ印を付けたか
+  // 今の問題に旗が付いているか（答える前でも答えたあとでも）。保存が通ってから変える
   const [flagged, setFlagged] = useState(false);
-  // 答える前に印を付けた問題の ID。次の操作（選ぶ・submit・flag）で消す
-  const [notice, setNotice] = useState<string | null>(null);
 
   const question = questions[index];
   const last = index === questions.length - 1;
 
-  // 答える前の flag は、足したばかりの結果がまだ outcomes に入っていないので、渡して使う
-  function advance(done = outcomes) {
+  // 次の問題へ進む（「次の問題へ」「結果を見る」「飛ばす」）。旗が付いていれば、ここで今の問題の結果を flagged にする（答えていれば置き換え、飛ばすなら足す）。
+  // 旗を押した時点で変えないのは、答えたときの結果を残しておけば、旗を取りやめたときに、付けなかったときと同じに数えられるため。
+  // 前提（崩れたら見直す）：次へ進んだあとは、前の問題の旗を変えられない
+  function advance() {
+    const done = flagged
+      ? [...outcomes.slice(0, index), outcomeOf(question, "flagged")]
+      : outcomes;
     if (last) {
       onComplete(done);
       return;
     }
+    setOutcomes(done);
     setIndex(index + 1);
     setSelected([]);
     setResult(null);
     setView("question");
-    setFailed(null);
+    setFailedAnswer(null);
+    setFlagFailed(false);
     setFlagged(false);
   }
 
   function toggle(letter: string) {
-    setNotice(null);
     if (question.type !== "multiple") {
       setSelected([letter]);
       return;
@@ -86,12 +90,11 @@ export function SolveView({
 
   // 保存できなかったときは、数を進めずに帯を出す
   async function submit(answer = selected) {
-    setNotice(null);
     setBusy(true);
     try {
       const answered = await answerAction(question.id, answer);
       setSelected(answer);
-      setFailed(null);
+      setFailedAnswer(null);
       setResult(answered);
       setOutcomes([
         ...outcomes,
@@ -109,41 +112,25 @@ export function SolveView({
       );
     } catch (error) {
       unstable_rethrow(error);
-      setFailed({ kind: "submit", selected: answer });
+      setFailedAnswer(answer);
     } finally {
       setBusy(false);
     }
   }
 
-  // 答える前は、答えていないので記録も上の数も増やさず、次の問題に進む（問題の誤りは、解いた人の間違いではないため）。
-  // 答えたあとは、その問題の結果だけを flagged に置き換え、上の数と記録はそのままにする
-  async function flag() {
-    setNotice(null);
+  // 旗を付ける・外す。記録と上の数は変えない
+  async function toggleFlag() {
     setBusy(true);
     try {
-      await flagAction(question.id);
-      setFailed(null);
-      const flaggedOutcome = outcomeOf(question, "flagged");
-      if (result) {
-        setOutcomes([...outcomes.slice(0, -1), flaggedOutcome]);
-        setFlagged(true);
-      } else {
-        const done = [...outcomes, flaggedOutcome];
-        setOutcomes(done);
-        setNotice(question.questionId);
-        advance(done);
-      }
+      await (flagged ? unflagAction : flagAction)(question.id);
+      setFlagFailed(false);
+      setFlagged(!flagged);
     } catch (error) {
       unstable_rethrow(error);
-      setFailed({ kind: "flag" });
+      setFlagFailed(true);
     } finally {
       setBusy(false);
     }
-  }
-
-  function retry() {
-    if (failed?.kind === "submit") submit(failed.selected);
-    else flag();
   }
 
   // ダイアログが開いていれば閉じるだけ。どれも開いていなければ、移らずに「途中でやめますか？」を出す
@@ -151,20 +138,6 @@ export function SolveView({
     if (confirming) setConfirming(false);
     else setQuitting(!quitting);
   });
-
-  const failedBanner = failed && (
-    <Banner
-      action={
-        <Button variant="danger" disabled={busy} onClick={retry}>
-          もう一度保存する
-        </Button>
-      }
-    >
-      {failed.kind === "flag"
-        ? "不備にできませんでした。"
-        : "答えを保存できませんでした。"}
-    </Banner>
-  );
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -178,27 +151,26 @@ export function SolveView({
         onQuit={() => setQuitting(true)}
       />
       <main className="mx-auto flex w-full max-w-page flex-1 flex-col gap-4 px-4 pt-5 pb-8">
-        {notice && (
-          <Banner tone="warning">
-            <span className="flex items-center gap-1">
-              <Icon name="flag" className="text-base leading-none" />
-              <span>{`${notice} を不備にしました。記録せずに次へ進みました。`}</span>
-            </span>
-          </Banner>
-        )}
         <QuestionMeta question={question}>
-          {/* flagged のあとは押しても何もしない（Solve では外せないため）。押せない見た目にはしない */}
           <Button
             variant={flagged ? "flagged" : "flag"}
             size="sm"
             className="ml-auto flex items-center gap-1"
+            aria-pressed={flagged}
             disabled={busy}
-            onClick={flagged ? undefined : flag}
+            onClick={toggleFlag}
           >
             <Icon name="flag" className="text-base leading-none" />
-            {flagged ? "印を付けた" : "不備"}
+            不備
           </Button>
         </QuestionMeta>
+        {flagFailed && (
+          <SaveErrorBanner disabled={busy} onRetry={toggleFlag}>
+            {flagged
+              ? "不備を取りやめられませんでした。"
+              : "不備にできませんでした。"}
+          </SaveErrorBanner>
+        )}
         {view === "explanation" && result ? (
           <Explanation html={result.explanationHtml} />
         ) : (
@@ -210,7 +182,11 @@ export function SolveView({
             onToggle={toggle}
           />
         )}
-        {failedBanner}
+        {failedAnswer && (
+          <SaveErrorBanner disabled={busy} onRetry={() => submit(failedAnswer)}>
+            答えを保存できませんでした。
+          </SaveErrorBanner>
+        )}
       </main>
       {/* fixed でなく sticky にして、問題が長いときも、最後の選択肢がバーの下に隠れないようにする */}
       <div className="sticky bottom-0 border-t border-border bg-bg">
@@ -218,11 +194,11 @@ export function SolveView({
           {result ? (
             <div className="flex gap-2">
               <div className="flex-1">
-                <ViewToggle view={view} onChange={setView} />
+                <ViewToggle view={view} disabled={busy} onChange={setView} />
               </div>
               <div className="flex-1">
-                {/* 印を送っている間に進むと、次の問題の結果を置き換えてしまう */}
-                <Button size="lg" disabled={busy} onClick={() => advance()}>
+                {/* 旗を送っている間に進むと、次の問題に旗が付いて見えてしまう */}
+                <Button size="lg" disabled={busy} onClick={advance}>
                   <span className="flex items-center justify-center gap-1">
                     {last ? "結果を見る" : "次の問題へ"}
                     <Icon name="arrow-right" className="text-base" />
@@ -231,15 +207,31 @@ export function SolveView({
               </div>
             </div>
           ) : (
-            <Button
-              size="lg"
-              disabled={busy}
-              onClick={() =>
-                selected.length === 0 ? setConfirming(true) : submit()
-              }
-            >
-              答え合わせする
-            </Button>
+            <div className="flex gap-2">
+              {flagged && (
+                <div className="flex-1">
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    disabled={busy}
+                    onClick={advance}
+                  >
+                    飛ばす
+                  </Button>
+                </div>
+              )}
+              <div className="flex-1">
+                <Button
+                  size="lg"
+                  disabled={busy}
+                  onClick={() =>
+                    selected.length === 0 ? setConfirming(true) : submit()
+                  }
+                >
+                  答え合わせする
+                </Button>
+              </div>
+            </div>
           )}
         </div>
       </div>
@@ -281,6 +273,28 @@ export function SolveView({
         }
       />
     </div>
+  );
+}
+
+function SaveErrorBanner({
+  children,
+  disabled,
+  onRetry,
+}: {
+  children: React.ReactNode;
+  disabled: boolean;
+  onRetry: () => void;
+}) {
+  return (
+    <Banner
+      action={
+        <Button variant="danger" disabled={disabled} onClick={onRetry}>
+          もう一度保存する
+        </Button>
+      }
+    >
+      {children}
+    </Banner>
   );
 }
 
