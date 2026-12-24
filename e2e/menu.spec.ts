@@ -77,9 +77,17 @@ test.describe("ログインしているとき", () => {
     });
   }
 
-  test("「←」で、設定と問題の管理はホームへ、取り込みは問題の管理へ移る", async ({
+  test("「←」で、解く準備・設定・問題の管理はホームへ、取り込みは問題の管理へ移る", async ({
     page,
   }) => {
+    const [id] = await resetQuestions([
+      { name: "Python", questions: [testQuestion("q1")] },
+    ]);
+    await page.goto(`/subjects/${id}`);
+    await expect(menuButton(page)).toBeVisible();
+    await page.getByRole("link", { name: "ホームへ戻る" }).click();
+    await expect(page).toHaveURL("/");
+
     await page.goto("/settings");
     await page.getByRole("link", { name: "ホームへ戻る" }).click();
     await expect(page).toHaveURL("/");

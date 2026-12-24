@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { expect, scrollToTop, test } from "./fixtures";
+import { expect, expectFullPage, menuButton, test } from "./fixtures";
 import { resetQuestions, type TestQuestion, testQuestion } from "./questions";
 import {
   answerUnselected,
@@ -49,7 +49,7 @@ function pageOverflowY(page: Page) {
   );
 }
 
-// スマホの2つの大きさで、ページを送らずに、上のバーから解きはじめるまでが収まっていることを確かめる
+// スマホの2つの大きさで、ページを送らずに、絵から解きはじめるまでが収まっていることを確かめる
 async function expectSetupFits(page: Page) {
   for (const size of [
     { width: 390, height: 664 },
@@ -61,7 +61,12 @@ async function expectSetupFits(page: Page) {
   }
 }
 
-test("setup-default：印の付いた問題があると、除いたことを start の上に出す。スマホの幅では1画面に収まる", async ({
+// 見出しの行の、不備の印の意味
+function flagLegend(page: Page) {
+  return page.getByText("不備は出題なし");
+}
+
+test("setup-default：不備のある問題があると、見出しの行と、その Topic の行に出す。スマホの幅では1画面に収まる", async ({
   page,
 }) => {
   await openSetup(
@@ -69,18 +74,23 @@ test("setup-default：印の付いた問題があると、除いたことを sta
     python.map((q) => (q.id === "dec1" ? { ...q, flagged: true } : q)),
     pythonAnswers,
   );
-  await expect(page.getByText("問は不備があるので出しません")).toBeVisible();
+  await expect(flagLegend(page)).toBeVisible();
   await expect(page.getByRole("radio", { name: "All" })).toBeChecked();
+  // 丸と数だけの行でも、読み上げでは何の数かがわかる。0の項目も出す
+  await expect(
+    page.getByRole("radio", { name: "Decorators" }),
+  ).toHaveAccessibleName("Decorators 正解 5 不正解 3 まだ 1 不備 1 63%");
+  await expect(
+    page.getByRole("radio", { name: "Typing" }),
+  ).toHaveAccessibleName("Typing 正解 0 不正解 0 まだ 8 —");
   await expect(segment(page, "対象", "すべて")).toBeChecked();
   await expect(segment(page, "順番", "順番どおり")).toBeChecked();
   await expect(segment(page, "問題数", "10問")).toBeChecked();
-  await expect(page).toHaveScreenshot("setup-default.png", { fullPage: true });
+  await expectFullPage(page, "setup-default.png");
 
   await expectSetupFits(page);
   await page.setViewportSize({ width: 390, height: 664 });
-  await expect(page).toHaveScreenshot("setup-default-mobile.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "setup-default-mobile.png");
 });
 
 test("setup-none：Topic の問題が全部印付きだと、理由を出し、start を押せない", async ({
@@ -99,36 +109,27 @@ test("setup-none：Topic の問題が全部印付きだと、理由を出し、s
       "Typing の 8 問すべてに不備があるので、出せる問題がありません。",
     ),
   ).toBeVisible();
-  await expect(page.getByText("問は不備があるので出しません")).toHaveCount(0);
   await expect(start(page)).toHaveText("解きはじめる");
   await expect(start(page)).toBeDisabled();
-  await expect(page).toHaveScreenshot("setup-none.png", { fullPage: true });
+  await expectFullPage(page, "setup-none.png");
 
   await expectSetupFits(page);
   await page.setViewportSize({ width: 390, height: 664 });
-  await expect(page).toHaveScreenshot("setup-none-mobile.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "setup-none-mobile.png");
 });
 
-test("setup-few：Topic の問題が足りないと、Topic の名前で案内し、ある分の数を添える", async ({
+test("setup-few：問題が足りないと、出せる数を案内し、解きはじめるにも添える。不備がなければ、不備の印の意味は出さない", async ({
   page,
 }) => {
   await openSetup(page, python, pythonAnswers);
   await page.getByRole("radio", { name: "Typing" }).click();
-  await expect(
-    page.getByText("Typing で出せるのは 8 問だけです。"),
-  ).toBeVisible();
+  await expect(page.getByText("この選び方で出せるのは8問です")).toBeVisible();
+  await expect(flagLegend(page)).toHaveCount(0);
   await expect(start(page)).toHaveText("8問を解きはじめる");
-  await expect(page).toHaveScreenshot("setup-few.png", { fullPage: true });
-});
+  await expectFullPage(page, "setup-few.png");
 
-test("All で問題が足りないと、Subject の名前で案内する", async ({ page }) => {
-  await openSetup(page, topicQuestions("Basics", 3));
-  await expect(
-    page.getByText("Python で出せるのは 3 問だけです。"),
-  ).toBeVisible();
-  await expect(start(page)).toHaveText("3問を解きはじめる");
+  await page.setViewportSize({ width: 390, height: 664 });
+  await expectFullPage(page, "setup-few-mobile.png");
 });
 
 test("setup-unanswered：lowest accuracy で解いた問題がないと、理由を出し、start を押せない", async ({
@@ -144,10 +145,7 @@ test("setup-unanswered：lowest accuracy で解いた問題がないと、理由
   ).toBeVisible();
   await expect(start(page)).toHaveText("解きはじめる");
   await expect(start(page)).toBeDisabled();
-  await scrollToTop(page);
-  await expect(page).toHaveScreenshot("setup-unanswered.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "setup-unanswered.png");
 });
 
 // setup-default と同じ Python（dec1 に印）
@@ -162,14 +160,9 @@ test("setup-target-wrong：間違いで絞ると、最後に間違えた問題�
   await page.getByRole("radio", { name: "Decorators" }).click();
   await segment(page, "対象", "間違い").click();
   await segment(page, "順番", "ばらばら").click();
-  await expect(
-    page.getByText("Decorators で出せるのは 3 問だけです。"),
-  ).toBeVisible();
+  await expect(page.getByText("この選び方で出せるのは3問です")).toBeVisible();
   await expect(start(page)).toHaveText("3問を解きはじめる");
-  await scrollToTop(page);
-  await expect(page).toHaveScreenshot("setup-target-wrong.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "setup-target-wrong.png");
 });
 
 test("setup-target-empty：間違いで絞ると0問なら、理由を出し、start を押せない", async ({
@@ -185,9 +178,7 @@ test("setup-target-empty：間違いで絞ると0問なら、理由を出し、s
   ).toBeVisible();
   await expect(start(page)).toHaveText("解きはじめる");
   await expect(start(page)).toBeDisabled();
-  await expect(page).toHaveScreenshot("setup-target-empty.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "setup-target-empty.png");
 });
 
 test("setup-target-unanswered-lowest：未出題と苦手な順を選ぶと、理由を出し、start を押せない", async ({
@@ -200,10 +191,7 @@ test("setup-target-unanswered-lowest：未出題と苦手な順を選ぶと、�
     page.getByText("未出題の問題は、苦手な順では出せません。"),
   ).toBeVisible();
   await expect(start(page)).toBeDisabled();
-  await scrollToTop(page);
-  await expect(page).toHaveScreenshot("setup-target-unanswered-lowest.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "setup-target-unanswered-lowest.png");
 });
 
 test("未出題・復習で絞ると0問なら、それぞれの理由を出す", async ({ page }) => {
@@ -299,13 +287,11 @@ test("setup-many：Topic が多いと、行が続く。スマホの幅では、�
   page,
 }) => {
   await openManyTopics(page);
-  await expect(page).toHaveScreenshot("setup-many.png", { fullPage: true });
+  await expectFullPage(page, "setup-many.png");
 
   await expectSetupFits(page);
   await page.setViewportSize({ width: 390, height: 664 });
-  await expect(page).toHaveScreenshot("setup-many-mobile.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "setup-many-mobile.png");
 });
 
 // Topic の一覧。中だけを送れる
@@ -345,6 +331,60 @@ test("スマホの幅でも、Topic が少なく全部が収まるときは、�
   expect(await overflowY(topicList(page))).toBe(0);
 });
 
+test("広い幅では、Topic が多くても、絵と解きはじめるは画面に残り、一覧はページごと送る", async ({
+  page,
+}) => {
+  await openManyTopics(page);
+  await expect(start(page)).toBeInViewport({ ratio: 1 });
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await expect(page.getByRole("radio", { name: "Topic 30" })).toBeInViewport();
+  await expect(start(page)).toBeInViewport({ ratio: 1 });
+  expect((await page.getByRole("banner").boundingBox())?.y).toBe(0);
+});
+
+test("長い科目の名前は、スマホの幅では2行までで切り、広い幅では全部出す", async ({
+  page,
+}) => {
+  const name =
+    "AWS Certified Solutions Architect Associate の模擬試験と、間違えやすい問題のまとめ";
+  const [id] = await resetQuestions([
+    { name, questions: topicQuestions("Basics", 12) },
+  ]);
+  await page.goto(`/subjects/${id}`);
+  const heading = page.getByRole("heading", { level: 1, name });
+  await expect(heading).toBeVisible();
+  const lines = () =>
+    heading.evaluate((e) => {
+      const lineHeight = parseFloat(getComputedStyle(e).lineHeight);
+      return {
+        shown: Math.round(e.clientHeight / lineHeight),
+        all: Math.round(e.scrollHeight / lineHeight),
+      };
+    });
+  const wide = await lines();
+  expect(wide.shown).toBeGreaterThan(2);
+  expect(wide.all).toBe(wide.shown);
+
+  await expectSetupFits(page);
+  for (const height of [664, 553]) {
+    await page.setViewportSize({ width: 390, height });
+    const narrow = await lines();
+    expect(narrow.shown).toBe(2);
+    expect(narrow.all).toBeGreaterThan(2);
+    // 紙や、「←」・メニューに重ならない
+    const box = (await heading.boundingBox())!;
+    const topic = (await page
+      .getByRole("heading", { name: "Topic" })
+      .boundingBox())!;
+    expect(box.y + box.height).toBeLessThan(topic.y - 10);
+    await menuButton(page).click({ trial: true });
+    await page
+      .getByRole("link", { name: "ホームへ戻る" })
+      .click({ trial: true });
+  }
+});
+
 test("スマホの幅で、注意書きと読み込めなかった帯がすべて出ても、1画面に収まる", async ({
   page,
 }) => {
@@ -352,16 +392,17 @@ test("スマホの幅で、注意書きと読み込めなかった帯がすべ�
   const topic = "Networking and Content Delivery";
   await openSetup(
     page,
-    flaggedPython.map((q) => (q.topic === "Decorators" ? { ...q, topic } : q)),
+    flaggedPython.map((q) => (q.topic === "Typing" ? { ...q, topic } : q)),
     pythonAnswers,
   );
   await page.getByRole("radio", { name: topic }).click();
   await failActions(page);
   await start(page).click();
   await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
-  await expect(page.getByText("問は不備があるので出しません")).toBeVisible();
+  // 帯は、選び方を変えても残る
+  await segment(page, "対象", "間違い").click();
   await expect(
-    page.getByText(`${topic} で出せるのは 9 問だけです。`),
+    page.getByText(`${topic} には最後に間違えた問題がない`),
   ).toBeVisible();
   await expectSetupFits(page);
 });
@@ -375,7 +416,6 @@ test("画面がとても低いときだけ、Topic の一覧に高さを残し�
   expect((await topicList(page).boundingBox())?.height).toBeGreaterThan(90);
   await start(page).scrollIntoViewIfNeeded();
   await expect(start(page)).toBeInViewport({ ratio: 1 });
-  expect((await page.getByRole("banner").boundingBox())?.y).toBe(0);
 });
 
 // 読み込みを流し込む途中で見つからないとわかるので、HTTP の状態ではなく、出した中身で確かめる
