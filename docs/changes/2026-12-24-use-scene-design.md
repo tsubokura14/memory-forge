@@ -470,5 +470,5 @@
 - [x] 8. 解く準備が新しい見た目になったら完了。画面：`setup-*`（足す：`setup-few-mobile`）
 - [x] 9. 解く・見直しが絵と紙の入れ物に入り、絵に進み具合が出て、スマホで絵が低くなったら完了（選択肢などの中身はタスク10）。画面は撮り直さない
 - [x] 10. 選択肢・コード・解説が新しい見た目になり、問題と解説の読んでいた場所に戻ったら完了。画面：`solve-*`（足す：`solve-question-scrolled-mobile`・`solve-answered-mobile`・`solve-review-mobile`）
-- [ ] 11. 結果が新しい見た目になったら完了。画面：`result-*`（足す：`result-all-flagged-mobile`・`result-default-dark-mobile`）
+- [x] 11. 結果が新しい見た目になったら完了。画面：`result-*`（足す：`result-all-flagged-mobile`・`result-default-dark-mobile`）
 - [ ] 12. 全画面で、絵の上の文字の明るさの差と、320px で横にはみ出さないことのテストが通り、使わなくなった部品とトークンが残っておらず、すべてのテストと画像の比べが通ったら完了
