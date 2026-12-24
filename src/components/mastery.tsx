@@ -1,7 +1,7 @@
 import { Icon } from "@/components/icons";
 import type { Mastery } from "@/server/mastery/mastery";
 
-// 今の身についている具合の印。最後に正解した問題・最後に間違えた問題・まだ解いていない問題を、MasteryLine の線と同じ色の丸で表す
+// 今の身についている具合の印。最後に正解した問題・最後に間違えた問題・まだ解いていない問題の丸。正解と不正解は MasteryLine の線と同じ色で塗り、まだは輪にする
 const DOTS = {
   correct: { label: "正解", dot: "bg-mark" },
   wrong: { label: "不正解", dot: "bg-border-strong" },

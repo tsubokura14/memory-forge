@@ -166,7 +166,7 @@
     [data-scene="home"] [data-scene-art],
     [data-scene="solve"] [data-scene-art],
     [data-scene="review"] [data-scene-art] {
-      /* 絵をゆっくり動かし、低くなっても、山だけでなく夕日や道が見えるようにする */
+      /* 絵ごと上へずれた分を、--stay の割合だけ戻す。戻さないと、低くなったときに、絵の下の端の山しか見えない */
       transform: translateY(
         calc(
           var(--scene-shrink, 0) * var(--stay) *

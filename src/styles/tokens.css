@@ -116,10 +116,7 @@
   /* kinari-md の本文の文字の大きさ。問題文・選択肢などの入れ物ごとに上書きする（src/styles/question-body.css） */
   --reading-size: var(--text-base);
 
-  /*
-    コードブロックは、ライトでも濃い地に明るい文字で出す。kinari-md/tokens.css の同じ名前の値を上書きする。
-    @theme に書くと、層（layer）に入って kinari-md の値に負けるので、ここに書く
-  */
+  /* コードブロックの色。kinari-md の値を上書きする（docs/design.md の「問題文・選択肢・解説の表示」） */
   --color-code-bg: oklch(0.27 0.05 var(--hue-base));
   --color-code-text: #f1ecff;
   --color-code-line: oklch(0.65 0.04 var(--hue-base));
