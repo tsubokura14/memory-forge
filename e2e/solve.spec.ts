@@ -453,8 +453,6 @@ test("solve-flag-error・solve-unflag-error：旗を付けられなかった・�
   await expect(saveError(page)).toHaveText(/不備にできませんでした。/);
   await expect(button(page, "不備")).toHaveAttribute("aria-pressed", "false");
   await expect(button(page, "飛ばす")).toHaveCount(0);
-  // マウスが乗ったままだと、旗が付いているときと同じ色になる
-  await page.mouse.move(0, 0);
   await expect(page).toHaveScreenshot("solve-flag-error.png", {
     fullPage: true,
   });
@@ -490,8 +488,6 @@ test("solve-flag-error-explanation：解説を見ているときに旗を付け�
   await failActions(page);
   await button(page, "不備").click();
   await expect(saveError(page)).toHaveText(/不備にできませんでした。/);
-  // マウスが乗ったままだと、旗が付いているときと同じ色になる
-  await page.mouse.move(0, 0);
   await expect(page).toHaveScreenshot("solve-flag-error-explanation.png", {
     fullPage: true,
   });

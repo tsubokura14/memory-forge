@@ -12,7 +12,7 @@ const VARIANTS = {
   deleteIcon:
     "border border-border bg-bg hover:border-danger hover:text-danger",
   deleteText: "hover:bg-danger-soft hover:text-danger",
-  flag: "hover:bg-warning-soft hover:text-warning",
+  flag: "",
   flagged: "bg-warning-soft text-warning",
   unflag: "text-warning",
   filter: "border border-border bg-bg",
