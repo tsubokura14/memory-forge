@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { dayStreak, tokyoDate } from "./day-streak";
+import { dayStreak, tokyoDate, weekLabel } from "./day-streak";
 
 describe("tokyoDate", () => {
   test("日本時間の 23:59:59 はその日、0:00:00 は次の日", () => {
@@ -78,5 +78,17 @@ describe("dayStreak", () => {
         "2026-01-15",
       ).week,
     ).toEqual([true, true, true, true, true, true, false]);
+  });
+});
+
+describe("weekLabel", () => {
+  test("解いた日を、古い順に、今日から数えた日で並べる", () => {
+    expect(weekLabel([true, false, false, false, false, true, true])).toBe(
+      "7日間のうち解いた日：6日前、昨日、今日",
+    );
+  });
+
+  test("解いた日がなければ、ないと書く", () => {
+    expect(weekLabel(Array(7).fill(false))).toBe("7日間に解いた日はありません");
   });
 });

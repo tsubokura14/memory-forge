@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
 import { extractAppColors } from "../src/server/app-colors";
-import { expect, test } from "./fixtures";
+import { expect, menuLink, openMenu, test } from "./fixtures";
 import { resetQuestions, testQuestion } from "./questions";
 import { SIGNED_IN_STATE } from "./test-user";
 
@@ -129,7 +129,8 @@ test.describe("ログインしているとき", () => {
     await page.goto("/");
     await expectOverscroll(page, "auto", "auto");
 
-    await page.getByRole("link", { name: "設定" }).click();
+    await openMenu(page);
+    await menuLink(page, "設定").click();
     await expect(page).toHaveURL("/settings");
     await expectOverscroll(page, "auto", "none");
 

@@ -39,6 +39,19 @@ export async function expectFullPage(page: Page, name: string) {
   if (grow) await page.setViewportSize(viewport);
 }
 
+export function menuButton(page: Page) {
+  return page.getByRole("button", { name: "メニュー" });
+}
+
+export function menuLink(page: Page, name: string) {
+  return page.getByRole("banner").getByRole("link", { name, exact: true });
+}
+
+export async function openMenu(page: Page) {
+  await menuButton(page).click();
+  await expect(menuLink(page, "設定")).toBeVisible();
+}
+
 // 「戻る」を受け止める履歴（src/components/back-guard.ts）を、積み終えた・下ろし終えたところまで待つ。履歴の移動は、少しあとに終わるため
 export async function waitForBackGuard(page: Page, guarded: boolean) {
   await expect

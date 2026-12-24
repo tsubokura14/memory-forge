@@ -1,23 +1,16 @@
-import type { Page } from "@playwright/test";
-import { expect, scrollToTop, test } from "./fixtures";
+import {
+  expect,
+  menuButton,
+  menuLink,
+  openMenu,
+  scrollToTop,
+  test,
+} from "./fixtures";
 import { testQuestion, resetQuestions } from "./questions";
 import { signedInCookies } from "./session";
 import { SIGNED_IN_STATE } from "./test-user";
 
 // 絵の右上のメニューと、左上の「←」
-
-function menuButton(page: Page) {
-  return page.getByRole("button", { name: "メニュー" });
-}
-
-function menuLink(page: Page, name: string) {
-  return page.getByRole("banner").getByRole("link", { name, exact: true });
-}
-
-async function openMenu(page: Page) {
-  await menuButton(page).click();
-  await expect(menuLink(page, "設定")).toBeVisible();
-}
 
 test("ログインには、メニューも「←」もない", async ({ page }) => {
   await page.goto("/login");

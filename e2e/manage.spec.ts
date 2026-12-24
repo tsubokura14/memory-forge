@@ -3,6 +3,8 @@ import {
   expect,
   expectFullPage,
   isServerAction,
+  menuLink,
+  openMenu,
   pressBack,
   test,
 } from "./fixtures";
@@ -265,7 +267,8 @@ test("Subject を変えると All topics と1ページ目に戻り、読み込�
   await expect(page.getByText("240問中 51–100")).toBeVisible();
 
   await page.goto("/");
-  await page.getByRole("link", { name: "問題の管理" }).click();
+  await openMenu(page);
+  await menuLink(page, "問題の管理").click();
   await expect(dropdown(page, "科目")).toHaveText(/AWS SAA/);
   await expect(page.getByText("240問中 51–100")).toBeVisible();
 });
@@ -677,7 +680,8 @@ test("flagged の一覧で Topic を消すと、確認に Topic の全部の問�
 async function openManageFromHome(page: Page) {
   await resetPython();
   await page.goto("/");
-  await page.getByRole("link", { name: "問題の管理" }).click();
+  await openMenu(page);
+  await menuLink(page, "問題の管理").click();
   await expect(rows(page).first()).toBeVisible();
 }
 
