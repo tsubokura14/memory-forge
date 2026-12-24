@@ -92,4 +92,4 @@ export function isServerAction(request: {
   return request.method() === "POST" && "next-action" in request.headers();
 }
 
-export { expect };
+export { expect, type Page };
