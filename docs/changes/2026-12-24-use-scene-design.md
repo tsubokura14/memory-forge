@@ -90,12 +90,10 @@
 
 ### スマホの上の帯
 
-- ホーム画面から開いたとき、画面のいちばん上の帯（時刻や電池が出るところ）は、絵のいちばん上の色とつながって見える。ライトとダーク、どの画面でも同じ色にする
+- ホーム画面から開いたとき、画面のいちばん上の帯（時刻や電池が出るところ）は、絵の上の暗い色に近い1つの色にする。ライトとダーク、どの画面でも同じ
 - 下に引っ張ると更新されるのは、今と同じくホームだけ
 
 ## 画面
-
-スクリーンショットは、合意したあとに撮って足す。
 
 ### 見た目の決まり（仕上げで `docs/ui.md` へ移す）
 
@@ -111,58 +109,185 @@
 - 絵の上の文字は白。読めるように、文字のある側の絵を少し暗くする。ダークでは絵全体も少し暗くする
 - 点線・破線の枠は使わない（今と同じ）。絵の中の道の点は除く
 
+### 寸法と色の値（トークンにするときの元）
+
+プロトタイプは本番の作業で読めないので、画像から読み取れない値をここに書く。
+
+**絵と紙の大きさ**
+
+| 場所 | スマホ（640px 未満）の絵の高さ | それ以上の幅の絵の幅 |
+| --- | --- | --- |
+| ホーム | 281px。送ると 88px まで低くなる | 画面の 32%（240〜440px） |
+| 解く準備 | 184px | 同じ |
+| 解く・見直し | 130px。送ると 88px まで低くなる | 同じ |
+| 結果 | 300px | 同じ |
+| 問題の管理・取り込み・設定 | 150px | 画面の 22%（200〜300px） |
+| ログイン | 画面の 58% | 画面の 58% |
+
+- 紙は絵に 28px 重なる（ホームと解くのスマホでは、重なりは 21px）。中身の幅は 60rem で止める
+- 絵の低くなり方は、送った量と同じだけ。紙の中身は、低くなる間にずれない
+- ホームで絵が低くなるとき：絵に暗い色（#0a0c1e）を最大 55% まで重ねる。大きい連続日数は早めに消し、小さいほうは低くなりきるころに出す
+
+**色**（h・a・b はテーマが持つ色相。「一晩の旅」は h=305、a=38、b=295）
+
+| 役目 | ライト | ダーク |
+| --- | --- | --- |
+| bg（紙） | oklch(0.987 0.007 h) | oklch(0.215 0.035 h) |
+| surface | oklch(0.95 0.014 h) | oklch(0.285 0.045 h) |
+| border | oklch(0.89 0.018 h) | oklch(0.37 0.045 h) |
+| border-strong | oklch(0.76 0.035 h) | oklch(0.52 0.045 h) |
+| text | oklch(0.28 0.045 h) | oklch(0.95 0.012 h) |
+| muted | oklch(0.49 0.035 h) | oklch(0.76 0.035 h) |
+| accent（主な操作） | oklch(0.37 0.095 b) | oklch(0.87 0.085 a) |
+| on-accent | #ffffff | oklch(0.25 0.055 h) |
+| accent-soft（選んでいる行） | oklch(0.93 0.035 a) | oklch(0.34 0.06 a) |
+| mark（身についた線、選んだ丸、フォーカスの枠） | oklch(0.62 0.14 a) | oklch(0.78 0.125 a) |
+| pick（選んだ切り替えボタン、プルダウン、選択肢の記号の地） | #ffffff | oklch(0.43 0.065 h) |
+| success / success-soft | #226449 / #dcece0 | #8adbb0 / #234539 |
+| danger / danger-soft | #a3382f / #f3dcd8 | #f79c8f / #4a2a30 |
+| warning / warning-soft | #85560b / #f7e9cd | #edbd6a / #463720 |
+| overlay | rgb(14 12 32 / 0.5) | 同じ |
+| code-bg | oklch(0.27 0.05 h) | oklch(0.155 0.03 h) |
+| コードの文字 / 行番号 | #f1ecff / oklch(0.65 0.04 h) | 同じ |
+| キーワード / 文字列 / コメント | oklch(0.83 0.1 a) / #f6e3a1 / oklch(0.72 0.03 h) | 同じ |
+
+- 絵の上：文字は白、灯った炎は #ffcf7a、線だけの炎は白の 60%、正解の数は #b8f0d0、不正解の数は #ffc4ba、結果の丸の中の文字は #2c2444
+- スマホの上の帯：#19173d（解く準備の絵の、暗くしたあとの上の色。ホームと解くの上の色のあいだで、どちらともつながって見える）
+
+**「一晩の旅」の絵**（幅 390 で描き、高さ H は面の縦横の比に合わせる。色は上から下へのグラデーション、山は奥から手前の順）
+
+| 絵 | 空 | 星 | 丸いもの | 山（稜線の高さ、揺れ、色） |
+| --- | --- | --- | --- | --- |
+| ホーム・ログイン | #3a2d6b → #a34f78 → #f59a68 | 上の 30% に14個 | 夕日：(292, 0.58H)、半径 34、#ffd98f。山の後ろ | 0.62H・14・#8a4470／0.75H・11・#5a3264／0.88H・7・#33224f |
+| 解く準備・見直し・問題の管理・取り込み・設定 | #231f52 → #6a3f78 → #c9687a | 上の 60% に34個 | なし | 0.64H・12・#5a3a70／0.84H・8・#2f2350 |
+| 解く | #11143a → #2f2a64 | 全体に46個 | 月（今いる場所）：半径 11、#fff0cc、まわりに半径 30 の光（#ffe7b3） | なし |
+| 結果 | #4a5ba0 → #e8917f → #ffd99a | なし | 得点の丸：(195, 0.6H)、半径 58、#fff4cf、まわりに半径 170 の光（#fff3c4） | 0.76H・12・#c9788a／0.88H・9・#8a5a8c |
+
+- 山の稜線は、ゆるい波（大きい波に、細かい波を45%の大きさで重ねる）
+- 解く絵の道：x = 28 + 334t、y = 0.78H − 0.42H・sin(πt)（t は 0〜1）を、白 40% の点で描く。n 問の i 番目（0から）のしるしは t = (i + 0.5) / n。月は、今の問題の t
+  - 正解は半径 6 の四つ角の星（#ffe2a0、薄い光つき）、不正解は半径 3.6 の輪（#ffab9a）
+- 文字を読みやすくする暗がり（#0a0c1e、最大 40%）：横長の絵は左から右へ、縦長の絵と結果は上から下へ薄くなる。解く・ログインには付けない
+- ダークでは、絵全体に #080a18 を 16%（結果は 8%）重ねる
+- ログインの「ハンマーと星」：[hammer-star.svg](2026-12-24-use-scene-design/hammer-star.svg)。84px の角の丸い四角（角は幅の 22.5%）で、スマホでは絵と紙の境目に重ねる
+
+**文字の大きさ**：連続日数 64px、解く準備の科目の名前 30px、問題の管理・取り込み・設定の見出し 24px、結果の丸の数は絵の幅の 11.8%（ほかは今のトークンのまま）
+
+### 画像を見るときの注意
+
+- 画像と文が違うときは、文に合わせる
+- PC の縦に長い画像は、中身を全部写すために画面を高くして撮ったもの。本番では、絵は画面の高さで止まり、下のボタンは画面の下に固定される
+- 線の長さは、見本では12段階に丸めてある。本番は割合どおりにする
+- 見本のデータ（正解の数、並び、絵のしるし）は決まった値で、画面どうしで合っていないところがある
+
 ### ホーム（home）
 
-| 状態 | 表示 |
-| --- | --- |
-| 通常 | 「12 日連続」と灯った7つの炎、科目のカード |
-| 送ったところ（スマホ） | 低い絵の左上に小さい炎と「12 日連続」 |
-| 途中で切れた日がある | 解いていない日の炎は線だけ |
-| 今日まだ | 「今日はまだ」と、右端が線だけの炎 |
-| 0日 | 「今日解くと連続日数が始まります」と7日分の炎 |
-| 日数が大きい | 「9,999 日連続」が1行に収まる |
-| 連続日数の読み込み中・エラー | 点滅する枠／「連続日数を読み込めませんでした」 |
-| 科目が0件 | 絵だけ。紙に「まだ科目がありません」と取り込む |
-| 科目が多い・名前が長い | カードが続く。名前は折り返す |
-| 科目の読み込み中・エラー | カードの形の枠を4つ点滅／danger の帯と「もう一度読み込む」 |
-| メニューを開いた | 問題の管理・設定・ログアウト |
+| 状態 | 表示 | スクリーンショット |
+| --- | --- | --- |
+| 通常 | 「12 日連続」と灯った7つの炎、科目のカード | ![](2026-12-24-use-scene-design/home-default.png) ![](2026-12-24-use-scene-design/home-default-mobile.png) ![](2026-12-24-use-scene-design/home-default-dark.png) ![](2026-12-24-use-scene-design/home-default-dark-mobile.png) |
+| 送ったところ（スマホ） | 低い絵の左上に小さい炎と「12 日連続」 | ![](2026-12-24-use-scene-design/home-many-scrolled-mobile.png) |
+| 途中で切れた日がある | 解いていない日の炎は線だけ | ![](2026-12-24-use-scene-design/home-streak-short.png) |
+| 今日まだ | 「今日はまだ」と、右端が線だけの炎 | ![](2026-12-24-use-scene-design/home-streak-pending.png) ![](2026-12-24-use-scene-design/home-streak-pending-mobile.png) |
+| 0日 | 「今日解くと連続日数が始まります」と7日分の炎 | ![](2026-12-24-use-scene-design/home-no-streak.png) ![](2026-12-24-use-scene-design/home-no-streak-mobile.png) |
+| 日数が大きい | 「9,999 日連続」が1行に収まる | ![](2026-12-24-use-scene-design/home-long.png) ![](2026-12-24-use-scene-design/home-long-mobile.png) |
+| 連続日数の読み込み中 | 絵の上に点滅する枠 | ![](2026-12-24-use-scene-design/home-streak-loading.png) |
+| 連続日数のエラー | 「連続日数を読み込めませんでした」 | ![](2026-12-24-use-scene-design/home-streak-error.png) |
+| 科目が0件 | 絵だけ。紙に「まだ科目がありません」と取り込む | ![](2026-12-24-use-scene-design/home-empty.png) ![](2026-12-24-use-scene-design/home-empty-mobile.png) |
+| 科目が多い | カードが続く | ![](2026-12-24-use-scene-design/home-many.png) ![](2026-12-24-use-scene-design/home-many-mobile.png) |
+| 科目の名前が長い | カードの中で折り返す | ![](2026-12-24-use-scene-design/home-huge-mobile.png) |
+| 科目の読み込み中 | カードの形の枠を4つ点滅 | ![](2026-12-24-use-scene-design/home-loading.png) |
+| 科目のエラー | danger の帯「科目を読み込めませんでした。」と「もう一度読み込む」 | ![](2026-12-24-use-scene-design/home-error.png) |
+| メニューを開いた | 問題の管理・設定・ログアウト。PC では右の紙の上に重なって開く | ![](2026-12-24-use-scene-design/home-menu-open.png) ![](2026-12-24-use-scene-design/home-menu-open-mobile.png) |
 
 ### 解く準備（setup）
 
-| 状態 | 表示 |
-| --- | --- |
-| 通常 | 見出しの行に印の意味。All の行を選んでいる |
-| 問題が足りない | 「この選び方で出せるのは8問です」と「8問を解きはじめる」 |
-| 出せる問題がない（6つの理由） | 黄色い地の帯に理由。「解きはじめる」は薄く、押せない |
-| Topic が多い | 一覧の中だけを送る（スマホ） |
-| 読み込み中・エラー | 行の形の枠を6つ点滅／danger の帯と「もう一度読み込む」 |
+| 状態 | 表示 | スクリーンショット |
+| --- | --- | --- |
+| 通常 | 見出しの行に印の意味。All の行を選んでいる | ![](2026-12-24-use-scene-design/setup-default.png) ![](2026-12-24-use-scene-design/setup-default-mobile.png) ![](2026-12-24-use-scene-design/setup-default-dark-mobile.png) |
+| 問題が足りない | 「この選び方で出せるのは8問です」と「8問を解きはじめる」 | ![](2026-12-24-use-scene-design/setup-few.png) ![](2026-12-24-use-scene-design/setup-few-mobile.png) |
+| 間違いで絞る | Decorators・間違い・ばらばら | ![](2026-12-24-use-scene-design/setup-target-wrong.png) |
+| 全部に不備 | 黄色い地の帯に理由。「解きはじめる」は薄く、押せない | ![](2026-12-24-use-scene-design/setup-none.png) ![](2026-12-24-use-scene-design/setup-none-mobile.png) |
+| ほかの、出せる問題がない理由 | 同じ見た目で、理由の文だけが変わる（文は `docs/specs/solve.md` の6つ） | ![](2026-12-24-use-scene-design/setup-target-empty.png) ![](2026-12-24-use-scene-design/setup-target-unanswered-lowest.png) ![](2026-12-24-use-scene-design/setup-unanswered.png) |
+| Topic が多い | スマホでは、一覧の中だけを送る | ![](2026-12-24-use-scene-design/setup-many.png) ![](2026-12-24-use-scene-design/setup-many-mobile.png) |
+| 読み込み中 | 行の形の枠を6つ点滅 | ![](2026-12-24-use-scene-design/setup-loading.png) |
+| エラー | danger の帯と「もう一度読み込む」。科目の名前は出さない（今と同じ。画像には写っている） | ![](2026-12-24-use-scene-design/setup-error.png) |
 
 ### 解く・見直し（solve）
 
-| 状態 | 表示 |
-| --- | --- |
-| 答える前（単一・複数・何も選んでいない・コードの選択肢・言語なし） | 絵に進み具合。選んだものは文字の色の枠 |
-| 答える前に旗・答えたあとに旗 | 不備が黄色い地。答える前だけ「飛ばす」が出る |
-| 旗を付けられない・外せない（問題・解説） | 「不備」のすぐ下に danger の帯 |
-| 答えたあと（単一・複数・選ばずに・コードの選択肢） | 帯と、選択肢の緑・赤の地 |
-| 解説 | 紙に解説 |
-| 送ったところ（スマホ） | 絵が低くなり、「やめる」と数は残る |
-| 最後の問題・問題が多い（100問）・解き直し | 結果を見る／月だけ／1 / 3 |
-| 読み込み中・保存のエラー | 点滅する枠／選択肢の下に danger の帯 |
-| やめる・選ばずに答え合わせ の確認 | ダイアログ |
-| 見直し（不正解・選ばずに） | 左上に「結果に戻る」。進み具合は出さない |
+| 状態 | 表示 | スクリーンショット |
+| --- | --- | --- |
+| 答える前（単一選択） | 絵に進み具合。選んだものは文字の色の枠 | ![](2026-12-24-use-scene-design/solve-question.png) ![](2026-12-24-use-scene-design/solve-question-mobile.png) ![](2026-12-24-use-scene-design/solve-question-dark-mobile.png) |
+| 送ったところ（スマホ） | 絵が低くなり、「やめる」と数は残る | ![](2026-12-24-use-scene-design/solve-question-scrolled-mobile.png) |
+| 答える前（複数選択） | 記号は四角 | ![](2026-12-24-use-scene-design/solve-multiple.png) ![](2026-12-24-use-scene-design/solve-multiple-mobile.png) |
+| 何も選んでいない | 「答え合わせする」は薄くしない | ![](2026-12-24-use-scene-design/solve-unselected.png) |
+| 選択肢がコード | 濃い地のコードブロック。スマホでは記号を上に置く | ![](2026-12-24-use-scene-design/solve-code-choices.png) ![](2026-12-24-use-scene-design/solve-code-choices-mobile.png) |
+| 色を付けられない言語 | コードが1色 | ![](2026-12-24-use-scene-design/solve-no-language.png) |
+| 答える前に旗 | 不備が黄色い地。左に「飛ばす」 | ![](2026-12-24-use-scene-design/solve-flagged.png) ![](2026-12-24-use-scene-design/solve-flagged-mobile.png) |
+| 答えたあとに旗 | 不備が黄色い地。下は答えたあとと同じ | ![](2026-12-24-use-scene-design/solve-answered-flagged.png) |
+| 旗を付けられない | 「不備」のすぐ下に danger の帯 | ![](2026-12-24-use-scene-design/solve-flag-error.png) ![](2026-12-24-use-scene-design/solve-flag-error-mobile.png) |
+| 旗を付けられない（解説） | 解説の上に同じ帯 | ![](2026-12-24-use-scene-design/solve-flag-error-explanation.png) |
+| 旗を外せない | 同じ場所に帯。旗は付いたまま | ![](2026-12-24-use-scene-design/solve-unflag-error.png) |
+| 答えたあと | 帯と、選択肢の緑・赤の地 | ![](2026-12-24-use-scene-design/solve-answered.png) ![](2026-12-24-use-scene-design/solve-answered-mobile.png) ![](2026-12-24-use-scene-design/solve-answered-dark.png) ![](2026-12-24-use-scene-design/solve-answered-dark-mobile.png) |
+| 答えたあと（複数・選ばずに・コード） | 選ばなかった正解の記号は薄い緑 | ![](2026-12-24-use-scene-design/solve-answered-multiple.png) ![](2026-12-24-use-scene-design/solve-answered-unselected.png) ![](2026-12-24-use-scene-design/solve-answered-code-choices.png) |
+| 解説 | 紙に解説。枠で囲まない | ![](2026-12-24-use-scene-design/solve-explanation.png) ![](2026-12-24-use-scene-design/solve-explanation-mobile.png) |
+| 最後の問題 | 「結果を見る」 | ![](2026-12-24-use-scene-design/solve-last.png) |
+| 問題が多い（100問） | しるしはなく、月だけ | ![](2026-12-24-use-scene-design/solve-many.png) ![](2026-12-24-use-scene-design/solve-many-mobile.png) |
+| 解き直し | 1 / 3 | ![](2026-12-24-use-scene-design/solve-retry.png) |
+| 読み込み中 | 点滅する枠。「やめる」は薄く、押せない | ![](2026-12-24-use-scene-design/solve-loading.png) |
+| 保存のエラー | 選択肢の下に danger の帯 | ![](2026-12-24-use-scene-design/solve-error.png) |
+| 選ばずに答え合わせの確認 | ダイアログ | ![](2026-12-24-use-scene-design/solve-confirm-unselected.png) ![](2026-12-24-use-scene-design/solve-confirm-unselected-mobile.png) |
+| やめるの確認 | ダイアログ | ![](2026-12-24-use-scene-design/solve-quit.png) |
+| 見直し | 左上に「結果に戻る」。進み具合は出さない | ![](2026-12-24-use-scene-design/solve-review.png) ![](2026-12-24-use-scene-design/solve-review-mobile.png) ![](2026-12-24-use-scene-design/solve-review-unselected.png) |
 
 ### 結果（result）
 
-| 状態 | 表示 |
-| --- | --- |
-| 通常・間違いが多い | 丸に得点。正答率、数、間違えた問題、Topic ごと |
-| 全部正解 | 一覧なし。「もう一度解く」 |
-| 全部に不備 | 丸に「—」と「数える問題なし」 |
+| 状態 | 表示 | スクリーンショット |
+| --- | --- | --- |
+| 通常 | 丸に得点。正答率、数、間違えた問題、Topic ごと | ![](2026-12-24-use-scene-design/result-default.png) ![](2026-12-24-use-scene-design/result-default-mobile.png) ![](2026-12-24-use-scene-design/result-default-dark-mobile.png) |
+| 間違いが多い | 一覧の行が続く | ![](2026-12-24-use-scene-design/result-many.png) |
+| 全部正解 | 一覧なし。「もう一度解く」 | ![](2026-12-24-use-scene-design/result-perfect.png) |
+| 全部に不備 | 丸に「—」と「数える問題なし」 | ![](2026-12-24-use-scene-design/result-all-flagged.png) ![](2026-12-24-use-scene-design/result-all-flagged-mobile.png) |
 
-### 問題の管理（manage）・取り込み（import）・設定（settings）・ログイン（login）
+### 問題の管理（manage）
 
-状態は `docs/specs/` の今の一覧と同じ。どれも新しい見た目で出す。
+| 状態 | 表示 | スクリーンショット |
+| --- | --- | --- |
+| 通常 | 絞り込みは薄い地の面、行は区切り線だけ。不備の行は黄色い地 | ![](2026-12-24-use-scene-design/manage-default.png) ![](2026-12-24-use-scene-design/manage-default-mobile.png) ![](2026-12-24-use-scene-design/manage-default-dark-mobile.png) |
+| プルダウンを開いた | 科目・Topic・Topic が多い | ![](2026-12-24-use-scene-design/manage-subject-open.png) ![](2026-12-24-use-scene-design/manage-topic-open.png) ![](2026-12-24-use-scene-design/manage-topics-many.png) |
+| 不備だけ・0件 | 「Python の不備を書き出す」／「Python に不備の問題はありません。」 | ![](2026-12-24-use-scene-design/manage-flagged.png) ![](2026-12-24-use-scene-design/manage-flagged-empty.png) |
+| 科目が0件 | 薄い地の面に「まだ科目がありません。」 | ![](2026-12-24-use-scene-design/manage-empty.png) |
+| 問題が多い | 番号は丸いボタン。スマホでは「4 / 10」 | ![](2026-12-24-use-scene-design/manage-many.png) ![](2026-12-24-use-scene-design/manage-many-mobile.png) |
+| 読み込み中・エラー | 選び方を変えたとき／書き出すは出さない | ![](2026-12-24-use-scene-design/manage-loading.png) ![](2026-12-24-use-scene-design/manage-error.png) |
+| 書き出せない | 絞り込みの下に danger の帯 | ![](2026-12-24-use-scene-design/manage-export-error.png) |
+| 削除の確認・消せない | ダイアログ | ![](2026-12-24-use-scene-design/manage-delete-question.png) ![](2026-12-24-use-scene-design/manage-delete-topic.png) ![](2026-12-24-use-scene-design/manage-delete-subject.png) ![](2026-12-24-use-scene-design/manage-delete-error.png) |
+
+### 取り込み（import）
+
+| 状態 | 表示 | スクリーンショット |
+| --- | --- | --- |
+| ファイルを選ぶ | 実線の枠 | ![](2026-12-24-use-scene-design/import-select.png) ![](2026-12-24-use-scene-design/import-select-mobile.png) |
+| 確かめ中 | ファイル名と「確かめています…」 | ![](2026-12-24-use-scene-design/import-checking.png) |
+| 誤り | danger の帯と、区切り線の一覧 | ![](2026-12-24-use-scene-design/import-errors.png) |
+| 取り込む前の確認 | 数は薄い地の3つの面。前は赤、後は緑の地（枠なし） | ![](2026-12-24-use-scene-design/import-preview.png) ![](2026-12-24-use-scene-design/import-preview-mobile.png) ![](2026-12-24-use-scene-design/import-preview-new.png) |
+| 取り込み中 | ボタンの文字が「取り込んでいます…」になり、2つとも押せない（今と同じ） |  |
+| 取り込んだ | 緑の地の面 | ![](2026-12-24-use-scene-design/import-done.png) |
+| サーバーのエラー | danger の帯と「もう一度取り込む」 | ![](2026-12-24-use-scene-design/import-error.png) |
+
+### 設定（settings）
+
+| 状態 | 表示 | スクリーンショット |
+| --- | --- | --- |
+| 通常・ダーク | 明るさ、Google アカウント | ![](2026-12-24-use-scene-design/settings-default.png) ![](2026-12-24-use-scene-design/settings-default-mobile.png) ![](2026-12-24-use-scene-design/settings-dark.png) |
+| 紐づけた・移っている間・外している間 | 今と同じ中身 | ![](2026-12-24-use-scene-design/settings-linked.png) ![](2026-12-24-use-scene-design/settings-linking.png) ![](2026-12-24-use-scene-design/settings-unlinking.png) |
+| 紐づけ・外すの失敗 | danger の帯 | ![](2026-12-24-use-scene-design/settings-link-error.png) ![](2026-12-24-use-scene-design/settings-unlink-error.png) |
+| アカウントを読み込めない | 失敗と同じ場所に、danger の帯と「もう一度読み込む」（今と同じ） |  |
+
+### ログイン（login）
+
+| 状態 | 表示 | スクリーンショット |
+| --- | --- | --- |
+| 通常 | 大きい絵。紙に「ハンマーと星」、アプリ名、ボタン | ![](2026-12-24-use-scene-design/login-default.png) ![](2026-12-24-use-scene-design/login-default-mobile.png) ![](2026-12-24-use-scene-design/login-default-dark-mobile.png) |
+| 移っている間 | ボタンが薄い | ![](2026-12-24-use-scene-design/login-loading.png) |
+| エラー | ボタンの上に danger の帯 | ![](2026-12-24-use-scene-design/login-google-error.png) ![](2026-12-24-use-scene-design/login-server-error.png) |
 
 ## やらないこと
 
@@ -199,11 +324,14 @@
 
 ## 調べたこと
 
-- プロトタイプが今の本番・仕様と違っていて、直すところ
+- 下書きのときに、プロトタイプが今の本番・仕様と違っていたところ（どれもプロトタイプで直した）
   - 旗の保存に失敗したときの帯（#168）がない → 足す
   - 「不備」に指を乗せると色が変わる（#170 でなくした）→ なくす
   - 取り込みのファイルを置く枠が破線 → 実線にする（`docs/ui.md` の決まり）
   - 絵のテーマを選ぶ欄がある → この Issue の分では隠す
+  - 問題の管理のエラーで書き出すが出る、解くの読み込み中に「やめる」が薄くない → 今の仕様に合わせた
+- 「一晩の旅」のトークンの明るさの差（ライト・ダーク）を計算し、文字に使う主な組み合わせは、どれも 4.5:1 以上だった。絵の上の文字は、この会話では測っていない
+- 解く画面とホームの絵を送りながら低くする動きは、スマホの実機で確かめていない。送るたびに絵を描き直さず、描いた絵の見える範囲を変える作りにすると重くなりにくい（`/dev-build` で作り方を決め、公開した確かめ用の URL を実機で触って確かめる）
 
 ---
 
@@ -225,6 +353,7 @@ decisions スキルの「AIが決めてよいもの」で、AIが選んだもの
 - 設定の「テーマ」を「明るさ」と呼ぶ。理由：プロトタイプの言葉で、#175 で絵のテーマが入っても言葉がぶつからない。比べた案：#175 まで「テーマ」のまま（2回変えることになる）
 - 飛ばした問題は、絵の道の上にしるしを出さず、場所を空ける。理由：記録に残さない問題だから。比べた案：旗のしるしを出す（小さくて見分けにくい）
 - スマホの上の帯は、ライト・ダークとも絵の上の色にする。理由：絵はどちらでも暗い色で始まるので、画面とつながる。比べた案：画面ごとに色を変える（移るたびに帯がちらつく）
+- ホーム画面から開いた直後の画面と、下の帯の色は、今と同じくダークの地の色（新しい値）にする
 - 画像の比べは、今の画面と状態をそのまま撮り直し、テーマは増やさない
 
 ## 確かめ方

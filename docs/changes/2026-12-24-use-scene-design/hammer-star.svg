@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- アプリのアイコン（アイコンの案の 3）。角は端末が丸める -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1a45"/><stop offset="0.5" stop-color="#46306f"/><stop offset="1" stop-color="#a34f78"/></linearGradient>
+    <radialGradient id="light"><stop offset="0" stop-color="#ff9d5a" stop-opacity="0.6"/><stop offset="1" stop-color="#ff9d5a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <circle cx="376" cy="356" r="190" fill="url(#light)"/>
+  <g transform="translate(-30 -14) rotate(45 256 256)"><rect x="236" y="196" width="40" height="232" rx="18" fill="#f0803c"/><path d="M186 116H330A14 14 0 0 1 344 130V196A14 14 0 0 1 330 210H206Q160 206 134 166Q152 122 186 116Z" fill="#fff1da"/></g>
+  <path d="M376 296Q388 344 436 356Q388 368 376 416Q364 368 316 356Q364 344 376 296Z" fill="#ffe2a0"/>
+  <path d="M290 384Q294.8 403.2 314 408Q294.8 412.8 290 432Q285.2 412.8 266 408Q285.2 403.2 290 384Z" fill="#fff1da"/>
+  <path d="M436 250Q440 266 456 270Q440 274 436 290Q432 274 416 270Q432 266 436 250Z" fill="#fff1da"/>
+</svg>
