@@ -224,6 +224,38 @@ test.describe("ログインした状態を保存したもので開く", () => {
     await expectFullPage(page, "home-long-mobile.png");
   });
 
+  test("科目の名前が長いと、スマホの幅ではカードの中で折り返し、隣のカードと高さがそろう", async ({
+    page,
+  }) => {
+    // 空白で区切れない長い語も、カードの中で折り返す
+    const long =
+      "AWS Certified Solutions Architect Associate SupercalifragilisticexpialidociousArchitecture";
+    const counts = { correct: 1, wrong: 1, new: 1 };
+    await resetWithAnswers([
+      subjectWith(long, "s0", counts),
+      subjectWith("Python", "s1", counts),
+    ]);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const subjects = page.getByRole("list", { name: "科目" });
+    const longCard = subjects.getByRole("link", { name: long });
+    const shortCard = subjects.getByRole("link", { name: "Python" });
+    await expect(longCard).toBeVisible();
+    await expect(shortCard).toBeVisible();
+
+    const name = await longCard.getByText(long).evaluate((el) => ({
+      overflow: el.scrollWidth - el.clientWidth,
+      lines: el.clientHeight / parseFloat(getComputedStyle(el).lineHeight),
+    }));
+    expect(name.overflow).toBeLessThanOrEqual(0);
+    expect(name.lines).toBeGreaterThan(1.5);
+
+    const longBox = (await longCard.boundingBox())!;
+    const shortBox = (await shortCard.boundingBox())!;
+    expect(shortBox.y).toBe(longBox.y);
+    expect(shortBox.height).toBe(longBox.height);
+  });
+
   test("home-many：スマホの幅で下へ送ると絵が低くなり、小さい連続日数とメニューが残る。広い幅では絵が動かない", async ({
     page,
   }) => {
