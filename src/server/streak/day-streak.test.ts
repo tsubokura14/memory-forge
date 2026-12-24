@@ -15,7 +15,7 @@ describe("dayStreak", () => {
         ["2026-01-12", "2026-01-13", "2026-01-14", "2026-01-15"],
         "2026-01-15",
       ),
-    ).toEqual({
+    ).toMatchObject({
       days: 4,
       today: "done",
     });
@@ -24,14 +24,14 @@ describe("dayStreak", () => {
   test("今日まだで昨日答えていれば、昨日までの日数で keep", () => {
     expect(
       dayStreak(["2026-01-12", "2026-01-13", "2026-01-14"], "2026-01-15"),
-    ).toEqual({
+    ).toMatchObject({
       days: 3,
       today: "keep",
     });
   });
 
   test("今日も昨日もなければ0で none", () => {
-    expect(dayStreak(["2026-01-13"], "2026-01-15")).toEqual({
+    expect(dayStreak(["2026-01-13"], "2026-01-15")).toMatchObject({
       days: 0,
       today: "none",
     });
@@ -53,5 +53,30 @@ describe("dayStreak", () => {
         "2026-01-02",
       ).days,
     ).toBe(4);
+  });
+
+  test("今日までの7日分を古い順に返す。7日より前は入れず、日数が切れていても答えた日は残す", () => {
+    expect(
+      dayStreak(
+        ["2026-01-02", "2025-12-29", "2025-12-27", "2025-12-26"],
+        "2026-01-02",
+      ).week,
+    ).toEqual([true, false, true, false, false, false, true]);
+  });
+
+  test("今日まだなら、7日分の右端だけが false", () => {
+    expect(
+      dayStreak(
+        [
+          "2026-01-09",
+          "2026-01-10",
+          "2026-01-11",
+          "2026-01-12",
+          "2026-01-13",
+          "2026-01-14",
+        ],
+        "2026-01-15",
+      ).week,
+    ).toEqual([true, true, true, true, true, true, false]);
   });
 });
