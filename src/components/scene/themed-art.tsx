@@ -13,8 +13,7 @@ import { SceneArt } from "./scene-art";
 
 const allThemes = sceneThemes.map(({ value }) => value);
 
-// 選んでいるテーマの絵。サーバーと、動き出す最初の描画では、どのテーマかわからないので全部の絵を出し、
-// scene.css が data-scene-theme と同じものだけを見せる（docs/design.md の「テーマと明るさ」）
+// 選んでいるテーマの絵。サーバーと、動き出す最初の描画では、全部の絵を出す（docs/design.md の「テーマと明るさ」）
 export function ThemedArt({
   scene,
   trail,

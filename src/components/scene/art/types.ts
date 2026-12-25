@@ -6,7 +6,7 @@ export type SceneName = "home" | "setup" | "solve" | "result";
 export type Art = {
   // 上から下へのグラデーション。色の間は同じ幅
   sky: string[];
-  // 空の上に、奥から手前の順に並べる層。place.tsx の置き方（At・Stretch・Disc・Halo）で置く
+  // 空の上に、奥から手前の順に並べる層。place.tsx の置き方（At・Stretch・StretchBelow・Upright・Disc・Halo など）で置く
   layers: React.ReactNode;
 };
 

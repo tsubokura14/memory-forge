@@ -1,4 +1,4 @@
-import { At, Disc, Halo, Stretch, top } from "./place";
+import { At, Disc, Halo, StretchBelow } from "./place";
 import { Dots, Ridge, ScoreDisc } from "./shapes";
 import { JourneyTrail, roadX, type RoadPoint } from "./trail";
 import type { ThemeArt } from "./types";
@@ -113,14 +113,12 @@ function Mesa({
   return (
     <>
       {/* 上の 14 だけは形を崩さず、その下の斜面を、絵の下の端まで伸ばす */}
-      <div className="absolute inset-x-0 bottom-0" style={{ top: top(y, 14) }}>
-        <Stretch>
-          <path
-            d={`M${at(0.12)} 0H${at(0.85)}L${at(1)} 100H${at(0)}Z`}
-            fill={color}
-          />
-        </Stretch>
-      </div>
+      <StretchBelow y={y} dy={14}>
+        <path
+          d={`M${at(0.12)} 0H${at(0.85)}L${at(1)} 100H${at(0)}Z`}
+          fill={color}
+        />
+      </StretchBelow>
       <At y={y}>
         <path
           d={`M${at(0.12)} 14L${at(0.16)} 0H${at(0.8)}L${at(0.85)} 14Z`}

@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { At, Halo, Stretch, top } from "./place";
+import { At, Halo, StretchBelow } from "./place";
 import { Dots, Ridge, ScoreDisc, Yacht } from "./shapes";
 import { JourneyTrail, type RoadPoint } from "./trail";
 import type { ThemeArt } from "./types";
@@ -156,11 +156,9 @@ function Cape({ x, y, color }: { x: number; y: number; color: string }) {
   return (
     <>
       {/* 上の 26 だけは形を崩さず、その下の崖を、絵の下の端まで伸ばす */}
-      <div className="absolute inset-x-0 bottom-0" style={{ top: top(y, 26) }}>
-        <Stretch>
-          <path d={`M${x + 14} 0H390V100H${x}Z`} fill={color} />
-        </Stretch>
-      </div>
+      <StretchBelow y={y} dy={26}>
+        <path d={`M${x + 14} 0H390V100H${x}Z`} fill={color} />
+      </StretchBelow>
       <At y={y}>
         <path
           d={`M${x + 14} 26L${x + 34} 8 ${x + 60} 0 390-3V26.5H${x + 14}Z`}

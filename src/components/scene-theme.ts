@@ -35,7 +35,6 @@ function applySceneTheme(name: string | null, bars: Record<string, string>) {
   meta.setAttribute("content", bars[known]);
 }
 
-// 覚えられないブラウザでも選んだものが出るように、localStorage ではなく、付けた値を読む
 export function readSceneTheme(): SceneTheme {
   const name = document.documentElement.getAttribute("data-scene-theme");
   return sceneThemes.find(({ value }) => value === name)?.value ?? "night";

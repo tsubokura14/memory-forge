@@ -1,5 +1,5 @@
 import { MAX_MARKED_QUESTIONS, type SolveTrail } from "@/server/solve/trail";
-import { ART_WIDTH, At, cqw, Disc, Halo } from "./place";
+import { ART_WIDTH, At, Disc, Halo, KeepBelow } from "./place";
 import { Dots, Firs, Ridge, ScoreDisc, seededRandom } from "./shapes";
 import { Road, roadX } from "./trail";
 import type { ThemeArt } from "./types";
@@ -49,15 +49,14 @@ export const train: ThemeArt = {
     layers: (
       <>
         <ScoreDisc color="#fff6da" glow={{ color: "#ffe9b0", opacity: 0.55 }} />
-        {/* 種は、スマホの幅で得点の文字に重ならないように、真ん中の2軒が低くなるもの */}
-        <div
-          className="absolute inset-0"
-          // 640px に近いスマホの幅では、家が大きくなるほどには絵が高くならず、屋根が得点の文字に重なるので、
-          // 地面を、幅 390 のときと同じだけ丸の真ん中から離す（% は絵の高さ。0.86 と丸の真ん中の 0.6 の差）
-          style={{ translate: `0 max(0px, ${cqw(78)} - 26%)` }}
-        >
+        {/*
+          640px に近いスマホの幅では、家が大きくなるほどには絵が高くならず、屋根が得点の文字に重なるので、
+          地面を、幅 390 のときと同じだけ丸の真ん中（0.6）から離す。
+          種は、スマホの幅で得点の文字に重ならないように、真ん中の2軒が低くなるもの
+        */}
+        <KeepBelow y={0.86} from={0.6} gap={78}>
           <Houses y={0.86} count={8} seed={112} />
-        </div>
+        </KeepBelow>
         <Ridge y={0.88} swing={3} color="#eef3fe" phase={2} />
         <Dots count={70} band={0.95} seed={43} opacity={0.95} />
       </>

@@ -1,9 +1,8 @@
 import { ART_WIDTH, At, Disc, Halo, Stretch, Upright } from "./place";
 
-// いくつかのテーマの絵で使う形。小数を丸めるのは、サーバーとブラウザで sin の最後の桁が違っても、同じ HTML にするため
+// いくつかのテーマの絵で使う形。乱数の種と小数の丸めは、docs/design.md の「絵と紙の入れ物」
 
-// 線形合同法（値は Numerical Recipes のもの）。ものを散らすだけなので、質のよい乱数は要らない。
-// 種を決めて使い、開くたび・撮るたびに並びが変わらないようにする
+// 線形合同法（値は Numerical Recipes のもの）。ものを散らすだけなので、質のよい乱数は要らない
 export function seededRandom(seed: number) {
   let state = seed;
   return () => {
@@ -120,8 +119,7 @@ const SNOW = [
   [-0.28, 0.28],
 ];
 
-// 横に並ぶもみの木。y は根元、height は木の高さの目安で、どちらも絵の高さに対する割合。
-// 1本ずつ置くのは、広い幅の縦長の絵でも、細長くならずに横にも大きくなるようにするため
+// 横に並ぶもみの木。y は根元、height は木の高さの目安で、どちらも絵の高さに対する割合
 export function Firs({
   y,
   dy = 0,

@@ -53,6 +53,45 @@ export function Stretch({ children }: { children: React.ReactNode }) {
   );
 }
 
+// 高さ y から絵の下の端までの間だけに広げる Stretch。中身の縦は、その間に対する %
+export function StretchBelow({
+  y,
+  dy,
+  children,
+}: {
+  y: number;
+  dy?: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="absolute inset-x-0 bottom-0" style={{ top: top(y, dy) }}>
+      <Stretch>{children}</Stretch>
+    </div>
+  );
+}
+
+// 高さ y に置く中身を、高さ from から、少なくとも gap（幅 390 での長さ）だけ下に離す。足りている間は動かさない
+export function KeepBelow({
+  y,
+  from,
+  gap,
+  children,
+}: {
+  y: number;
+  from: number;
+  gap: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className="absolute inset-0"
+      style={{ translate: `0 max(0px, ${cqw(gap)} - ${percent(y - from)})` }}
+    >
+      {children}
+    </div>
+  );
+}
+
 // Stretch の中の線。縦横が別々に伸びても太さがゆがまないように、線だけ伸ばさず、width（幅 390 での太さ）を絵の幅に合わせる
 export function StretchLine({
   d,
@@ -119,8 +158,7 @@ export function Disc({
   );
 }
 
-// 光。半径の core % まで同じ濃さで、そこから外へ向かって薄くなる。
-// SVG のグラデーションにしないのは、id が同じ画面のほかの絵とぶつからないようにするため
+// 光。半径の core % まで同じ濃さで、そこから外へ向かって薄くなる
 export function Halo({
   color,
   opacity,
