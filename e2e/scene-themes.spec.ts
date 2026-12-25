@@ -56,6 +56,8 @@ for (const theme of themes) {
     await page.goto("/");
     const python = page.getByRole("link", { name: "Python" });
     await expect(python).toBeVisible();
+    // 連続日数は、科目とは別に読み込まれる
+    await expect(page.getByTestId("streak")).toHaveText("12日連続");
     await expectFullPage(page, `home-${theme}-mobile.png`);
 
     await python.click();
