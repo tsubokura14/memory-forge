@@ -8,6 +8,7 @@ import { Icon } from "@/components/icons";
 import { MissedRow } from "@/components/missed-row";
 import { SceneLayout } from "@/components/scene/scene-layout";
 import { SceneNav } from "@/components/scene/scene-nav";
+import { SceneVeil } from "@/components/scene/scene-veil";
 import { TopicResultRow } from "@/components/topic-result-row";
 import type { MissedQuestion, SessionResult } from "@/server/solve/result";
 import { BottomBar } from "./question-view";
@@ -42,9 +43,12 @@ export function ResultView({
           {/* 広い幅の右の余白は、紙が絵に重なる長さ（--scene-overlap の 28px）を足して、見えている絵の真ん中に置く */}
           <div className="relative px-5.5 text-center text-scene-text sm:pr-12.5">
             <div data-scene-shade />
-            <h1 className="relative text-base font-bold text-balance wrap-anywhere max-sm:line-clamp-2">
-              {name} を解き終わりました
-            </h1>
+            <div className="relative isolate mx-auto w-fit">
+              <SceneVeil />
+              <h1 className="text-base font-bold text-balance wrap-anywhere max-sm:line-clamp-2">
+                {name} を解き終わりました
+              </h1>
+            </div>
           </div>
           <Score result={result} />
         </>

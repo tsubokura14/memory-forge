@@ -176,13 +176,17 @@ export function Yacht({
 export function ScoreDisc({
   color,
   glow,
+  children,
 }: {
   color: string;
   glow: { color: string; opacity?: number; core?: number };
+  // 光の上、丸の下に置く層。得点の文字に重なるもの（花びらなど）を、丸の後ろに隠すときに使う
+  children?: React.ReactNode;
 }) {
   return (
     <>
       <Halo x={195} y={0.6} r={170} {...glow} />
+      {children}
       <Disc x={195} y={0.6} r={58} color={color} />
     </>
   );

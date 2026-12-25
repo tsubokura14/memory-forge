@@ -128,7 +128,7 @@ async function expectReadableShrunk(
   await scrollTo(page, 0);
 }
 
-// 今いる場所の絵が、画面の上の端と紙に隠れずに見えること。道のいちばん低いところでは足元（旗の台など）が紙にかかるので、半分見えればよい。
+// 今いる場所の絵が、画面の上の端と紙に隠れずに見えること。道のいちばん低いところでは足元（旗の台など）が紙にかかるので、半分より多く見えればよい。
 // 絵に今いる場所のない画面では、何もしない
 async function expectHereVisible(page: Page, label: string) {
   const here = page.getByTestId("trail-here");
@@ -138,7 +138,7 @@ async function expectHereVisible(page: Page, label: string) {
   const shown = Math.min(box.y + box.height, paper.y) - Math.max(box.y, 0);
   expect
     .soft(shown / box.height, `${label} 今いる場所の見える割合`)
-    .toBeGreaterThanOrEqual(0.5);
+    .toBeGreaterThan(0.5);
 }
 
 async function useNarrow(page: Page) {

@@ -44,8 +44,9 @@ export function SceneLayout({
         <div data-scene-window>
           <ThemedArt scene={ARTS[scene]} trail={trail} />
         </div>
-        <div data-scene-edge />
         {header}
+        {/* header のあとに置くのは、文字の後ろの覆い（scene-veil.tsx）のぼかしを、紙の下に隠すため */}
+        <div data-scene-edge />
       </Header>
       <main>
         <div className="mx-auto flex w-full max-w-page grow flex-col">

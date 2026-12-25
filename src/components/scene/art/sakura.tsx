@@ -59,11 +59,12 @@ export const sakura: ThemeArt = {
     sky: ["#4a2656", "#a45284", "#f0a9b8"],
     layers: (
       <>
-        <ScoreDisc color="#fff5ea" glow={{ color: "#ffe3d8", opacity: 0.6 }} />
-        <CherryTree x={40} y={0.92} scale={1.25} seed={83} />
-        <CherryTree x={352} y={0.92} scale={1.35} seed={89} />
-        <Ridge y={0.88} swing={3} color="#6b3566" phase={3} />
-        <Petals count={26} seed={91} />
+        <ScoreDisc color="#fff5ea" glow={{ color: "#ffe3d8", opacity: 0.6 }}>
+          <CherryTree x={40} y={0.92} scale={1.25} seed={83} />
+          <CherryTree x={352} y={0.92} scale={1.35} seed={89} />
+          <Ridge y={0.88} swing={3} color="#6b3566" phase={3} />
+          <Petals count={26} seed={91} />
+        </ScoreDisc>
       </>
     ),
   },

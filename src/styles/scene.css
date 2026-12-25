@@ -163,8 +163,12 @@
       /* 低くなるときに、絵を元の位置に残す割合（0 なら紙と同じだけ上へ動き、1 なら動かない） */
       --stay: 0.4;
     }
-    /* 上へ動かすと、月が正解・不正解の数の後ろに来て読めなくなる */
-    [data-scene="solve"] {
+    /*
+      一晩の旅だけは動かさない（docs/design.md の「絵と紙の入れ物」）。
+      :not のほうは、data-scene-theme を付けるスクリプトが動かないとき（一晩の旅が出る）
+    */
+    :root:not([data-scene-theme]) [data-scene="solve"],
+    [data-scene-theme="night"] [data-scene="solve"] {
       --stay: 1;
     }
 
@@ -204,6 +208,153 @@
       background-color: rgb(10 12 30);
       opacity: calc(var(--scene-shrink, 0) * 0.55);
       will-change: opacity;
+    }
+  }
+
+  /*
+    文字の後ろだけ絵を弱くする覆い（src/components/scene/scene-veil.tsx）。決まりは docs/design.md の「絵と紙の入れ物」。
+    --veil はいつもの濃さ、--veil-shrunk は絵が低くなるにつれて足す濃さ
+  */
+  [data-scene-veil] {
+    position: absolute;
+    inset: -10px -16px;
+    z-index: -1;
+    display: none;
+    border-radius: 24px;
+    background-color: var(--veil-color, var(--color-scene-bar));
+    filter: blur(14px);
+    opacity: calc(
+      var(--veil, 0) + var(--veil-shrunk, 0) * var(--scene-shrink, 0)
+    );
+    pointer-events: none;
+  }
+  [data-scene-theme]:not([data-scene-theme="night"]) [data-scene-veil] {
+    display: block;
+  }
+  [data-scene="solve"] [data-scene-veil] {
+    /* 数のすぐ下にある、今いる場所の絵まで広げない */
+    inset: -6px -12px;
+    filter: blur(8px);
+  }
+  @media (width >= 40rem) {
+    /* 紙まで広げない */
+    [data-scene-veil] {
+      right: -4px;
+    }
+  }
+  [data-scene-theme="sea"] [data-scene="home"] {
+    --veil: 0.27;
+  }
+  [data-scene-theme="mountain"] {
+    [data-scene="home"] {
+      --veil: 0.4;
+    }
+    [data-scene="setup"] {
+      --veil: 0.8;
+      --veil-color: #2c5a8a;
+    }
+    [data-scene="result"] {
+      --veil: 0.15;
+    }
+  }
+  [data-scene-theme="sakura"] {
+    [data-scene="home"] {
+      --veil: 0.1;
+    }
+    [data-scene="setup"] {
+      --veil: 0.46;
+    }
+  }
+  [data-scene-theme="desert"] {
+    [data-scene="home"] {
+      --veil: 0.25;
+    }
+    [data-scene="setup"] {
+      --veil: 0.08;
+    }
+    [data-scene="result"] {
+      --veil: 0.05;
+    }
+  }
+  [data-scene-theme="lighthouse"] {
+    [data-scene="home"] {
+      --veil: 0.2;
+    }
+    [data-scene="setup"] {
+      --veil: 0.42;
+    }
+    [data-scene="result"] {
+      --veil: 0.05;
+    }
+  }
+  [data-scene-theme="festival"] {
+    [data-scene="home"] {
+      --veil: 0.27;
+    }
+    [data-scene="setup"] {
+      --veil: 0.05;
+    }
+  }
+
+  /*
+    解く画面。低くなると、道が上へ動いて、今いる場所の絵や、峰・気球などが数の後ろに来る。
+    星の海の惑星だけは、数が3桁のとき、低くなる前も数の後ろにある
+  */
+  [data-scene-theme="sea"] [data-scene="solve"] {
+    [data-scene-veil="counts"] {
+      --veil-shrunk: 0.2;
+    }
+    [data-scene-veil="number"] {
+      --veil-shrunk: 0.65;
+    }
+  }
+  [data-scene-theme="mountain"] [data-scene="solve"] {
+    [data-scene-veil="counts"] {
+      --veil-shrunk: 0.95;
+      --veil-color: #1d426c;
+    }
+    [data-scene-veil="number"] {
+      --veil-shrunk: 0.5;
+    }
+  }
+  [data-scene-theme="train"] [data-scene="solve"] {
+    [data-scene-veil="counts"] {
+      --veil-shrunk: 0.25;
+    }
+  }
+  [data-scene-theme="space"] [data-scene="solve"] {
+    [data-scene-veil="quit"] {
+      --veil-shrunk: 0.15;
+    }
+    [data-scene-veil="counts"] {
+      --veil: 0.47;
+    }
+  }
+  [data-scene-theme="sakura"] [data-scene="solve"] {
+    [data-scene-veil="quit"] {
+      --veil-shrunk: 0.1;
+    }
+    [data-scene-veil="counts"] {
+      --veil-shrunk: 0.25;
+    }
+    [data-scene-veil="number"] {
+      --veil-shrunk: 0.1;
+    }
+  }
+  [data-scene-theme="desert"] [data-scene="solve"] {
+    [data-scene-veil="quit"] {
+      --veil-shrunk: 0.35;
+    }
+    [data-scene-veil="counts"] {
+      --veil-shrunk: 0.65;
+    }
+    [data-scene-veil="number"] {
+      --veil-shrunk: 0.4;
+    }
+  }
+  [data-scene-theme="forest"] [data-scene="solve"] {
+    [data-scene-veil="quit"] {
+      --veil-shrunk: 0.35;
     }
   }
 
