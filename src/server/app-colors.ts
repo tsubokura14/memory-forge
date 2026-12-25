@@ -5,8 +5,6 @@ export type AppColors = {
   bar: string;
   // ホーム画面から開いた直後の地と、Android の下の帯（ダークの紙の地）
   launch: string;
-  // アプリのアイコン。ホーム画面の地と線、タブの線
-  icon: { ground: string; line: string; tab: string };
 };
 
 export type ThemeName = "light" | "dark";
@@ -46,7 +44,7 @@ function oklchToHex(lightness: number, chroma: number, hue: number): string {
 }
 
 // トークンの色（--color- のあとの名前で選ぶ）を、16進の色で返す。
-// 色相の変数を使う oklch も16進に直すのは、マニフェストとアイコンを描く仕組み（next/og）が、oklch を読めるとは限らないため。
+// 色相の変数を使う oklch も16進に直すのは、マニフェストを読むブラウザが、oklch を読めるとは限らないため。
 // 見つからない・読めない値なら、違う色のまま出さないように例外を投げて、ビルドを止める
 export function tokenColor(
   css: string,
@@ -77,11 +75,6 @@ export function extractAppColors(css: string): AppColors {
   return {
     bar: tokenColor(css, "light", "scene-bar"),
     launch: tokenColor(css, "dark", "bg"),
-    icon: {
-      ground: tokenColor(css, "light", "icon-ground"),
-      line: tokenColor(css, "light", "icon-line"),
-      tab: tokenColor(css, "light", "icon-tab"),
-    },
   };
 }
 

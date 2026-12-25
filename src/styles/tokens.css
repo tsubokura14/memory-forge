@@ -50,11 +50,6 @@
   /* スマホの画面のいちばん上の帯。CSS の外で使う（src/server/app-colors.ts） */
   --color-scene-bar: #19173d;
 
-  /* アプリのアイコン（ホーム画面の地と線、タブの線）。CSS の外で使う（src/server/app-colors.ts） */
-  --color-icon-ground: #1d1c19;
-  --color-icon-line: #b9a0dc;
-  --color-icon-tab: #6a4a8c;
-
   /*
     書体は md-leaf と同じ並び。OS の書体を先に、端末にないとき（画面の画像を撮る Docker の中など）は
     next/font で配る Web フォントで出す。Web フォントは別の名前になるので、src/app/layout.tsx で作る CSS 変数を指す

@@ -1,50 +1,14 @@
 import { ImageResponse } from "next/og";
-import { HAMMER_PATHS } from "@/components/icons";
-import { readAppColors } from "@/server/app-colors";
+import { hammerStarSvg } from "@/components/hammer-star";
 
-// hammer の線（線の太さ 2 を含む）の外枠は、24 の方眼の中で x 1〜23、y 2〜22.99。
-// 中心（12, 12.495）が方眼の中心（12, 12）に来るように viewBox をずらし、見た目で真ん中に置く
-const VIEW_BOX = "0 0.5 24 24";
-
-// アプリのアイコンの画像（docs/specs/home-screen-app.md の「アイコン」）。md-leaf のアイコンと同じ作り。
-// 見た目（地あり：ホーム画面、透明：ブラウザのタブ）と理由は docs/ui.md の「アプリのアイコン」
+// アプリのアイコンの画像（docs/specs/home-screen-app.md の「アイコン」）。
+// 見た目（ホーム画面とブラウザのタブの違い）と理由は docs/ui.md の「アプリのアイコン」
 export function appIconImage(
   size: number,
-  {
-    hammerRatio = 0.5,
-    transparent = false,
-  }: { hammerRatio?: number; transparent?: boolean } = {},
+  { tab = false }: { tab?: boolean } = {},
 ) {
-  const { icon } = readAppColors();
-  const stroke = transparent ? icon.tab : icon.line;
-  const hammer = size * hammerRatio;
   return new ImageResponse(
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: transparent ? "transparent" : icon.ground,
-      }}
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width={hammer}
-        height={hammer}
-        viewBox={VIEW_BOX}
-        fill="none"
-        stroke={stroke}
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        {HAMMER_PATHS.map((d) => (
-          <path key={d} d={d} />
-        ))}
-      </svg>
-    </div>,
+    hammerStarSvg({ rounded: tab, tiny: tab, width: size, height: size }),
     { width: size, height: size },
   );
 }
