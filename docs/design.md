@@ -311,8 +311,8 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 
 ### CSS の外で使う色も、トークンから取り出す
 
-- 決まり：CSS の `var()` を使えないところ（上の帯の色の `<meta name="theme-color">`、マニフェスト、アプリのアイコン）で使う色は、値を TS に書き写さず、`src/server/app-colors.ts` の `readAppColors()` で読む。ビルドのときに `next.config.ts` が `src/styles/tokens.css` を読み、`extractAppColors` で取り出した色（上の帯、開いた直後の地（ダークの bg）、アイコンの3色）を環境変数 `APP_COLORS` として埋め込む
-  - アイコンの色は、画面の色と別のトークン（`--color-icon-*`）にする。画面の色を変えても、ホーム画面に置いたアイコンは変わらないようにするため
+- 決まり：CSS の `var()` を使えないところ（上の帯の色の `<meta name="theme-color">`、マニフェスト）で使う色は、値を TS に書き写さず、`src/server/app-colors.ts` の `readAppColors()` で読む。ビルドのときに `next.config.ts` が `src/styles/tokens.css` を読み、`extractAppColors` で取り出した色（上の帯、開いた直後の地（ダークの bg））を環境変数 `APP_COLORS` として埋め込む
+  - 例外：アプリのアイコンとログインの「ハンマーと星」の色は、トークンにせず、絵の部品（`src/components/hammer-star.tsx`）にだけ書く。画面の色を変えても、ホーム画面に置いたアイコンは変わらないようにするためと、この絵でしか使わない色だから。前提（崩れたら見直す）：この絵の色を、画面のほかのところで使わない
 - 理由：トークンを変えたときに、CSS の外の色だけが古いまま残らないため。開くたびに `tokens.css` を読むと、Vercel の関数にファイルを含める設定が要る
 - 前提（崩れたら見直す）：`tokens.css` の書き方が今のまま（ライトは `@theme { }` と `:root { }`、ダークは `[data-theme="dark"] { }` の中に、`--color-bg: <値>;` の形で書く。どの区切りも1つだけで、中に入れ子の `{ }` がない。値は `#rrggbb` か `oklch(<明るさ> <濃さ> var(--hue-*))`）。崩れると、取り出せずにビルドが止まるので気づける。`app-colors.ts` は `next.config.ts` から読み込むので、ほかのファイルを読み込まない。色を足すときは `extractAppColors` に足す
 - 当てはまる場所：`next.config.ts`、`src/server/app-colors.ts`、CSS の外で色を使うすべての場所

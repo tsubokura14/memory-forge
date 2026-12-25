@@ -9,9 +9,6 @@ const css = `
   --color-bg: oklch(0.987 0.007 var(--hue-base));
   --color-success: #226449;
   --color-scene-bar: #19173d;
-  --color-icon-ground: #1d1c19;
-  --color-icon-line: #b9a0dc;
-  --color-icon-tab: #6a4a8c;
 }
 
 :root {
@@ -53,11 +50,10 @@ describe("tokenColor", () => {
 });
 
 describe("extractAppColors", () => {
-  test("上の帯・開いた直後の地（ダークの bg）・アイコンの色を取り出す", () => {
+  test("上の帯・開いた直後の地（ダークの bg）の色を取り出す", () => {
     expect(extractAppColors(css)).toEqual({
       bar: "#19173d",
       launch: "#1d1526",
-      icon: { ground: "#1d1c19", line: "#b9a0dc", tab: "#6a4a8c" },
     });
   });
 

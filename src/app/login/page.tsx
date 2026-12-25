@@ -9,7 +9,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
     <SceneLayout scene="login">
       <div className="mx-auto flex w-full max-w-sm grow flex-col pb-10 sm:justify-center sm:px-4 sm:pt-10">
         {/* スマホの幅では、絵と紙の境目に、半分ずつ重ねる */}
-        <HammerStar className="-mt-10.5 size-21 self-center sm:mt-0" />
+        <HammerStar rounded className="-mt-10.5 size-21 self-center sm:mt-0" />
         <h1 className="mt-4 mb-7 text-center text-lg font-bold">
           memory-forge
         </h1>

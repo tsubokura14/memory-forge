@@ -27,5 +27,5 @@
 
 | 状態 | 表示 | スクリーンショット |
 | --- | --- | --- |
-| ホーム画面 | ほぼ黒の地の中央に、薄い紫の hammer の線 | ![](screens/app-icon-home.png) |
-| ブラウザのタブ | 透明の地に、紫の hammer の線 | ![](screens/app-icon-tab.png) |
+| ホーム画面 | 夜空の地の全面に、「ハンマーと星」。角は端末が切り抜く | ![](screens/app-icon-home.png) |
+| ブラウザのタブ | 角の丸い夜空の地に、大きめのハンマーと星1つ。角の外は透明 | ![](screens/app-icon-tab.png) |
