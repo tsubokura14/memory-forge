@@ -245,5 +245,5 @@
 - [x] 3. もみの木の置き方（設計の「絵」）を直してから、海の旅・山の旅・雪の夜汽車の絵。`home-`・`setup-`・`solve-`・`result-` の `sea`・`mountain`・`train` の `-mobile.png`（合わせる画像も同じ名前。`-mobile` のないものは PC の幅の見本）を `e2e/scene-themes.spec.ts` で撮り、合っていたら完了
 - [x] 4. 星の海・桜の川・砂漠の気球の絵。同じく `space`・`sakura`・`desert` を撮り、合っていたら完了
 - [x] 5. 森のともしび・灯台の岬・祭りの夜の絵。同じく `forest`・`lighthouse`・`festival` を撮り、合っていたら完了。`all-solve-many-mobile.png` で、13問からの見せ方も合わせる。どのテーマも絵がそろうので、一晩の旅で代わりに出す仕組みを消す
-- [ ] 6. 解く画面の読みやすさ：`--stay`、数の後ろを弱くする、10個のテーマの明るさの差のテスト。`all-solve-scrolled-mobile.png` に合わせる。撮り直してよいのは、9つのテーマの画像だけ。全テーマのライトとダークで測って足りたら完了
+- [x] 6. 解く画面の読みやすさ：`--stay`、数の後ろを弱くする、10個のテーマの明るさの差のテスト。`all-solve-scrolled-mobile.png` に合わせる。撮り直してよいのは、9つのテーマの画像だけ。全テーマのライトとダークで測って足りたら完了
 - [ ] 7. 設定の「テーマ」の欄。`settings-default.png`・`settings-default-mobile.png`・`settings-sea.png`・`settings-sea-dark.png` に合わせる。設定の画像（`settings-*.png`）をすべて撮り直し、`settings-sea.png`・`settings-sea-dark.png` を足したら完了
