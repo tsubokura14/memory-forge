@@ -12,12 +12,19 @@ import { getSession } from "@/server/auth/session";
 import { SmallScene } from "../small-scene";
 import { BrightnessPicker } from "./brightness-picker";
 import { GoogleAccounts } from "./google-accounts";
+import { SceneThemePicker } from "./scene-theme-picker";
 
-// 設定。明るさと、Google アカウント
+// 設定。テーマと明るさと、Google アカウント
 export default function SettingsPage({ searchParams }: PageProps<"/settings">) {
   return (
     <SmallScene title="設定" back={{ href: "/", label: "ホームへ戻る" }}>
       <div className="flex flex-col gap-9">
+        <Section
+          title="テーマ"
+          description="絵と色が、どの画面でも変わります。この端末に保存します。"
+        >
+          <SceneThemePicker />
+        </Section>
         <Section
           title="明るさ"
           description="「端末に合わせる」は OS の設定に従います。この端末に保存します。"

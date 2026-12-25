@@ -33,6 +33,12 @@ function sceneTheme(page: Page, name: string) {
     .getByRole("radio", { name, exact: true });
 }
 
+// 設定を開き、あとから流し込まれる Google アカウントの面まで出るのを待つ。待たないと、面が出る前の高さで画像を撮ることがある
+async function openSettings(page: Page) {
+  await page.goto("/settings");
+  await expect(page.getByText(TEST_USER.email)).toBeVisible();
+}
+
 test("settings-default", async ({ page }) => {
   await page.goto("/settings");
   await expect(page.getByRole("heading", { name: "設定" })).toBeVisible();
@@ -83,7 +89,7 @@ test("settings-default-mobile：スマホの幅では、明るさのボタンを
 test("settings-sea：テーマを押すと、それだけが選ばれ、その場で絵と色が変わる。読み込み直しても残る", async ({
   page,
 }) => {
-  await page.goto("/settings");
+  await openSettings(page);
   await sceneTheme(page, "海の旅").click();
   await expect(sceneTheme(page, "海の旅")).toBeChecked();
   await expect(sceneTheme(page, "一晩の旅")).not.toBeChecked();
@@ -96,7 +102,7 @@ test("settings-sea：テーマを押すと、それだけが選ばれ、その�
 });
 
 test("settings-sea-dark：テーマと明るさは、別々に選べる", async ({ page }) => {
-  await page.goto("/settings");
+  await openSettings(page);
   await page.getByRole("radio", { name: "ダーク" }).click();
   await sceneTheme(page, "海の旅").click();
   await expectSea(page);
@@ -126,7 +132,7 @@ test("テーマは、Tab で選んでいるものに移り、矢印キーで選�
 });
 
 test("settings-dark：dark を押すと、その場で暗くなる", async ({ page }) => {
-  await page.goto("/settings");
+  await openSettings(page);
   await page.getByRole("radio", { name: "ダーク" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expectFullPage(page, "settings-dark.png");
@@ -154,7 +160,7 @@ test("settings-linked：unlink を押すとその行が消え、足したもの�
   page,
 }) => {
   await resetGoogleAccounts(["me@gmail.com", "me.work@gmail.com"]);
-  await page.goto("/settings");
+  await openSettings(page);
   await expectFullPage(page, "settings-linked.png");
 
   const unlinks = page.getByRole("button", { name: "外す", exact: true });
