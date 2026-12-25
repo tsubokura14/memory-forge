@@ -7,9 +7,9 @@
 const ROUNDED = 115;
 
 type HammerStarProps = {
-  // 角を丸く切り抜くか。端末が切り抜くところでは丸めない
+  // 角を丸く切り抜くか
   rounded: boolean;
-  // ブラウザのタブ用。16px でも形がわかるように、小さい星を描かず、ハンマーと星を大きくする
+  // 小さい星を描かず、ハンマーと星を大きくするか（ブラウザのタブ用。docs/ui.md の「アプリの名前とアイコン」）
   tiny?: boolean;
   className?: string;
   width?: number;
