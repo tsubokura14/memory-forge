@@ -114,6 +114,40 @@ export function StretchLine({
   );
 }
 
+// 点の並ぶ線。points をつないで、縦だけ絵の高さに合わせて伸ばす。
+// 絵の形に合わせて縦横が別々に伸びても、点の形と間がゆがまないように、線だけ伸ばさない
+export function DottedLine({
+  points,
+  dy,
+  color,
+}: {
+  points: { x: number; y: number }[];
+  dy?: number;
+  color: string;
+}) {
+  const path = points.map(
+    ({ x, y }) => `${(x / ART_WIDTH).toFixed(4)} ${y.toFixed(4)}`,
+  );
+  return (
+    <svg
+      viewBox="0 0 1 1"
+      preserveAspectRatio="none"
+      className="absolute left-0 size-full"
+      style={{ top: top(0, dy) }}
+    >
+      <path
+        d={`M${path.join("L")}`}
+        fill="none"
+        stroke={color}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeDasharray="1 6"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
+
 // 絵の高さに合わせて、縦にも横にも大きくなる層。下の端の真ん中を (x, y) とし、高さを height（絵の高さに対する割合）にする。
 // 中身は、下の端の真ん中を原点とし、高さ 1・幅 ratio で描く
 export function Upright({
@@ -194,7 +228,7 @@ export function place({
   };
 }
 
-export function top(y: number, dy = 0) {
+function top(y: number, dy = 0) {
   return dy === 0 ? percent(y) : `calc(${percent(y)} + ${cqw(dy)})`;
 }
 
