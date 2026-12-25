@@ -239,7 +239,7 @@
 - [x] 1. テーマを覚えて色を変える仕組み：`scene-theme.ts`・`<head>` のスクリプト・上の帯の meta・`tokens.css` の9つの区切り・`app-colors.ts`・Theme から Brightness への名前の変更。`localStorage` の `scene-theme` を書き換えると、紙の色と帯の色が変わったら完了（絵はまだ一晩の旅。今の基準の画像は変わらない）
 - [x] 2. 絵を差し替えられる土台：`art/` の型・共通の形・層の置き方、`night` の移動、`ThemedArt`、`trail.ts` の t。まだ絵のないテーマは一晩の旅で出す。今の基準の画像が1枚も変わらずに通ったら完了
 - [x] 3. もみの木の置き方（設計の「絵」）を直してから、海の旅・山の旅・雪の夜汽車の絵。`home-`・`setup-`・`solve-`・`result-` の `sea`・`mountain`・`train` の `-mobile.png`（合わせる画像も同じ名前。`-mobile` のないものは PC の幅の見本）を `e2e/scene-themes.spec.ts` で撮り、合っていたら完了
-- [ ] 4. 星の海・桜の川・砂漠の気球の絵。同じく `space`・`sakura`・`desert` を撮り、合っていたら完了
+- [x] 4. 星の海・桜の川・砂漠の気球の絵。同じく `space`・`sakura`・`desert` を撮り、合っていたら完了
 - [ ] 5. 森のともしび・灯台の岬・祭りの夜の絵。同じく `forest`・`lighthouse`・`festival` を撮り、合っていたら完了。`all-solve-many-mobile.png` で、13問からの見せ方も合わせる。どのテーマも絵がそろうので、一晩の旅で代わりに出す仕組みを消す
 - [ ] 6. 解く画面の読みやすさ：`--stay`、数の後ろを弱くする、10個のテーマの明るさの差のテスト。`all-solve-scrolled-mobile.png` に合わせる。撮り直してよいのは、9つのテーマの画像だけ。全テーマのライトとダークで測って足りたら完了
 - [ ] 7. 設定の「テーマ」の欄。`settings-default.png`・`settings-default-mobile.png`・`settings-sea.png`・`settings-sea-dark.png` に合わせる。設定の画像（`settings-*.png`）をすべて撮り直し、`settings-sea.png`・`settings-sea-dark.png` を足したら完了
