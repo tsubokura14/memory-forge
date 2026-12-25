@@ -229,6 +229,29 @@ export function missedRows(page: Page) {
   return page.getByRole("list", { name: "間違えた問題" }).getByRole("button");
 }
 
+// 1つだけ A を選んだ答えは、2回目からサーバーに送らず、1回目の返事を使い回す。たくさんの問題を、速く解くため。
+// 前提：A が正解で、解説がどの問題も同じ。使い回した答えは記録に残らない
+export async function reuseCorrectAnswer(page: Page) {
+  let saved: { status: number; contentType: string; body: Buffer } | undefined;
+  await page.route(/\/subjects\/\d+$/, async (route) => {
+    const request = route.request();
+    if (
+      !isServerAction(request) ||
+      !/^\[\d+,\["A"\]\]$/.test(request.postData() ?? "")
+    )
+      return route.continue();
+    if (!saved) {
+      const response = await route.fetch();
+      saved = {
+        status: response.status(),
+        contentType: response.headers()["content-type"],
+        body: await response.body(),
+      };
+    }
+    return route.fulfill(saved);
+  });
+}
+
 // サーバーアクションの通信を失敗させる。書体の通信を送った直後に横取りを始めると、その応答が来ないままになり、
 // 画像を撮れないので、先に書体を読み終えるのを待つ
 export async function failActions(page: Page) {

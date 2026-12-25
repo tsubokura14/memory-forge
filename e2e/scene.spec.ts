@@ -25,6 +25,7 @@ import {
   flag,
   missedRows,
   next,
+  reuseCorrectAnswer,
   start,
 } from "./study";
 import { SIGNED_IN_STATE } from "./test-user";
@@ -57,8 +58,16 @@ function longQuestions(count: number): TestQuestion[] {
 
 const PHONE = { width: 390, height: 844 };
 // 送ると絵が低くなるスマホの幅。幅で絵の大きさが変わり、文字の後ろに来るものも変わるので、
-// よくある幅・大きめのスマホ・いちばん広い幅（639px）で測る
-const PHONE_WIDTHS = [390, 430, 639];
+// いちばん狭い幅（320px）・よくある幅・大きめのスマホ・いちばん広い幅（639px）で測る
+const PHONE_WIDTHS = [320, 360, 390, 430, 639];
+// 130問のうち、正解の数が3桁になってから測るところ
+const MANY_MEASURED = [102, 107, 112, 117, 122, 126, 130];
+// ホームの文字の大きさは幅で変わらず、絵の中のものだけが動くので、低くなる前も、狭い幅と広い幅で測る
+const HOME_WIDTHS = [
+  { width: 320, height: 640 },
+  { width: 360, height: 740 },
+  { width: 639, height: 844 },
+];
 const DESKTOP = { width: 1280, height: 720 };
 
 const ALL_THEMES = sceneThemes.map(({ value }) => value);
@@ -212,7 +221,9 @@ test.describe("ログインしているとき", () => {
     );
     await page.goto("/");
     await expect(page.getByTestId("streak")).toHaveText(/日連続今日はまだ$/);
-    await expectReadable(page, "ホーム（今日はまだ）");
+    await expectReadable(page, "ホーム（今日はまだ）", {
+      sizes: [PHONE, DESKTOP, ...HOME_WIDTHS],
+    });
     await expectReadableShrunk(page, "ホーム（今日はまだ）");
     await useNarrow(page);
     await expectNarrow(page, "ホーム");
@@ -225,7 +236,9 @@ test.describe("ログインしているとき", () => {
     ]);
     await page.goto("/");
     await expect(page.getByTestId("streak")).toHaveText(/始まります$/);
-    await expectReadable(page, "ホーム（0日）");
+    await expectReadable(page, "ホーム（0日）", {
+      sizes: [PHONE, DESKTOP, ...HOME_WIDTHS],
+    });
     await useNarrow(page);
     await expectNarrow(page, "ホーム（0日）");
   });
@@ -248,6 +261,7 @@ test.describe("ログインしているとき", () => {
         DESKTOP,
         { width: 640, height: 720 },
         { width: 375, height: 553 },
+        { width: 639, height: 844 },
       ],
     });
     await useNarrow(page);
@@ -321,11 +335,11 @@ test.describe("ログインしているとき", () => {
   });
 
   // 13問からは、しるしがなくなり、祭りの夜では進んだ割合までちょうちんが灯る。
-  // 100問を解くと長くかかるので、数が3桁のときは、文字だけを書き換えて測る
-  test("問題が多いときの解く画面", async ({ page }) => {
-    test.setTimeout(300_000);
+  // 数がどれも3桁になるのは終わりのほうだけなので、そこを続けて測る
+  test("問題が多く、数が3桁のときの解く画面", async ({ page }) => {
+    test.setTimeout(420_000);
     const [id] = await resetQuestions([
-      { name: "Python", questions: longQuestions(13) },
+      { name: "Python", questions: longQuestions(130) },
     ]);
     await page.goto(`/subjects/${id}`);
     await expect(page.getByTestId("setup-loading")).toHaveCount(0);
@@ -334,48 +348,26 @@ test.describe("ログインしているとき", () => {
       .last()
       .click();
     await start(page).click();
-    for (let i = 1; i <= 13; i++) {
-      await expect(page.getByText(`${i} / 13`, { exact: true })).toBeVisible();
-      if ([1, 7, 13].includes(i)) {
-        await expectReadableProgress(page, `13問の ${i}問目`);
-        const restore = await showThreeDigits(page);
-        await expectReadableProgress(page, `13問の ${i}問目（3桁）`);
-        await restore();
+    await reuseCorrectAnswer(page);
+    for (let i = 1; i <= 130; i++) {
+      if (MANY_MEASURED.includes(i)) {
+        await expect(
+          page.getByText(`${i} / 130`, { exact: true }),
+        ).toBeVisible();
+        for (const width of PHONE_WIDTHS) {
+          await page.setViewportSize({ width, height: 844 });
+          await forEachTheme(page, ALL_THEMES, (theme) =>
+            expectSceneReadable(page, `${theme} 解く ${i} / 130 ${width}`),
+          );
+        }
+        await expectReadableShrunk(page, `解く ${i} / 130`);
       }
-      if (i === 13) break;
-      await answer(page, i % 2 ? "A" : "B");
+      if (i === 130) break;
+      // 正解が3桁になってから、不正解も2桁まで増やす（数の幅で、文字の場所が変わる）
+      await answer(page, i > 100 && i % 2 ? "B" : "A");
       await next(page);
     }
   });
-
-  async function expectReadableProgress(page: Page, screen: string) {
-    for (const width of PHONE_WIDTHS) {
-      await page.setViewportSize({ width, height: 844 });
-      await forEachTheme(page, ALL_THEMES, (theme) =>
-        expectSceneReadable(page, `${theme} ${screen} ${width}`),
-      );
-    }
-    await expectReadableShrunk(page, screen);
-  }
-
-  // 絵の上の数を、どれも3桁にする。戻り値を呼ぶと元に戻す
-  async function showThreeDigits(page: Page) {
-    const texts = await page.getByRole("banner").evaluateHandle((header) => {
-      const walker = document.createTreeWalker(header, NodeFilter.SHOW_TEXT);
-      const found: { node: Text; data: string }[] = [];
-      while (walker.nextNode()) {
-        const node = walker.currentNode as Text;
-        if (!/^\d+$/.test(node.data)) continue;
-        found.push({ node, data: node.data });
-        node.data = "100";
-      }
-      return found;
-    });
-    return () =>
-      texts.evaluate((list) =>
-        list.forEach(({ node, data }) => (node.data = data)),
-      );
-  }
 
   test("問題の管理・取り込み・設定", async ({ page }) => {
     test.setTimeout(120_000);
