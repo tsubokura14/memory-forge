@@ -122,7 +122,7 @@
     background-color: rgb(8 10 24 / var(--night));
   }
 
-  /* 設定のテーマの見本。上に文字がなく、テーマどうしを見比べるものなので、ダークでも暗くしない */
+  /* 設定のテーマの見本。暗くしない（docs/ui.md の「選ぶもの」） */
   [data-art-preview] {
     --shade: none;
     --night: 0%;
@@ -237,16 +237,16 @@
   [data-scene-theme]:not([data-scene-theme="night"]) [data-scene-veil] {
     display: block;
   }
+  @media (width >= 40rem) {
+    /* 紙まで広げない。解く画面の文字は、覆いが紙に届くほど近くないので、下の inset のままでよい */
+    [data-scene-veil] {
+      right: -4px;
+    }
+  }
   [data-scene="solve"] [data-scene-veil] {
     /* 数のすぐ下にある、今いる場所の絵まで広げない */
     inset: -6px -12px;
     filter: blur(8px);
-  }
-  @media (width >= 40rem) {
-    /* 紙まで広げない */
-    [data-scene-veil] {
-      right: -4px;
-    }
   }
   [data-scene-theme="sea"] [data-scene="home"] {
     --veil: 0.27;
@@ -304,7 +304,7 @@
 
   /*
     解く画面。低くなると、道が上へ動いて、今いる場所の絵や、峰・気球などが数の後ろに来る。
-    星の海の惑星だけは、数が3桁のとき、低くなる前も数の後ろにある
+    星の海の惑星だけは、数が3桁のとき、低くなる前も数の後ろにある（桜の川の花びらは、下の 640px に近い幅だけ）
   */
   [data-scene-theme="sea"] [data-scene="solve"] {
     [data-scene-veil="counts"] {
@@ -364,6 +364,106 @@
     }
   }
 
+  /*
+    390px より広いスマホの幅では、絵が大きくなり、数の後ろに来るものと場所が変わるので、覆いを濃くする。
+    390px 以下と分けるのは、狭い幅の絵を、要るより弱くしないため
+  */
+  @media (391px <= width < 40rem) {
+    [data-scene-theme="sea"] [data-scene="solve"] {
+      [data-scene-veil="quit"] {
+        --veil-shrunk: 0.65;
+      }
+      [data-scene-veil="counts"] {
+        --veil-shrunk: 0.9;
+      }
+      [data-scene-veil="number"] {
+        --veil-shrunk: 0.7;
+      }
+    }
+    [data-scene-theme="mountain"] [data-scene="solve"] {
+      [data-scene-veil="number"] {
+        --veil-shrunk: 0.7;
+      }
+    }
+    [data-scene-theme="train"] [data-scene="solve"] {
+      [data-scene-veil="quit"] {
+        --veil-shrunk: 0.15;
+      }
+      [data-scene-veil="counts"] {
+        --veil-shrunk: 0.45;
+      }
+      [data-scene-veil="number"] {
+        --veil-shrunk: 0.2;
+      }
+    }
+    [data-scene-theme="space"] [data-scene="solve"] {
+      [data-scene-veil="quit"] {
+        --veil-shrunk: 0.3;
+      }
+    }
+    [data-scene-theme="sakura"] [data-scene="solve"] {
+      [data-scene-veil="quit"] {
+        --veil-shrunk: 0.65;
+      }
+      [data-scene-veil="counts"] {
+        --veil-shrunk: 0.5;
+      }
+      [data-scene-veil="number"] {
+        --veil-shrunk: 0.6;
+      }
+    }
+    [data-scene-theme="desert"] [data-scene="solve"] {
+      [data-scene-veil="quit"] {
+        --veil-shrunk: 0.65;
+      }
+      [data-scene-veil="counts"] {
+        --veil-shrunk: 0.75;
+      }
+      [data-scene-veil="number"] {
+        --veil-shrunk: 0.65;
+      }
+    }
+    [data-scene-theme="forest"] [data-scene="solve"] {
+      [data-scene-veil="quit"] {
+        --veil-shrunk: 0.6;
+      }
+      [data-scene-veil="counts"] {
+        --veil-shrunk: 0.35;
+      }
+      [data-scene-veil="number"] {
+        --veil-shrunk: 0.1;
+      }
+    }
+    [data-scene-theme="lighthouse"] [data-scene="solve"] {
+      [data-scene-veil="quit"] {
+        --veil-shrunk: 0.05;
+      }
+      [data-scene-veil="counts"] {
+        --veil-shrunk: 0.45;
+      }
+      [data-scene-veil="number"] {
+        --veil-shrunk: 0.6;
+      }
+    }
+    [data-scene-theme="festival"] [data-scene="solve"] {
+      [data-scene-veil="counts"] {
+        --veil-shrunk: 0.4;
+      }
+      [data-scene-veil="number"] {
+        --veil-shrunk: 0.1;
+      }
+    }
+  }
+  /* 640px に近い幅では、低くなる前から、花びらが3桁の数の後ろにある */
+  @media (38rem <= width < 40rem) {
+    [data-scene-theme="sakura"] [data-scene="solve"] {
+      [data-scene-veil="counts"] {
+        --veil: 0.7;
+        --veil-shrunk: 0;
+      }
+    }
+  }
+
   @media (width >= 40rem) {
     [data-scene] {
       --shade: linear-gradient(rgb(10 12 30 / 0.4) 105px, transparent 225px);
@@ -416,7 +516,7 @@
     opacity: calc(4 * var(--scene-shrink, 0) - 2);
   }
 
-  /* 解く・ログインは、絵の上に読みにくい文字がないので暗くしない。結果は data-scene-shade で暗くする */
+  /* 解くは、もともと暗い絵なので、足りないテーマの文字の後ろ（data-scene-veil）だけを暗くする。ログインは絵の上に文字がない。結果は data-scene-shade で暗くする */
   [data-scene="solve"],
   [data-scene="result"],
   [data-scene="login"] {

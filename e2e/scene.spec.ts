@@ -56,6 +56,9 @@ function longQuestions(count: number): TestQuestion[] {
 }
 
 const PHONE = { width: 390, height: 844 };
+// 送ると絵が低くなるスマホの幅。幅で絵の大きさが変わり、文字の後ろに来るものも変わるので、
+// よくある幅・大きめのスマホ・いちばん広い幅（639px）で測る
+const PHONE_WIDTHS = [390, 430, 639];
 const DESKTOP = { width: 1280, height: 720 };
 
 const ALL_THEMES = sceneThemes.map(({ value }) => value);
@@ -111,21 +114,19 @@ async function expectReadable(
 }
 
 // スマホの幅で、送って低くなったところを測る。送れる長さを作るため、画面の高さを低くする
-async function expectReadableShrunk(
-  page: Page,
-  screen: string,
-  { width = 390, themes = ALL_THEMES } = {},
-) {
-  await page.setViewportSize({ width, height: 320 });
-  await scrollTo(page, 400);
-  await expectSceneHeight(page, 88);
-  await forEachTheme(page, themes, async (theme) => {
-    const label = `${theme} ${screen} ${width} 低いとき`;
-    await expectSceneReadable(page, label);
-    // 一晩の旅は、最初と最後のほうで月が紙に隠れる（docs/specs/solve.md）
-    if (theme !== "night") await expectHereVisible(page, label);
-  });
-  await scrollTo(page, 0);
+async function expectReadableShrunk(page: Page, screen: string) {
+  for (const width of PHONE_WIDTHS) {
+    await page.setViewportSize({ width, height: 320 });
+    await scrollTo(page, 400);
+    await expectSceneHeight(page, 88);
+    await forEachTheme(page, ALL_THEMES, async (theme) => {
+      const label = `${theme} ${screen} ${width} 低いとき`;
+      await expectSceneReadable(page, label);
+      // 一晩の旅は、最初と最後のほうで月が紙に隠れる（docs/specs/solve.md）
+      if (theme !== "night") await expectHereVisible(page, label);
+    });
+    await scrollTo(page, 0);
+  }
 }
 
 // 今いる場所の絵が、画面の上の端と紙に隠れずに見えること。道のいちばん低いところでは足元（旗の台など）が紙にかかるので、半分より多く見えればよい。
@@ -286,16 +287,13 @@ test.describe("ログインしているとき", () => {
     // 今いる場所としるしは、問題が進むごとに動くので、数の後ろに来るところがないかを全部の問題で見る
     for (let i = 2; i <= 12; i++) {
       await expect(page.getByText(`${i} / 12`, { exact: true })).toBeVisible();
-      for (const [width, themes] of [
-        [390, ALL_THEMES],
-        [639, NIGHT_ONLY],
-      ] as const) {
+      for (const width of PHONE_WIDTHS) {
         await page.setViewportSize({ width, height: 844 });
-        await forEachTheme(page, themes, (theme) =>
+        await forEachTheme(page, ALL_THEMES, (theme) =>
           expectSceneReadable(page, `${theme} 解く ${i}問目 ${width}`),
         );
-        await expectReadableShrunk(page, `解く ${i}問目`, { width, themes });
       }
+      await expectReadableShrunk(page, `解く ${i}問目`);
       await answer(page, i % 2 ? "A" : "B");
       await next(page);
     }
@@ -351,10 +349,12 @@ test.describe("ログインしているとき", () => {
   });
 
   async function expectReadableProgress(page: Page, screen: string) {
-    await page.setViewportSize(PHONE);
-    await forEachTheme(page, ALL_THEMES, (theme) =>
-      expectSceneReadable(page, `${theme} ${screen}`),
-    );
+    for (const width of PHONE_WIDTHS) {
+      await page.setViewportSize({ width, height: 844 });
+      await forEachTheme(page, ALL_THEMES, (theme) =>
+        expectSceneReadable(page, `${theme} ${screen} ${width}`),
+      );
+    }
     await expectReadableShrunk(page, screen);
   }
 
