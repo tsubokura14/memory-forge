@@ -303,21 +303,23 @@
   }
 
   /*
-    解く画面。低くなると、道が上へ動いて、今いる場所の絵や、峰・気球などが数の後ろに来る。
-    星の海の惑星だけは、数が3桁のとき、低くなる前も数の後ろにある（桜の川の花びらは、下の 640px に近い幅だけ）
+    解く画面。低くなると、道が上へ動いて、今いる場所の絵や、気球・ちょうちんなどが数の後ろに来る。
+    星の海の惑星だけは、数が3桁のとき、低くなる前も数の後ろにある（桜の川の花びらは、下の 520px からの幅だけ）
   */
   [data-scene-theme="sea"] [data-scene="solve"] {
+    [data-scene-veil="quit"] {
+      --veil-shrunk: 0.3;
+    }
     [data-scene-veil="counts"] {
-      --veil-shrunk: 0.2;
+      --veil-shrunk: 0.45;
     }
     [data-scene-veil="number"] {
-      --veil-shrunk: 0.65;
+      --veil-shrunk: 0.7;
     }
   }
   [data-scene-theme="mountain"] [data-scene="solve"] {
     [data-scene-veil="counts"] {
-      --veil-shrunk: 0.95;
-      --veil-color: #1d426c;
+      --veil-shrunk: 0.3;
     }
     [data-scene-veil="number"] {
       --veil-shrunk: 0.5;
@@ -325,12 +327,12 @@
   }
   [data-scene-theme="train"] [data-scene="solve"] {
     [data-scene-veil="counts"] {
-      --veil-shrunk: 0.25;
+      --veil-shrunk: 0.2;
     }
   }
   [data-scene-theme="space"] [data-scene="solve"] {
     [data-scene-veil="quit"] {
-      --veil-shrunk: 0.15;
+      --veil-shrunk: 0.55;
     }
     [data-scene-veil="counts"] {
       --veil: 0.47;
@@ -341,7 +343,7 @@
       --veil-shrunk: 0.1;
     }
     [data-scene-veil="counts"] {
-      --veil-shrunk: 0.25;
+      --veil-shrunk: 0.35;
     }
     [data-scene-veil="number"] {
       --veil-shrunk: 0.1;
@@ -349,18 +351,26 @@
   }
   [data-scene-theme="desert"] [data-scene="solve"] {
     [data-scene-veil="quit"] {
-      --veil-shrunk: 0.35;
+      --veil-shrunk: 0.45;
     }
     [data-scene-veil="counts"] {
-      --veil-shrunk: 0.65;
+      --veil-shrunk: 0.75;
     }
     [data-scene-veil="number"] {
-      --veil-shrunk: 0.4;
+      --veil-shrunk: 0.5;
     }
   }
   [data-scene-theme="forest"] [data-scene="solve"] {
     [data-scene-veil="quit"] {
       --veil-shrunk: 0.35;
+    }
+    [data-scene-veil="counts"] {
+      --veil-shrunk: 0.35;
+    }
+  }
+  [data-scene-theme="festival"] [data-scene="solve"] {
+    [data-scene-veil="number"] {
+      --veil-shrunk: 0.2;
     }
   }
 
@@ -371,7 +381,7 @@
   @media (391px <= width < 40rem) {
     [data-scene-theme="sea"] [data-scene="solve"] {
       [data-scene-veil="quit"] {
-        --veil-shrunk: 0.65;
+        --veil-shrunk: 0.7;
       }
       [data-scene-veil="counts"] {
         --veil-shrunk: 0.9;
@@ -381,16 +391,19 @@
       }
     }
     [data-scene-theme="mountain"] [data-scene="solve"] {
+      [data-scene-veil="counts"] {
+        --veil-shrunk: 0.75;
+      }
       [data-scene-veil="number"] {
-        --veil-shrunk: 0.7;
+        --veil-shrunk: 0.5;
       }
     }
     [data-scene-theme="train"] [data-scene="solve"] {
       [data-scene-veil="quit"] {
-        --veil-shrunk: 0.15;
+        --veil-shrunk: 0.25;
       }
       [data-scene-veil="counts"] {
-        --veil-shrunk: 0.45;
+        --veil-shrunk: 0.5;
       }
       [data-scene-veil="number"] {
         --veil-shrunk: 0.2;
@@ -398,7 +411,7 @@
     }
     [data-scene-theme="space"] [data-scene="solve"] {
       [data-scene-veil="quit"] {
-        --veil-shrunk: 0.3;
+        --veil-shrunk: 0.35;
       }
     }
     [data-scene-theme="sakura"] [data-scene="solve"] {
@@ -406,21 +419,21 @@
         --veil-shrunk: 0.65;
       }
       [data-scene-veil="counts"] {
-        --veil-shrunk: 0.5;
+        --veil-shrunk: 0.55;
       }
       [data-scene-veil="number"] {
-        --veil-shrunk: 0.6;
+        --veil-shrunk: 0.65;
       }
     }
     [data-scene-theme="desert"] [data-scene="solve"] {
       [data-scene-veil="quit"] {
-        --veil-shrunk: 0.65;
+        --veil-shrunk: 0.5;
       }
       [data-scene-veil="counts"] {
         --veil-shrunk: 0.75;
       }
       [data-scene-veil="number"] {
-        --veil-shrunk: 0.65;
+        --veil-shrunk: 0.5;
       }
     }
     [data-scene-theme="forest"] [data-scene="solve"] {
@@ -428,18 +441,18 @@
         --veil-shrunk: 0.6;
       }
       [data-scene-veil="counts"] {
-        --veil-shrunk: 0.35;
+        --veil-shrunk: 0.5;
       }
       [data-scene-veil="number"] {
-        --veil-shrunk: 0.1;
+        --veil-shrunk: 0.15;
       }
     }
     [data-scene-theme="lighthouse"] [data-scene="solve"] {
       [data-scene-veil="quit"] {
-        --veil-shrunk: 0.05;
+        --veil-shrunk: 0.1;
       }
       [data-scene-veil="counts"] {
-        --veil-shrunk: 0.45;
+        --veil-shrunk: 0.55;
       }
       [data-scene-veil="number"] {
         --veil-shrunk: 0.6;
@@ -450,17 +463,72 @@
         --veil-shrunk: 0.4;
       }
       [data-scene-veil="number"] {
+        --veil-shrunk: 0.15;
+      }
+    }
+  }
+  /* 520px からは、低くなる前から、花びらが数の後ろに来る */
+  @media (32.5rem <= width < 40rem) {
+    [data-scene-theme="sakura"] [data-scene="solve"] {
+      [data-scene-veil="counts"] {
+        --veil: 0.7;
         --veil-shrunk: 0.1;
       }
     }
   }
-  /* 640px に近い幅では、低くなる前から、花びらが3桁の数の後ろにある */
-  @media (38rem <= width < 40rem) {
-    [data-scene-theme="sakura"] [data-scene="solve"] {
-      [data-scene-veil="counts"] {
-        --veil: 0.7;
-        --veil-shrunk: 0;
-      }
+
+  /*
+    ホームは、連続日数の大きさが幅で変わらないのに、絵の中のものは幅で動くので、
+    390px より狭いと右のもの（峰・気球・月など）が、広いと家並みが、文字の後ろに来る
+  */
+  @media (width < 390px) {
+    [data-scene-theme="sea"] [data-scene="home"] {
+      --veil: 0.5;
+    }
+    [data-scene-theme="mountain"] [data-scene="home"] {
+      --veil: 0.9;
+      --veil-color: #234a76;
+    }
+    [data-scene-theme="train"] [data-scene="home"] {
+      --veil: 0.65;
+    }
+    [data-scene-theme="space"] [data-scene="home"] {
+      --veil: 0.4;
+    }
+    [data-scene-theme="sakura"] [data-scene="home"] {
+      --veil: 0.25;
+    }
+    [data-scene-theme="desert"] [data-scene="home"] {
+      --veil: 0.65;
+    }
+    [data-scene-theme="lighthouse"] [data-scene="home"] {
+      --veil: 0.3;
+    }
+    [data-scene-theme="festival"] [data-scene="home"] {
+      --veil: 0.35;
+    }
+  }
+  @media (391px <= width < 40rem) {
+    [data-scene-theme="train"] [data-scene="home"] {
+      --veil: 0.5;
+    }
+  }
+  /* 解く準備と結果も、広い幅では、長い科目の名前の後ろに、木や蛍などが来る */
+  @media (391px <= width < 40rem) {
+    [data-scene-theme="space"] [data-scene="setup"] {
+      --veil: 0.15;
+    }
+    [data-scene-theme="desert"] [data-scene="setup"] {
+      --veil: 0.15;
+    }
+    [data-scene-theme="forest"] [data-scene="setup"] {
+      --veil: 0.3;
+    }
+    [data-scene-theme="lighthouse"] [data-scene="setup"] {
+      --veil: 0.45;
+    }
+    [data-scene-theme="forest"] [data-scene="result"] {
+      --veil: 0.05;
     }
   }
 

@@ -1,4 +1,12 @@
-import { ART_WIDTH, At, Disc, Halo, Stretch, Upright } from "./place";
+import {
+  ART_WIDTH,
+  At,
+  Disc,
+  fadeOnShrink,
+  Halo,
+  Stretch,
+  Upright,
+} from "./place";
 
 // いくつかのテーマの絵で使う形。乱数の種と小数の丸めは、docs/design.md の「絵と紙の入れ物」
 
@@ -84,6 +92,7 @@ export function SnowMountain({
   height,
   color,
   snow,
+  shrunkSnow,
 }: {
   x: number;
   y: number;
@@ -91,6 +100,8 @@ export function SnowMountain({
   height: number;
   color: string;
   snow: string;
+  // 絵が低くなったときの、雪の濃さ。渡さないと薄くしない
+  shrunkSnow?: number;
 }) {
   const pathOf = (points: number[][]) =>
     polygon(
@@ -99,7 +110,11 @@ export function SnowMountain({
   return (
     <Stretch>
       <path d={pathOf(MOUNTAIN)} fill={color} />
-      <path d={pathOf(SNOW)} fill={snow} />
+      <path
+        d={pathOf(SNOW)}
+        fill={snow}
+        style={shrunkSnow ? { opacity: fadeOnShrink(shrunkSnow) } : undefined}
+      />
     </Stretch>
   );
 }

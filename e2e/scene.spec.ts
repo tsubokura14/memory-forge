@@ -354,7 +354,10 @@ test.describe("ログインしているとき", () => {
         await expect(
           page.getByText(`${i} / 130`, { exact: true }),
         ).toBeVisible();
-        for (const width of PHONE_WIDTHS) {
+        // 580px では、桜の川の花びらが数の後ろに来る。問題が進んでも動かないので、1回だけ測る
+        const widths =
+          i === MANY_MEASURED[0] ? [...PHONE_WIDTHS, 580] : PHONE_WIDTHS;
+        for (const width of widths) {
           await page.setViewportSize({ width, height: 844 });
           await forEachTheme(page, ALL_THEMES, (theme) =>
             expectSceneReadable(page, `${theme} 解く ${i} / 130 ${width}`),

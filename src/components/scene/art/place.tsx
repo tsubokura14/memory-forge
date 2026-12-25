@@ -175,6 +175,11 @@ export function Upright({
   );
 }
 
+// 絵が低くなるにつれて ratio まで薄くする、opacity の値。使うところは docs/design.md の「絵と紙の入れ物」
+export function fadeOnShrink(ratio: number) {
+  return `calc(1 - ${(1 - ratio).toFixed(2)} * var(--scene-shrink, 0))`;
+}
+
 type RoundProps = Position & { r: number; color: string; opacity?: number };
 
 export function Disc({

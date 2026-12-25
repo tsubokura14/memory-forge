@@ -1,4 +1,4 @@
-import { At, Disc, Halo, StretchBelow } from "./place";
+import { At, Disc, fadeOnShrink, Halo, StretchBelow } from "./place";
 import { Dots, Ridge, ScoreDisc } from "./shapes";
 import { JourneyTrail, roadX, type RoadPoint } from "./trail";
 import type { ThemeArt } from "./types";
@@ -73,7 +73,11 @@ function Balloon({ x, y }: RoadPoint) {
       <Halo x={x} y={y} dy={-8} r={28} color="#ffe2a0" opacity={0.4} />
       <At x={x} y={y} testId="trail-here">
         <path d="M0-22C-15-22-13-6-3.5 0H3.5C13-6 15-22 0-22Z" fill="#f2694b" />
-        <path d="M0-22C-6-20-5-6-1.6 0H1.6C5-6 6-20 0-22Z" fill="#ffd98a" />
+        <path
+          d="M0-22C-6-20-5-6-1.6 0H1.6C5-6 6-20 0-22Z"
+          fill="#ffd98a"
+          style={{ opacity: fadeOnShrink(0.3) }}
+        />
         <rect x="-3" y="3" width="6" height="5" rx="1" fill="#5b2a22" />
       </At>
     </>

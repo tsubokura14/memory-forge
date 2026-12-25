@@ -1,4 +1,4 @@
-import { ART_WIDTH, At } from "./place";
+import { ART_WIDTH, At, fadeOnShrink } from "./place";
 import { Firs, Ridge, ScoreDisc, seededRandom, SnowMountain } from "./shapes";
 import { JourneyTrail, roadX, type RoadPoint } from "./trail";
 import type { ThemeArt } from "./types";
@@ -60,6 +60,7 @@ export const mountain: ThemeArt = {
           height={0.9}
           color="#285583"
           snow="#dcecfa"
+          shrunkSnow={0.15}
         />
         <Cloud x={120} y={0.4} scale={0.4} color="#cfe3f2" opacity={0.55} />
       </>
@@ -113,6 +114,7 @@ function Flag({ x, y }: RoadPoint) {
         stroke="#ffffff"
         strokeWidth="2"
         strokeLinecap="round"
+        style={{ opacity: fadeOnShrink(0.5) }}
       />
       <path d="M1-18L16-12.5 1-7Z" fill="#ff8a5c" />
       <circle cy="4" r="4.5" fill="#ffffff" />
