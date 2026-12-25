@@ -40,3 +40,37 @@ export function solveTrail(steps: TrailStep[], total: number): SolveTrail {
         );
   return { marks, here: tOf(steps.length), total };
 }
+
+// 祭りの夜の、ひもに並ぶちょうちんの場所。lit は灯り、unlit は消えたちょうちん、ahead はまだの場所の点。
+// 今いる場所は、大きいちょうちんを別に描くので入れない
+export type LanternSlot = { t: number; kind: "lit" | "unlit" | "ahead" };
+
+// 13問からの、ひもに並べる場所の数
+const LANTERN_SLOTS = 10;
+// 今いる場所の大きいちょうちんと、小さいちょうちんが重なる間。ちょうちんの幅（src/components/scene/art/festival.tsx）を道の長さで割り、すき間を足した値
+const LANTERN_OVERLAP = 0.04;
+
+// 12問までは1問に1つで、正解を灯し、不正解を消し、飛ばした問題は空ける。
+// 13問からは決まった数の場所を置き、問題ごとの正解・不正解ではなく、進んだ割合まで灯す
+export function lanternSlots({
+  marks,
+  here,
+  total,
+}: SolveTrail): LanternSlot[] {
+  const placesOf = (count: number) =>
+    Array.from({ length: count }, (_, index) => (index + 0.5) / count);
+  if (total > MAX_MARKED_QUESTIONS) {
+    return placesOf(LANTERN_SLOTS)
+      .filter((t) => Math.abs(t - here) >= LANTERN_OVERLAP)
+      .map((t) => ({ t, kind: t < here ? "lit" : "ahead" }));
+  }
+  return [
+    ...marks.map(({ t, kind }) => ({
+      t,
+      kind: kind === "correct" ? ("lit" as const) : ("unlit" as const),
+    })),
+    ...placesOf(total)
+      .filter((t) => t > here)
+      .map((t) => ({ t, kind: "ahead" as const })),
+  ];
+}

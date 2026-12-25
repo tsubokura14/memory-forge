@@ -1,5 +1,8 @@
 import type { SceneTheme } from "@/components/scene-theme";
 import { desert } from "./desert";
+import { festival } from "./festival";
+import { forest } from "./forest";
+import { lighthouse } from "./lighthouse";
 import { mountain } from "./mountain";
 import { night } from "./night";
 import { sakura } from "./sakura";
@@ -8,7 +11,7 @@ import { space } from "./space";
 import { train } from "./train";
 import type { ThemeArt } from "./types";
 
-const arts: Partial<Record<SceneTheme, ThemeArt>> = {
+export const arts: Record<SceneTheme, ThemeArt> = {
   night,
   sea,
   mountain,
@@ -16,9 +19,7 @@ const arts: Partial<Record<SceneTheme, ThemeArt>> = {
   space,
   sakura,
   desert,
+  forest,
+  lighthouse,
+  festival,
 };
-
-// まだ絵のないテーマは、一晩の旅で出す
-export function artOf(theme: SceneTheme): ThemeArt {
-  return arts[theme] ?? night;
-}

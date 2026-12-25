@@ -124,12 +124,15 @@ const SNOW = [
 // 1本ずつ置くのは、広い幅の縦長の絵でも、細長くならずに横にも大きくなるようにするため
 export function Firs({
   y,
+  dy = 0,
   count,
   height,
   color,
   seed,
 }: {
   y: number;
+  // 根元を、さらに下へ動かす長さ（幅 390 での値）
+  dy?: number;
   count: number;
   height: number;
   color: string;
@@ -142,7 +145,7 @@ export function Firs({
       x={((index + 0.5) * ART_WIDTH) / count + (random() - 0.5) * 9}
       y={y}
       // 根元が、手前の丘との境目から浮かないように、少し沈める
-      dy={2}
+      dy={2 + dy}
       height={height * (0.65 + random() * 0.55)}
       ratio={0.52}
     >

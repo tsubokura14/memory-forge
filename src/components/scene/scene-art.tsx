@@ -1,6 +1,6 @@
 import type { SceneTheme } from "@/components/scene-theme";
 import type { SolveTrail } from "@/server/solve/trail";
-import { artOf } from "./art";
+import { arts } from "./art";
 import type { SceneName } from "./art/types";
 
 // 1つのテーマの、1つの場面の絵。大きさを JavaScript で測らず、位置は %、大きさは絵の幅を基準にした cqw で置く（art/place.tsx）。
@@ -16,7 +16,7 @@ export function SceneArt({
   // 道の上のしるしと今いる場所。solve のときだけ渡す
   trail?: SolveTrail;
 }) {
-  const themeArt = artOf(theme);
+  const themeArt = arts[theme];
   const { sky, layers } = themeArt[scene];
   return (
     <div
