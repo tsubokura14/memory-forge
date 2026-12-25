@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 };
 
 // スマホの画面のいちばん上の帯の色。どの画面も上が暗い絵なので、テーマによらず1色にする（docs/design.md の「テーマ」）
-export const viewport: Viewport = { themeColor: readAppColors().bar };
+export const viewport: Viewport = { themeColor: readAppColors().bar.night };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

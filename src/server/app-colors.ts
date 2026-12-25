@@ -1,13 +1,13 @@
 // CSS の外で使う色（決まりと前提は docs/design.md の「CSS の外で使う色も、トークンから取り出す」）
 
 export type AppColors = {
-  // スマホの画面のいちばん上の帯
-  bar: string;
+  // スマホの画面のいちばん上の帯。テーマの英語の名前ごと
+  bar: Record<string, string>;
   // ホーム画面から開いた直後の地と、Android の下の帯（ダークの紙の地）
   launch: string;
 };
 
-export type ThemeName = "light" | "dark";
+export type Brightness = "light" | "dark";
 
 // 区切り（`@theme` など）のあとの、最初の { } の中身。トークンの区切りは入れ子の { } を持たない
 function block(css: string, selector: string): string {
@@ -48,15 +48,16 @@ function oklchToHex(lightness: number, chroma: number, hue: number): string {
 // 見つからない・読めない値なら、違う色のまま出さないように例外を投げて、ビルドを止める
 export function tokenColor(
   css: string,
-  theme: ThemeName,
+  brightness: Brightness,
   name: string,
+  sceneTheme = "night",
 ): string {
   // コメントの中の文字を、区切りや値と取り違えない
   const source = css.replace(/\/\*[\s\S]*?\*\//g, "");
   const root = block(source, ":root");
   const dark = block(source, '[data-theme="dark"]');
   const raw =
-    (theme === "dark" ? value(dark, `--color-${name}`) : undefined) ??
+    (brightness === "dark" ? value(dark, `--color-${name}`) : undefined) ??
     value(block(source, "@theme"), `--color-${name}`) ??
     value(root, `--color-${name}`);
   if (!raw) throw new Error(`tokens.css に --color-${name} がない`);
@@ -73,7 +74,7 @@ export function tokenColor(
 // next.config.ts が、ビルドのときに tokens.css の文字から取り出す
 export function extractAppColors(css: string): AppColors {
   return {
-    bar: tokenColor(css, "light", "scene-bar"),
+    bar: { night: tokenColor(css, "light", "scene-bar") },
     launch: tokenColor(css, "dark", "bg"),
   };
 }

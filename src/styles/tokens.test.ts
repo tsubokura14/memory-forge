@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
+import { sceneThemes } from "@/components/scene-theme";
 import { tokenColor } from "@/server/app-colors";
 
 // 紙の上の文字の明るさの差（WCAG のコントラスト比）を、トークンの値から計算する。
@@ -55,23 +56,27 @@ function mix(top: string, bottom: string, ratio: number) {
   return `#${bytes.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
 }
 
-describe.each(["light", "dark"] as const)("%s", (theme) => {
+const cases = sceneThemes.flatMap(({ value }) =>
+  (["light", "dark"] as const).map(
+    (brightness) => [value, brightness] as const,
+  ),
+);
+
+describe.each(cases)("%s の %s", (sceneTheme, brightness) => {
+  const color = (name: string) => tokenColor(css, brightness, name, sceneTheme);
+
   test.each(
     Object.entries(TEXT_ON).flatMap(([ground, texts]) =>
       texts.map((text) => [text, ground]),
     ),
   )("%s の文字は、%s の地の上で 4.5:1 以上", (text, ground) => {
-    const ratio = contrast(
-      tokenColor(css, theme, text),
-      tokenColor(css, theme, ground),
-    );
-    expect(ratio).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(color(text), color(ground))).toBeGreaterThanOrEqual(4.5);
   });
 
   // src/components/choice.tsx の bg-success/15
   test("選ばなかった正解の記号は、success-soft に success を 15% 重ねた地の上で 4.5:1 以上", () => {
-    const success = tokenColor(css, theme, "success");
-    const ground = mix(success, tokenColor(css, theme, "success-soft"), 0.15);
+    const success = color("success");
+    const ground = mix(success, color("success-soft"), 0.15);
     expect(contrast(success, ground)).toBeGreaterThanOrEqual(4.5);
   });
 });
