@@ -276,7 +276,7 @@ test("solve-review：間違えた問題の行を押すと、答えたあとの�
   expect(await countAnswers()).toBe(before);
 });
 
-test("見直しでも、「解説を見る」と「問題に戻る」を切り替えると、それぞれの読んでいた場所に戻る。解説は一番上から出す", async ({
+test("見直しでも、「解説を見る」と「問題に戻る」を切り替えると、それぞれの読んでいた場所に戻る。解説と、戻った結果は、一番上から出す", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 400 });
@@ -295,6 +295,11 @@ test("見直しでも、「解説を見る」と「問題に戻る」を切り�
   await expectScrollY(page, 200);
   await button(page, "解説を見る").click();
   await expectScrollY(page, 120);
+
+  // Result も、見直しで送った位置を引き継がずに、一番上から出す
+  await button(page, "結果に戻る").click();
+  await expect(missedRows(page)).toHaveCount(1);
+  await expectScrollY(page, 0);
 });
 
 // スマホの幅では、送ると絵が低くなって bar（絵の上のもの）が残り、戻すと元の高さになる。広い幅では絵が動かない
