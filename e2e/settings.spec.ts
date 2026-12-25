@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
-import { expect, isServerAction, test } from "./fixtures";
+import { expect, expectFullPage, isServerAction, test } from "./fixtures";
 import { resetGoogleAccounts } from "./google-accounts";
+import { expectSea } from "./scene-theme";
 import { SIGNED_IN_STATE, TEST_USER } from "./test-user";
 
 test.use({ storageState: SIGNED_IN_STATE });
@@ -26,20 +27,25 @@ async function holdServerActions(page: Page, mode: "hold" | "abort") {
   );
 }
 
+function sceneTheme(page: Page, name: string) {
+  return page
+    .getByRole("radiogroup", { name: "テーマ" })
+    .getByRole("radio", { name, exact: true });
+}
+
 test("settings-default", async ({ page }) => {
   await page.goto("/settings");
   await expect(page.getByRole("heading", { name: "設定" })).toBeVisible();
   await expect(
     page.getByRole("radio", { name: "端末に合わせる" }),
   ).toBeChecked();
+  await expect(sceneTheme(page, "一晩の旅")).toBeChecked();
   // 自分の Google アカウントがいちばん上に出て、外せない
   await expect(page.getByText(TEST_USER.email)).toBeVisible();
   await expect(
     page.getByRole("button", { name: "外す", exact: true }),
   ).toHaveCount(0);
-  await expect(page).toHaveScreenshot("settings-default.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "settings-default.png");
 });
 
 test("settings-default-mobile：スマホの幅では、明るさのボタンを枠の幅いっぱいに並べる。320px でも1行に収まる", async ({
@@ -48,9 +54,7 @@ test("settings-default-mobile：スマホの幅では、明るさのボタンを
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto("/settings");
   await expect(page.getByText(TEST_USER.email)).toBeVisible();
-  await expect(page).toHaveScreenshot("settings-default-mobile.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "settings-default-mobile.png");
 
   await page.setViewportSize({ width: 320, height: 664 });
   const picker = page.getByRole("radiogroup", { name: "明るさ" });
@@ -76,11 +80,56 @@ test("settings-default-mobile：スマホの幅では、明るさのボタンを
   ).toBeLessThanOrEqual(320);
 });
 
+test("settings-sea：テーマを押すと、それだけが選ばれ、その場で絵と色が変わる。読み込み直しても残る", async ({
+  page,
+}) => {
+  await page.goto("/settings");
+  await sceneTheme(page, "海の旅").click();
+  await expect(sceneTheme(page, "海の旅")).toBeChecked();
+  await expect(sceneTheme(page, "一晩の旅")).not.toBeChecked();
+  await expectSea(page);
+  await expectFullPage(page, "settings-sea.png");
+
+  await page.reload();
+  await expectSea(page);
+  await expect(sceneTheme(page, "海の旅")).toBeChecked();
+});
+
+test("settings-sea-dark：テーマと明るさは、別々に選べる", async ({ page }) => {
+  await page.goto("/settings");
+  await page.getByRole("radio", { name: "ダーク" }).click();
+  await sceneTheme(page, "海の旅").click();
+  await expectSea(page);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("radio", { name: "ダーク" })).toBeChecked();
+  await expectFullPage(page, "settings-sea-dark.png");
+
+  await page.getByRole("radio", { name: "ライト" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(sceneTheme(page, "海の旅")).toBeChecked();
+  await expectSea(page);
+});
+
+test("テーマは、Tab で選んでいるものに移り、矢印キーで選べる", async ({
+  page,
+}) => {
+  await page.goto("/settings");
+  await expect(sceneTheme(page, "一晩の旅")).toBeChecked();
+  await page.getByRole("button", { name: "メニュー" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(sceneTheme(page, "一晩の旅")).toBeFocused();
+
+  await page.keyboard.press("ArrowRight");
+  await expect(sceneTheme(page, "海の旅")).toBeFocused();
+  await expect(sceneTheme(page, "海の旅")).toBeChecked();
+  await expectSea(page);
+});
+
 test("settings-dark：dark を押すと、その場で暗くなる", async ({ page }) => {
   await page.goto("/settings");
   await page.getByRole("radio", { name: "ダーク" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page).toHaveScreenshot("settings-dark.png", { fullPage: true });
+  await expectFullPage(page, "settings-dark.png");
 });
 
 test("light を押すと、OS が暗くても、その場で明るくなる", async ({ page }) => {
@@ -106,9 +155,7 @@ test("settings-linked：unlink を押すとその行が消え、足したもの�
 }) => {
   await resetGoogleAccounts(["me@gmail.com", "me.work@gmail.com"]);
   await page.goto("/settings");
-  await expect(page).toHaveScreenshot("settings-linked.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "settings-linked.png");
 
   const unlinks = page.getByRole("button", { name: "外す", exact: true });
   await unlinks.first().click();
@@ -136,9 +183,7 @@ test("settings-unlinking：外している間は、押した行のボタンが u
   await expect(
     page.getByRole("button", { name: "外しています…" }),
   ).toBeDisabled();
-  await expect(page).toHaveScreenshot("settings-unlinking.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "settings-unlinking.png");
 });
 
 test("settings-unlink-error：外せなかったら、行を残して帯を出す", async ({
@@ -153,9 +198,7 @@ test("settings-unlink-error：外せなかったら、行を残して帯を出�
     "Google アカウントを外せませんでした。もう一度試してください。",
   );
   await expect(page.getByText("me@gmail.com", { exact: true })).toBeVisible();
-  await expect(page).toHaveScreenshot("settings-unlink-error.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "settings-unlink-error.png");
 });
 
 test("settings-linking：Google に移るまでの間は、link google account が linking… になって押せない", async ({
@@ -170,9 +213,7 @@ test("settings-linking：Google に移るまでの間は、link google account �
   await expect(
     page.getByRole("button", { name: "紐づけています…" }),
   ).toBeDisabled();
-  await expect(page).toHaveScreenshot("settings-linking.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "settings-linking.png");
 });
 
 test("settings-link-error：紐づけに失敗して戻ってくると、帯を出す", async ({
@@ -184,7 +225,5 @@ test("settings-link-error：紐づけに失敗して戻ってくると、帯を�
   await expect(banner(page)).toHaveText(
     "Google アカウントを紐づけられませんでした。もう一度試してください。",
   );
-  await expect(page).toHaveScreenshot("settings-link-error.png", {
-    fullPage: true,
-  });
+  await expectFullPage(page, "settings-link-error.png");
 });

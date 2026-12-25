@@ -1,18 +1,10 @@
-import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
-import { extractAppColors } from "../src/server/app-colors";
 import { expect, menuLink, openMenu, test } from "./fixtures";
+import { colors, expectNight, expectSea, themeColor } from "./scene-theme";
 import { signedInCookies } from "./session";
 import { SIGNED_IN_STATE } from "./test-user";
 
 // 明るさとテーマの仕組み（docs/design.md の「テーマと明るさ」）。Settings で選ぶところのほかは、ログインしていない状態の Login で確かめる
-
-// 上の帯の色（theme-color）。値を書き写さず、トークンから取り出す
-const colors = extractAppColors(readFileSync("src/styles/tokens.css", "utf8"));
-
-function themeColor(page: Page) {
-  return page.locator('meta[name="theme-color"]');
-}
 
 test("選んだことがなければ、OS の設定に合わせ、OS を変えるとその場で変わる", async ({
   page,
@@ -58,36 +50,6 @@ test.describe("Settings で選ぶ", () => {
   });
 });
 
-// 見えている絵のテーマ。サーバーの HTML には、すべてのテーマの絵が入っている
-function visibleArts(page: Page) {
-  return page
-    .locator("[data-art-theme]")
-    .evaluateAll((arts) =>
-      arts
-        .filter((art) => art.checkVisibility())
-        .map((art) => art.getAttribute("data-art-theme")),
-    );
-}
-
-// テーマの絵の形と色は scene-themes.spec.ts で撮る。ここでは、どのテーマの絵が見えているかと、紙の色と上の帯の色で、代表の海の旅を確かめる
-async function expectNight(page: Page) {
-  await expect(page.locator("html")).toHaveAttribute(
-    "data-scene-theme",
-    "night",
-  );
-  await expect(themeColor(page)).toHaveAttribute("content", colors.bar.night);
-  await expect.poll(() => visibleArts(page)).toEqual(["night"]);
-}
-
-async function expectSea(page: Page) {
-  await expect(page.locator("html")).toHaveAttribute("data-scene-theme", "sea");
-  // 紙の地の色相（--hue-base）
-  await expect(page.locator("body")).toHaveCSS("background-color", / 215\)$/);
-  await expect(themeColor(page)).toHaveCount(1);
-  await expect(themeColor(page)).toHaveAttribute("content", colors.bar.sea);
-  await expect.poll(() => visibleArts(page)).toEqual(["sea"]);
-}
-
 function chooseSea(page: Page) {
   return page.evaluate(() => localStorage.setItem("scene-theme", "sea"));
 }
@@ -114,9 +76,8 @@ test("アプリの JavaScript が動く前から、選んだテーマで出る",
   await expectSea(page);
 });
 
-test("覚えられないブラウザでも、エラーにならず一晩の旅で出る", async ({
-  page,
-}) => {
+// localStorage を使えないブラウザにする。返すのは、画面で起きたエラー
+async function denyStorage(page: Page) {
   const errors: Error[] = [];
   page.on("pageerror", (error) => errors.push(error));
   await page.addInitScript(() => {
@@ -126,12 +87,39 @@ test("覚えられないブラウザでも、エラーにならず一晩の旅�
       },
     });
   });
+  return errors;
+}
+
+test("覚えられないブラウザでも、エラーにならず一晩の旅で出る", async ({
+  page,
+}) => {
+  const errors = await denyStorage(page);
   await page.goto("/login");
   await expectNight(page);
   await expect(
     page.getByRole("button", { name: "Google でログインする" }),
   ).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test.describe("覚えられないブラウザの Settings", () => {
+  test.use({ storageState: SIGNED_IN_STATE });
+
+  test("テーマを押すと、エラーにならずその場で変わり、読み込み直すと一晩の旅に戻る", async ({
+    page,
+  }) => {
+    const errors = await denyStorage(page);
+    await page.goto("/settings");
+    const sea = page.getByRole("radio", { name: "海の旅" });
+    await sea.click();
+    await expect(sea).toBeChecked();
+    await expectSea(page);
+
+    await page.reload();
+    await expectNight(page);
+    await expect(page.getByRole("radio", { name: "一晩の旅" })).toBeChecked();
+    expect(errors).toEqual([]);
+  });
 });
 
 test("ほかのタブで選び直すと、開いているタブも変わる", async ({
@@ -167,6 +155,7 @@ test.describe("ほかの画面から戻る", () => {
     await other.goto("/login");
     await chooseSea(other);
     await expectSea(page);
+    await expect(page.getByRole("radio", { name: "海の旅" })).toBeChecked();
 
     await page.getByRole("link", { name: "ホームへ戻る" }).click();
     await expect(page).toHaveURL("/");
