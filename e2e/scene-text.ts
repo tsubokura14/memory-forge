@@ -21,12 +21,25 @@ export async function expectSceneReadable(page: Page, label: string) {
   // 文字を消して、文字の後ろの色だけを撮る（中の要素は、visibility を引き継いで消える）
   const style = await page.addStyleTag({
     content:
-      "header > :not([data-scene-window], [data-scene-edge]) { visibility: hidden !important } [data-scene-shade] { visibility: visible !important }",
+      "header > :not([data-scene-window], [data-scene-edge]) { visibility: hidden !important } [data-scene-shade], [data-scene-veil] { visibility: visible !important }",
   });
-  const png = (await page.screenshot()).toString("base64");
+  // 文字のあるところだけを撮る（画面の全体を撮ると長くかかる）
+  const left = Math.floor(Math.min(...items.map(({ box }) => box.left)));
+  const top = Math.floor(Math.min(...items.map(({ box }) => box.top)));
+  const clip = {
+    x: left,
+    y: top,
+    width: Math.ceil(Math.max(...items.map(({ box }) => box.right))) - left,
+    height: Math.ceil(Math.max(...items.map(({ box }) => box.bottom))) - top,
+  };
+  const png = (await page.screenshot({ clip })).toString("base64");
   await style.evaluate((e) => (e as Element).remove());
 
-  const measured = await page.evaluate(measure, { png, items });
+  const measured = await page.evaluate(measure, {
+    png,
+    items,
+    origin: { left, top },
+  });
   const low = measured.filter(({ ratio, need }) => ratio < need);
   expect
     .soft(
@@ -105,7 +118,16 @@ function collectItems(header: Element): Item[] {
 
 // 1つの文字の後ろでも色が違うので、点ごとに計算し、低いほうから 1/4 のところの値にする。
 // いちばん低い点にしないのは、星やしるしの点が文字の端にかかっただけなら、残りの部分で読めるため
-async function measure({ png, items }: { png: string; items: Item[] }) {
+async function measure({
+  png,
+  items,
+  origin,
+}: {
+  png: string;
+  items: Item[];
+  // 画像の左上の、画面での位置
+  origin: { left: number; top: number };
+}) {
   const response = await fetch(`data:image/png;base64,${png}`);
   const bitmap = await createImageBitmap(await response.blob());
   const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
@@ -124,8 +146,8 @@ async function measure({ png, items }: { png: string; items: Item[] }) {
     const left = Math.floor(box.left);
     const top = Math.floor(box.top);
     const { data } = context.getImageData(
-      left,
-      top,
+      left - origin.left,
+      top - origin.top,
       Math.max(Math.ceil(box.right) - left, 1),
       Math.max(Math.ceil(box.bottom) - top, 1),
     );

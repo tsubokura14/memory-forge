@@ -16,7 +16,7 @@ export function topicQuestions(topic: string, n: number): TestQuestion[] {
   );
 }
 
-// Subject を入れ直し、答えた記録を入れ、その Setup を開いて、読み終えるのを待つ
+// Subject を入れ直し、答えた記録を入れ、その Setup を開いて、読み終えて動き出すのを待つ
 export async function openSetup(
   page: Page,
   questions: TestQuestion[],
@@ -26,6 +26,10 @@ export async function openSetup(
   if (records.length > 0) await insertAnswers(records);
   await page.goto(`/subjects/${id}`);
   await expect(page.getByTestId("setup-loading")).toHaveCount(0);
+  // 動き出すとき、Study の useEffect がページを一番上へ戻すので、先に送ると戻されることがある。
+  // 動き出すまでは全部のテーマの絵が入っていて、1つに減るのは、その useEffect のあと（React は、描き直す前に、残った effect を済ませる）。
+  // 前提：絵（ThemedArt）と Study が、同じ Suspense の中にある
+  await expect(page.locator("[data-art-theme]")).toHaveCount(1);
 }
 
 export function start(page: Page) {
@@ -227,6 +231,29 @@ export async function unflag(page: Page) {
 // Result の「間違えた問題」の行
 export function missedRows(page: Page) {
   return page.getByRole("list", { name: "間違えた問題" }).getByRole("button");
+}
+
+// 1つだけ A を選んだ答えは、2回目からサーバーに送らず、1回目の返事を使い回す。たくさんの問題を、速く解くため。
+// 前提：A が正解で、解説がどの問題も同じ。使い回した答えは記録に残らない
+export async function reuseCorrectAnswer(page: Page) {
+  let saved: { status: number; contentType: string; body: Buffer } | undefined;
+  await page.route(/\/subjects\/\d+$/, async (route) => {
+    const request = route.request();
+    if (
+      !isServerAction(request) ||
+      !/^\[\d+,\["A"\]\]$/.test(request.postData() ?? "")
+    )
+      return route.continue();
+    if (!saved) {
+      const response = await route.fetch();
+      saved = {
+        status: response.status(),
+        contentType: response.headers()["content-type"],
+        body: await response.body(),
+      };
+    }
+    return route.fulfill(saved);
+  });
 }
 
 // サーバーアクションの通信を失敗させる。書体の通信を送った直後に横取りを始めると、その応答が来ないままになり、

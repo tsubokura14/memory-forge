@@ -325,7 +325,7 @@ function outcomeOf(
   };
 }
 
-// 問題を受け取るまで。絵には1問目の月だけを出し、紙に、問題の上の行・問題文・コード・選択肢の形の枠を点滅させる
+// 問題を受け取るまで。絵には1問目の場所だけを出し、紙に、問題の上の行・問題文・コード・選択肢の形の枠を点滅させる
 export function SolveLoading({ total }: { total: number }) {
   return (
     <SceneLayout

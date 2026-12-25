@@ -39,7 +39,7 @@
   --color-info: #3d6ea8;
   --color-overlay: rgb(14 12 32 / 0.5);
 
-  /* 絵の上の文字・炎・数の色。絵はライトでもダークでも暗いので、テーマの明るさで変えない */
+  /* 絵の上の文字・炎・数の色。絵はライトでもダークでも暗いので、明るさで変えない */
   --color-scene-text: #ffffff;
   --color-scene-flame: #ffcf7a;
   --color-scene-flame-off: rgb(255 255 255 / 0.6);
@@ -140,6 +140,82 @@
   /* 紙の左右の余白。wide は 640px 以上。40px より狭めると、中身からはみ出して塗る面（選んでいる行など）が、絵の側の縁に隠れる */
   --scene-gutter: 22px;
   --scene-gutter-wide: max(40px, 4vw);
+}
+
+/*
+  一晩の旅のほかのテーマ（絵と色）。上書きするのは、3つの色相と、スマホの上の帯の色だけ。
+  名前は src/components/scene-theme.ts と同じにする
+*/
+/* 海の旅 */
+[data-scene-theme="sea"] {
+  --hue-base: 215;
+  --hue-accent: 195;
+  --hue-ink: 225;
+  --color-scene-bar: #0e485f;
+}
+
+/* 山の旅 */
+[data-scene-theme="mountain"] {
+  --hue-base: 245;
+  --hue-accent: 45;
+  --hue-ink: 250;
+  --color-scene-bar: #1a375f;
+}
+
+/* 雪の夜汽車 */
+[data-scene-theme="train"] {
+  --hue-base: 268;
+  --hue-accent: 75;
+  --hue-ink: 268;
+  --color-scene-bar: #0f1637;
+}
+
+/* 星の海 */
+[data-scene-theme="space"] {
+  --hue-base: 285;
+  --hue-accent: 325;
+  --hue-ink: 280;
+  --color-scene-bar: #0c0b28;
+}
+
+/* 桜の川 */
+[data-scene-theme="sakura"] {
+  --hue-base: 350;
+  --hue-accent: 0;
+  --hue-ink: 335;
+  --color-scene-bar: #331d41;
+}
+
+/* 砂漠の気球 */
+[data-scene-theme="desert"] {
+  --hue-base: 48;
+  --hue-accent: 45;
+  --hue-ink: 195;
+  --color-scene-bar: #0e3242;
+}
+
+/* 森のともしび */
+[data-scene-theme="forest"] {
+  --hue-base: 160;
+  --hue-accent: 145;
+  --hue-ink: 165;
+  --color-scene-bar: #0c222b;
+}
+
+/* 灯台の岬 */
+[data-scene-theme="lighthouse"] {
+  --hue-base: 232;
+  --hue-accent: 88;
+  --hue-ink: 240;
+  --color-scene-bar: #121e3c;
+}
+
+/* 祭りの夜 */
+[data-scene-theme="festival"] {
+  --hue-base: 20;
+  --hue-accent: 62;
+  --hue-ink: 5;
+  --color-scene-bar: #200e2c;
 }
 
 [data-theme="dark"] {

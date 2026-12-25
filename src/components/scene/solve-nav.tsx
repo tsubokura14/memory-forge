@@ -1,7 +1,8 @@
 import { Icon } from "@/components/icons";
+import { SceneVeil } from "./scene-veil";
 
 // 解く画面の絵の上の端。左に「やめる」、右にここまでの正解・不正解の数と今の問題の番号。
-// 絵のしるしと月は読み上げないので、進み具合はここの数で伝える
+// 絵のしるしと今いる場所は読み上げないので、進み具合はここの数で伝える
 export function SolveNav({
   progress,
   onQuit,
@@ -17,18 +18,23 @@ export function SolveNav({
         やめる
       </BarButton>
       {progress && (
-        <div className="flex items-center gap-3 tabular-nums">
-          <span className="flex items-center gap-0.5 text-scene-correct">
-            <Icon name="check" className="text-base" />
-            <span aria-label="正解の数">{progress.correct}</span>
-          </span>
-          <span className="flex items-center gap-0.5 text-scene-wrong">
-            <Icon name="x" className="text-base" />
-            <span aria-label="不正解の数">{progress.wrong}</span>
-          </span>
-          <span className="font-bold">
+        <div className="isolate flex items-center gap-3 tabular-nums">
+          {/* isolate を外側だけに付けるのは、番号の覆いが、隣の数にかぶらないようにするため */}
+          <div className="relative flex items-center gap-3">
+            <SceneVeil part="counts" />
+            <span className="flex items-center gap-0.5 text-scene-correct">
+              <Icon name="check" className="text-base" />
+              <span aria-label="正解の数">{progress.correct}</span>
+            </span>
+            <span className="flex items-center gap-0.5 text-scene-wrong">
+              <Icon name="x" className="text-base" />
+              <span aria-label="不正解の数">{progress.wrong}</span>
+            </span>
+          </div>
+          <div className="relative font-bold">
+            <SceneVeil part="number" />
             {progress.current} / {progress.total}
-          </span>
+          </div>
         </div>
       )}
     </Bar>
@@ -69,10 +75,13 @@ function BarButton({
       type="button"
       onClick={onClick}
       disabled={!onClick}
-      className="flex h-11 items-center gap-1 font-bold disabled:opacity-50"
+      className="flex h-11 items-center font-bold disabled:opacity-50"
     >
-      <Icon name={icon} className="text-base" />
-      {children}
+      <span className="relative isolate flex items-center gap-1">
+        <SceneVeil part="quit" />
+        <Icon name={icon} className="text-base" />
+        {children}
+      </span>
     </button>
   );
 }

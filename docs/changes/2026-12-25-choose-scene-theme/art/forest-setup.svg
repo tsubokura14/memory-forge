@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 184"><defs>
+<linearGradient id="ts61" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#0e3034"/>
+<stop offset="1" stop-color="#28604d"/>
+</linearGradient>
+</defs>
+<rect width="390" height="184" fill="url(#ts61)"/>
+<circle cx="316.0" cy="49.7" r="17" fill="#f5f6d0" opacity="1"/>
+<defs>
+<radialGradient id="th62">
+<stop offset="0.1" stop-color="#dff0a0" stop-opacity="0.4"/>
+<stop offset="1" stop-color="#dff0a0" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<circle cx="316" cy="49.68" r="80" fill="url(#th62)"/>
+<path d="M8.5 63.85L25.68 111.04H18.32L33.04 160.24H-16.04L-1.32 111.04H-8.68Z" fill="#174438"/>
+<path d="M41.91 49.91L61.62 104.08H53.17L70.07 160.24H13.74L30.64 104.08H22.19Z" fill="#174438"/>
+<path d="M68.83 56.31L87.38 107.28H79.43L95.33 160.24H42.33L58.23 107.28H50.28Z" fill="#174438"/>
+<path d="M92 57.49L110.34 107.86H102.48L118.2 160.24H65.81L81.53 107.86H73.67Z" fill="#174438"/>
+<path d="M119.98 94.7L131.54 126.47H126.59L136.5 160.24H103.46L113.37 126.47H108.41Z" fill="#174438"/>
+<path d="M147.37 61.51L164.98 109.87H157.43L172.52 160.24H122.22L137.31 109.87H129.76Z" fill="#174438"/>
+<path d="M171.72 78.23L186.28 118.24H180.04L192.53 160.24H150.92L163.4 118.24H157.16Z" fill="#174438"/>
+<path d="M196.76 54.13L215.7 106.18H207.58L223.82 160.24H169.69L185.93 106.18H177.81Z" fill="#174438"/>
+<path d="M223.02 97.52L234.08 127.88H229.34L238.81 160.24H207.24L216.71 127.88H211.97Z" fill="#174438"/>
+<path d="M251.36 55.07L270.14 106.66H262.09L278.18 160.24H224.54L240.63 106.66H232.58Z" fill="#174438"/>
+<path d="M272.35 51.81L291.72 105.03H283.41L300.02 160.24H244.67L261.28 105.03H252.98Z" fill="#174438"/>
+<path d="M300.41 97.76L311.42 128H306.7L316.14 160.24H284.69L294.12 128H289.4Z" fill="#174438"/>
+<path d="M320.5 56.12L339.09 107.18H331.12L347.05 160.24H293.95L309.88 107.18H301.91Z" fill="#174438"/>
+<path d="M348.26 75.39L363.34 116.81H356.88L369.8 160.24H326.72L339.64 116.81H333.18Z" fill="#174438"/>
+<path d="M376.17 96.67L387.38 127.45H382.58L392.18 160.24H360.16L369.77 127.45H364.97Z" fill="#174438"/>
+<path d="M0.0 184.0L0.0 150.8L10.0 151.1L20.0 151.9L30.0 152.8L40.0 153.4L50.0 153.5L60.0 153.3L70.0 153.3L80.0 153.6L90.0 154.5L100.0 155.9L110.0 157.4L120.0 158.5L130.0 158.9L140.0 158.4L150.0 157.2L160.0 155.8L170.0 154.7L180.0 154.0L190.0 153.9L200.0 154.0L210.0 154.0L220.0 153.5L230.0 152.7L240.0 151.6L250.0 150.8L260.0 150.5L270.0 151.2L280.0 152.5L290.0 154.2L300.0 155.8L310.0 156.8L320.0 157.1L330.0 156.8L340.0 156.4L350.0 156.2L360.0 156.4L370.0 156.9L380.0 157.4L390.0 157.4L390.0 184.0Z" fill="#174438" opacity="1"/>
+<path d="M17.17 116.06L30.26 152.03H24.65L35.87 190H-1.54L9.69 152.03H4.08Z" fill="#0a2420"/>
+<path d="M64.11 123.85L75.79 155.92H70.78L80.79 190H47.43L57.44 155.92H52.44Z" fill="#0a2420"/>
+<path d="M107.3 99.35L123.43 143.67H116.52L130.35 190H84.25L98.08 143.67H91.16Z" fill="#0a2420"/>
+<path d="M149.6 126.36L160.82 157.18H156.01L165.62 190H133.57L143.19 157.18H138.38Z" fill="#0a2420"/>
+<path d="M193.57 130.66L204.01 159.33H199.53L208.48 190H178.66L187.61 159.33H183.13Z" fill="#0a2420"/>
+<path d="M237.02 140.51L245.67 164.25H241.96L249.37 190H224.68L232.09 164.25H228.38Z" fill="#0a2420"/>
+<path d="M281.09 98.35L297.41 143.17H290.41L304.4 190H257.78L271.77 143.17H264.77Z" fill="#0a2420"/>
+<path d="M324.49 127.63L335.48 157.82H330.77L340.19 190H308.8L318.21 157.82H313.5Z" fill="#0a2420"/>
+<path d="M364.92 131.99L375.12 160H370.75L379.48 190H350.36L359.1 160H354.73Z" fill="#0a2420"/>
+<defs>
+<radialGradient id="th63">
+<stop offset="0.1" stop-color="#e4f77a" stop-opacity="0.85"/>
+<stop offset="1" stop-color="#e4f77a" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<circle cx="170.07" cy="142" r="10" fill="url(#th63)"/>
+<circle cx="170.1" cy="142.0" r="1.9" fill="#fbffce" opacity="1"/>
+<defs>
+<radialGradient id="th64">
+<stop offset="0.1" stop-color="#e4f77a" stop-opacity="0.85"/>
+<stop offset="1" stop-color="#e4f77a" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<circle cx="170.47" cy="123.97" r="10" fill="url(#th64)"/>
+<circle cx="170.5" cy="124.0" r="1.9" fill="#fbffce" opacity="1"/>
+<defs>
+<radialGradient id="th65">
+<stop offset="0.1" stop-color="#e4f77a" stop-opacity="0.85"/>
+<stop offset="1" stop-color="#e4f77a" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<circle cx="374.65" cy="137.74" r="10" fill="url(#th65)"/>
+<circle cx="374.7" cy="137.7" r="1.9" fill="#fbffce" opacity="1"/>
+<defs>
+<radialGradient id="th66">
+<stop offset="0.1" stop-color="#e4f77a" stop-opacity="0.85"/>
+<stop offset="1" stop-color="#e4f77a" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<circle cx="194.57" cy="118.15" r="10" fill="url(#th66)"/>
+<circle cx="194.6" cy="118.1" r="1.9" fill="#fbffce" opacity="1"/>
+<defs>
+<radialGradient id="th67">
+<stop offset="0.1" stop-color="#e4f77a" stop-opacity="0.85"/>
+<stop offset="1" stop-color="#e4f77a" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<circle cx="289.35" cy="86.74" r="10" fill="url(#th67)"/>
+<circle cx="289.4" cy="86.7" r="1.9" fill="#fbffce" opacity="1"/>
+<defs>
+<radialGradient id="th68">
+<stop offset="0.1" stop-color="#e4f77a" stop-opacity="0.85"/>
+<stop offset="1" stop-color="#e4f77a" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<circle cx="224.09" cy="106.87" r="10" fill="url(#th68)"/>
+<circle cx="224.1" cy="106.9" r="1.9" fill="#fbffce" opacity="1"/>
+<defs>
+<radialGradient id="th69">
+<stop offset="0.1" stop-color="#e4f77a" stop-opacity="0.85"/>
+<stop offset="1" stop-color="#e4f77a" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<circle cx="252.62" cy="118.59" r="10" fill="url(#th69)"/>
+<circle cx="252.6" cy="118.6" r="1.9" fill="#fbffce" opacity="1"/>
+<defs>
+<radialGradient id="th70">
+<stop offset="0.1" stop-color="#e4f77a" stop-opacity="0.85"/>
+<stop offset="1" stop-color="#e4f77a" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<circle cx="255.21" cy="136.67" r="10" fill="url(#th70)"/>
+<circle cx="255.2" cy="136.7" r="1.9" fill="#fbffce" opacity="1"/>
+<defs>
+<radialGradient id="th71">
+<stop offset="0.1" stop-color="#e4f77a" stop-opacity="0.85"/>
+<stop offset="1" stop-color="#e4f77a" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<circle cx="212.36" cy="105.11" r="10" fill="url(#th71)"/>
+<circle cx="212.4" cy="105.1" r="1.9" fill="#fbffce" opacity="1"/></svg>

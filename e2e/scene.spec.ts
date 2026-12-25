@@ -1,3 +1,4 @@
+import { type SceneTheme, sceneThemes } from "@/components/scene-theme";
 import {
   expect,
   expectSceneHeight,
@@ -24,12 +25,13 @@ import {
   flag,
   missedRows,
   next,
+  reuseCorrectAnswer,
   start,
 } from "./study";
 import { SIGNED_IN_STATE } from "./test-user";
 
 // 全画面で、絵の上の文字が読める明るさの差か（受け入れ条件の「全画面」）と、320px の幅で横にはみ出さないかを確かめる。
-// 画面を開き直すと長くかかるので、1つの画面を開いたまま、幅とテーマを変えてまとめて測る
+// 画面を開き直すと長くかかるので、1つの画面を開いたまま、テーマ・明るさ・幅を変えてまとめて測る
 
 const LONG_SUBJECT =
   "AWS Certified Solutions Architect Associate の模擬試験と、間違えやすい問題のまとめ";
@@ -55,15 +57,51 @@ function longQuestions(count: number): TestQuestion[] {
 }
 
 const PHONE = { width: 390, height: 844 };
+// 送ると絵が低くなるスマホの幅。幅で絵の大きさが変わり、文字の後ろに来るものも変わるので、
+// いちばん狭い幅（320px）・よくある幅・大きめのスマホ・いちばん広い幅（639px）で測る
+const PHONE_WIDTHS = [320, 360, 390, 430, 639];
+// 130問のうち、正解の数が3桁になってから測るところ
+const MANY_MEASURED = [102, 107, 112, 117, 122, 126, 130];
+// ホームの文字の大きさは幅で変わらず、絵の中のものだけが動くので、低くなる前も、狭い幅と広い幅で測る
+const HOME_WIDTHS = [
+  { width: 320, height: 640 },
+  { width: 360, height: 740 },
+  { width: 639, height: 844 },
+];
 const DESKTOP = { width: 1280, height: 720 };
 
-type Size = { width: number; height: number };
+const ALL_THEMES = sceneThemes.map(({ value }) => value);
+const NIGHT_ONLY: SceneTheme[] = ["night"];
 
-// ライトとダークで、それぞれの大きさのときの絵の上を測る
+// ほかのタブで選んだときと同じ知らせを送り、開いたまま絵と色を変える
+async function switchSceneTheme(page: Page, theme: SceneTheme) {
+  await page.evaluate((name) => {
+    localStorage.setItem("scene-theme", name);
+    dispatchEvent(new StorageEvent("storage", { key: "scene-theme" }));
+  }, theme);
+  await expect(
+    page.locator(`[data-art-theme="${theme}"] [data-scene-art]:visible`),
+  ).toHaveCount(1);
+}
+
+// テーマごとに check を呼び、終わったら一晩の旅に戻す
+async function forEachTheme(
+  page: Page,
+  themes: SceneTheme[],
+  check: (theme: SceneTheme) => Promise<void>,
+) {
+  for (const theme of themes) {
+    await switchSceneTheme(page, theme);
+    await check(theme);
+  }
+  await switchSceneTheme(page, "night");
+}
+
+// ライトとダークで、それぞれの大きさのときの絵の上を、テーマごとに測る
 async function expectReadable(
   page: Page,
   screen: string,
-  sizes: Size[] = [PHONE, DESKTOP],
+  { sizes = [PHONE, DESKTOP], themes = ALL_THEMES } = {},
 ) {
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
@@ -73,9 +111,11 @@ async function expectReadable(
     );
     for (const size of sizes) {
       await page.setViewportSize(size);
-      await expectSceneReadable(
-        page,
-        `${screen} ${colorScheme} ${size.width}x${size.height}`,
+      await forEachTheme(page, themes, (theme) =>
+        expectSceneReadable(
+          page,
+          `${theme} ${screen} ${colorScheme} ${size.width}x${size.height}`,
+        ),
       );
     }
   }
@@ -83,12 +123,32 @@ async function expectReadable(
 }
 
 // スマホの幅で、送って低くなったところを測る。送れる長さを作るため、画面の高さを低くする
-async function expectReadableShrunk(page: Page, screen: string, width = 390) {
-  await page.setViewportSize({ width, height: 320 });
-  await scrollTo(page, 400);
-  await expectSceneHeight(page, 88);
-  await expectSceneReadable(page, `${screen} ${width} 低いとき`);
-  await scrollTo(page, 0);
+async function expectReadableShrunk(page: Page, screen: string) {
+  for (const width of PHONE_WIDTHS) {
+    await page.setViewportSize({ width, height: 320 });
+    await scrollTo(page, 400);
+    await expectSceneHeight(page, 88);
+    await forEachTheme(page, ALL_THEMES, async (theme) => {
+      const label = `${theme} ${screen} ${width} 低いとき`;
+      await expectSceneReadable(page, label);
+      // 一晩の旅は、最初と最後のほうで月が紙に隠れる（docs/specs/solve.md）
+      if (theme !== "night") await expectHereVisible(page, label);
+    });
+    await scrollTo(page, 0);
+  }
+}
+
+// 今いる場所の絵が、画面の上の端と紙に隠れずに見えること。道のいちばん低いところでは足元（旗の台など）が紙にかかるので、半分より多く見えればよい。
+// 絵に今いる場所のない画面では、何もしない
+async function expectHereVisible(page: Page, label: string) {
+  const here = page.getByTestId("trail-here");
+  if ((await here.count()) === 0) return;
+  const box = (await here.boundingBox())!;
+  const paper = (await page.locator("[data-scene-edge]").boundingBox())!;
+  const shown = Math.min(box.y + box.height, paper.y) - Math.max(box.y, 0);
+  expect
+    .soft(shown / box.height, `${label} 今いる場所の見える割合`)
+    .toBeGreaterThan(0.5);
 }
 
 async function useNarrow(page: Page) {
@@ -146,6 +206,7 @@ test.describe("ログインしているとき", () => {
   }
 
   test("ホーム", async ({ page }) => {
+    test.setTimeout(180_000);
     const subjects = [LONG_SUBJECT, "Python", "Linux", "SQL"].map(
       (name, i) => ({ name, questions: [testQuestion(`s${i}`)] }),
     );
@@ -160,7 +221,9 @@ test.describe("ログインしているとき", () => {
     );
     await page.goto("/");
     await expect(page.getByTestId("streak")).toHaveText(/日連続今日はまだ$/);
-    await expectReadable(page, "ホーム（今日はまだ）");
+    await expectReadable(page, "ホーム（今日はまだ）", {
+      sizes: [PHONE, DESKTOP, ...HOME_WIDTHS],
+    });
     await expectReadableShrunk(page, "ホーム（今日はまだ）");
     await useNarrow(page);
     await expectNarrow(page, "ホーム");
@@ -173,13 +236,15 @@ test.describe("ログインしているとき", () => {
     ]);
     await page.goto("/");
     await expect(page.getByTestId("streak")).toHaveText(/始まります$/);
-    await expectReadable(page, "ホーム（0日）");
+    await expectReadable(page, "ホーム（0日）", {
+      sizes: [PHONE, DESKTOP, ...HOME_WIDTHS],
+    });
     await useNarrow(page);
     await expectNarrow(page, "ホーム（0日）");
   });
 
   test("解く準備・解く・結果・見直し", async ({ page }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(600_000);
     const [id] = await resetQuestions([
       { name: LONG_SUBJECT, questions: longQuestions(12) },
     ]);
@@ -190,19 +255,31 @@ test.describe("ログインしているとき", () => {
       .last()
       .click();
     // 640px は、絵がいちばん狭く、科目の名前がいちばん下まで続く。375x553 は、低い絵にする画面
-    await expectReadable(page, "解く準備", [
-      PHONE,
-      DESKTOP,
-      { width: 640, height: 720 },
-      { width: 375, height: 553 },
-    ]);
+    await expectReadable(page, "解く準備", {
+      sizes: [
+        PHONE,
+        DESKTOP,
+        { width: 640, height: 720 },
+        { width: 375, height: 553 },
+        { width: 639, height: 844 },
+      ],
+    });
     await useNarrow(page);
     await expectNarrow(page, "解く準備");
     await expectNarrowMenu(page, "解く準備");
 
     await start(page).click();
     await expect(page.getByText("1 / 12", { exact: true })).toBeVisible();
-    await expectReadable(page, "解く");
+    // 640〜1023px では、数が2行目になる
+    await expectReadable(page, "解く", {
+      sizes: [
+        PHONE,
+        { width: 640, height: 720 },
+        { width: 1023, height: 720 },
+        DESKTOP,
+      ],
+    });
+    await expectReadableShrunk(page, "解く 1問目");
     await useNarrow(page);
     await expectNarrow(page, "解く");
     await expectCodeScrolls(page, 2);
@@ -221,26 +298,30 @@ test.describe("ログインしているとき", () => {
     await expectCodeScrolls(page, 1);
     await next(page);
 
-    // 月としるしは、問題が進むごとに動くので、数の後ろに来るところがないかを全部の問題で見る
+    // 今いる場所としるしは、問題が進むごとに動くので、数の後ろに来るところがないかを全部の問題で見る
     for (let i = 2; i <= 12; i++) {
       await expect(page.getByText(`${i} / 12`, { exact: true })).toBeVisible();
-      for (const width of [390, 639]) {
+      for (const width of PHONE_WIDTHS) {
         await page.setViewportSize({ width, height: 844 });
-        await expectSceneReadable(page, `解く ${i}問目 ${width}`);
-        await expectReadableShrunk(page, `解く ${i}問目`, width);
+        await forEachTheme(page, ALL_THEMES, (theme) =>
+          expectSceneReadable(page, `${theme} 解く ${i}問目 ${width}`),
+        );
       }
+      await expectReadableShrunk(page, `解く ${i}問目`);
       await answer(page, i % 2 ? "A" : "B");
       await next(page);
     }
 
     // 450〜639px では、2行の見出しが丸に近づく
-    await expectReadable(page, "結果", [
-      PHONE,
-      { width: 450, height: 844 },
-      { width: 639, height: 844 },
-      { width: 640, height: 720 },
-      DESKTOP,
-    ]);
+    await expectReadable(page, "結果", {
+      sizes: [
+        PHONE,
+        { width: 450, height: 844 },
+        { width: 639, height: 844 },
+        { width: 640, height: 720 },
+        DESKTOP,
+      ],
+    });
     await useNarrow(page);
     await expectNarrow(page, "結果");
     await expectNarrowMenu(page, "結果");
@@ -253,7 +334,46 @@ test.describe("ログインしているとき", () => {
     await expectNarrow(page, "見直し");
   });
 
+  // 13問からは、しるしがなくなり、祭りの夜では進んだ割合までちょうちんが灯る。
+  // 数がどれも3桁になるのは終わりのほうだけなので、そこを続けて測る
+  test("問題が多く、数が3桁のときの解く画面", async ({ page }) => {
+    test.setTimeout(420_000);
+    const [id] = await resetQuestions([
+      { name: "Python", questions: longQuestions(130) },
+    ]);
+    await page.goto(`/subjects/${id}`);
+    await expect(page.getByTestId("setup-loading")).toHaveCount(0);
+    await page
+      .getByRole("radio", { name: "すべて", exact: true })
+      .last()
+      .click();
+    await start(page).click();
+    await reuseCorrectAnswer(page);
+    for (let i = 1; i <= 130; i++) {
+      if (MANY_MEASURED.includes(i)) {
+        await expect(
+          page.getByText(`${i} / 130`, { exact: true }),
+        ).toBeVisible();
+        // 580px では、桜の川の花びらが数の後ろに来る。問題が進んでも動かないので、1回だけ測る
+        const widths =
+          i === MANY_MEASURED[0] ? [...PHONE_WIDTHS, 580] : PHONE_WIDTHS;
+        for (const width of widths) {
+          await page.setViewportSize({ width, height: 844 });
+          await forEachTheme(page, ALL_THEMES, (theme) =>
+            expectSceneReadable(page, `${theme} 解く ${i} / 130 ${width}`),
+          );
+        }
+        await expectReadableShrunk(page, `解く ${i} / 130`);
+      }
+      if (i === 130) break;
+      // 正解が3桁になってから、不正解も2桁まで増やす（数の幅で、文字の場所が変わる）
+      await answer(page, i > 100 && i % 2 ? "B" : "A");
+      await next(page);
+    }
+  });
+
   test("問題の管理・取り込み・設定", async ({ page }) => {
+    test.setTimeout(120_000);
     const stored = longQuestions(2);
     await resetQuestions([
       {
@@ -263,6 +383,7 @@ test.describe("ログインしているとき", () => {
     ]);
     await page.goto("/manage");
     await expect(button(page, "科目を削除")).toBeVisible();
+    // 取り込みと設定は、絵と見出しの置き方が同じなので、ほかのテーマはここだけで測る
     await expectReadable(page, "問題の管理");
     await useNarrow(page);
     await expectNarrow(page, "問題の管理");
@@ -293,7 +414,7 @@ test.describe("ログインしているとき", () => {
 
     await page.goto("/manage/import");
     await expect(page.getByRole("heading", { name: "取り込み" })).toBeVisible();
-    await expectReadable(page, "取り込み");
+    await expectReadable(page, "取り込み", { themes: NIGHT_ONLY });
     await useNarrow(page);
     await expectNarrow(page, "取り込み");
     await expectNarrowMenu(page, "取り込み");
@@ -318,7 +439,7 @@ test.describe("ログインしているとき", () => {
     await expect(
       page.getByRole("button", { name: "Google アカウントを紐づける" }),
     ).toBeVisible();
-    await expectReadable(page, "設定");
+    await expectReadable(page, "設定", { themes: NIGHT_ONLY });
     await useNarrow(page);
     await expectNarrow(page, "設定");
     await expectNarrowMenu(page, "設定");

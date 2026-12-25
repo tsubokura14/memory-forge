@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 130"><defs>
+<linearGradient id="ts109" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#0e1a3a"/>
+<stop offset="1" stop-color="#2a4170"/>
+</linearGradient>
+</defs>
+<rect width="390" height="130" fill="url(#ts109)"/>
+<circle cx="0.0" cy="55.4" r="1.3" fill="#fff" opacity="0.68"/>
+<circle cx="361.1" cy="66.0" r="1.2" fill="#fff" opacity="0.63"/>
+<circle cx="324.0" cy="11.8" r="1.5" fill="#fff" opacity="0.60"/>
+<circle cx="313.0" cy="35.1" r="1.2" fill="#fff" opacity="0.65"/>
+<circle cx="282.7" cy="7.8" r="1.5" fill="#fff" opacity="0.64"/>
+<circle cx="166.7" cy="72.4" r="1.2" fill="#fff" opacity="0.32"/>
+<circle cx="0.1" cy="66.3" r="0.8" fill="#fff" opacity="0.49"/>
+<circle cx="159.1" cy="9.0" r="1.4" fill="#fff" opacity="0.66"/>
+<circle cx="160.6" cy="48.1" r="1.1" fill="#fff" opacity="0.39"/>
+<circle cx="87.5" cy="65.0" r="1.4" fill="#fff" opacity="0.59"/>
+<circle cx="82.5" cy="60.3" r="1.0" fill="#fff" opacity="0.61"/>
+<circle cx="183.2" cy="73.7" r="0.8" fill="#fff" opacity="0.49"/>
+<circle cx="212.6" cy="52.5" r="1.5" fill="#fff" opacity="0.37"/>
+<circle cx="35.5" cy="44.8" r="1.2" fill="#fff" opacity="0.35"/>
+<circle cx="126.6" cy="52.2" r="1.3" fill="#fff" opacity="0.61"/>
+<circle cx="296.6" cy="43.6" r="1.2" fill="#fff" opacity="0.34"/>
+<circle cx="322.3" cy="32.9" r="1.0" fill="#fff" opacity="0.36"/>
+<circle cx="125.2" cy="74.8" r="1.1" fill="#fff" opacity="0.70"/>
+<circle cx="234.8" cy="68.6" r="1.4" fill="#fff" opacity="0.30"/>
+<circle cx="90.8" cy="50.8" r="1.4" fill="#fff" opacity="0.29"/>
+<circle cx="297.0" cy="49.1" r="0.8" fill="#fff" opacity="0.68"/>
+<circle cx="112.0" cy="14.4" r="1.1" fill="#fff" opacity="0.46"/>
+<circle cx="387.3" cy="43.0" r="0.6" fill="#fff" opacity="0.69"/>
+<circle cx="219.6" cy="52.5" r="1.2" fill="#fff" opacity="0.70"/>
+<circle cx="139.2" cy="73.3" r="1.1" fill="#fff" opacity="0.45"/>
+<circle cx="384.1" cy="6.5" r="1.3" fill="#fff" opacity="0.41"/>
+<circle cx="389.4" cy="33.7" r="1.0" fill="#fff" opacity="0.46"/>
+<circle cx="369.7" cy="37.5" r="1.0" fill="#fff" opacity="0.59"/>
+<circle cx="81.7" cy="45.2" r="0.7" fill="#fff" opacity="0.68"/>
+<circle cx="30.0" cy="59.7" r="0.9" fill="#fff" opacity="0.57"/>
+<circle cx="71.3" cy="44.4" r="0.6" fill="#fff" opacity="0.44"/>
+<circle cx="136.3" cy="17.8" r="0.8" fill="#fff" opacity="0.33"/>
+<circle cx="137.1" cy="10.0" r="1.1" fill="#fff" opacity="0.48"/>
+<circle cx="372.2" cy="66.9" r="0.6" fill="#fff" opacity="0.30"/>
+<circle cx="193.7" cy="71.6" r="1.2" fill="#fff" opacity="0.70"/>
+<circle cx="261.9" cy="32.8" r="0.8" fill="#fff" opacity="0.67"/>
+<circle cx="305.4" cy="24.5" r="1.4" fill="#fff" opacity="0.42"/>
+<circle cx="108.3" cy="27.4" r="0.6" fill="#fff" opacity="0.49"/>
+<circle cx="249.0" cy="46.6" r="0.7" fill="#fff" opacity="0.36"/>
+<circle cx="252.4" cy="36.4" r="0.7" fill="#fff" opacity="0.46"/>
+<defs>
+<linearGradient id="tb110" gradientUnits="userSpaceOnUse" x1="376" y1="0" x2="46" y2="0">
+<stop offset="0" stop-color="#ffe9a8" stop-opacity="0.42"/>
+<stop offset="0.03" stop-color="#ffe9a8" stop-opacity="0.12"/>
+<stop offset="0.37" stop-color="#ffe9a8" stop-opacity="0.12"/>
+<stop offset="0.46" stop-color="#ffe9a8" stop-opacity="0.24"/>
+<stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/>
+</linearGradient>
+</defs>
+<path d="M376 68.2L46 55.2V85.2L376 72.2Z" fill="url(#tb110)"/>
+<path d="M0.0 130.0L0.0 88.5L10.0 90.0L20.0 90.1L30.0 91.9L40.0 93.8L50.0 91.3L60.0 90.6L70.0 89.5L80.0 88.5L90.0 91.8L100.0 92.4L110.0 92.4L120.0 92.5L130.0 89.1L140.0 89.2L150.0 90.3L160.0 90.7L170.0 93.6L180.0 92.6L190.0 90.5L200.0 90.3L210.0 88.4L220.0 90.3L230.0 92.7L240.0 92.1L250.0 92.9L260.0 90.5L270.0 88.5L280.0 90.2L290.0 90.3L300.0 92.4L310.0 93.7L320.0 90.9L330.0 90.5L340.0 89.2L350.0 88.9L360.0 92.3L370.0 92.4L380.0 92.5L390.0 92.0L390.0 130.0Z" fill="#1d3157" opacity="1"/>
+<path d="M340.0 130.0L354.0 119.6L374.0 101.6L400.0 93.6L390.0 90.6L390.0 130.0Z" fill="#14213f" opacity="1"/>
+<defs>
+<radialGradient id="th111">
+<stop offset="0.1" stop-color="#ffe08a" stop-opacity="0.75"/>
+<stop offset="1" stop-color="#ffe08a" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<circle cx="376" cy="70.4" r="13.8" fill="url(#th111)"/>
+<path d="M372.1 96.2L379.9 96.2L378.4 72.8L373.6 72.8Z" fill="#fdf4e8" opacity="1"/>
+<path d="M372.3 92.6L379.7 92.6L379.4 87.8L372.6 87.8Z" fill="#d9503f" opacity="1"/>
+<path d="M372.9 83.0L379.1 83.0L378.7 78.2L373.3 78.2Z" fill="#d9503f" opacity="1"/>
+<rect x="372.7" y="71.9" width="6.6" height="1.2" rx="0.45" fill="#22304f"/>
+<rect x="374.2" y="68.6" width="3.6" height="3.3" fill="#fff0b0"/>
+<path d="M373.3 68.9L376 65.6L378.7 68.9Z" fill="#d9503f"/>
+<rect x="375.1" y="93.5" width="1.8" height="2.7" rx="0.9" fill="#22304f"/>
+<path d="M28.0 83.2L36.0 84.0L44.0 84.7L52.0 85.3L60.0 85.7L68.0 85.8L76.0 85.7L84.0 85.3L92.0 84.7L100.0 84.0L108.0 83.2L116.0 82.4L124.0 81.7L132.0 81.1L140.0 80.7L148.0 80.6L156.0 80.7L164.0 81.1L172.0 81.7L180.0 82.4L188.0 83.2L196.0 84.0L204.0 84.7L212.0 85.3L220.0 85.7L228.0 85.8L236.0 85.7L244.0 85.3L252.0 84.7L260.0 84.0L268.0 83.2L276.0 82.4L284.0 81.7L292.0 81.1L300.0 80.7L308.0 80.6L316.0 80.7L324.0 81.1L332.0 81.7L340.0 82.4L348.0 83.2" fill="none" stroke="#fff" stroke-opacity="0.4" stroke-dasharray="1 6" stroke-width="2" stroke-linecap="round"/>
+<circle cx="44" cy="84.73" r="3.6" fill="none" stroke="#ffab9a" stroke-width="1.8"/>
+<defs>
+<radialGradient id="th112">
+<stop offset="0.1" stop-color="#ffe2a0" stop-opacity="0.45"/>
+<stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<circle cx="76" cy="85.67" r="11" fill="url(#th112)"/>
+<path d="M76 79.67Q76 85.67 82 85.67Q76 85.67 76 91.67Q76 85.67 70 85.67Q76 85.67 76 79.67Z" fill="#ffe2a0" stroke="#ffe2a0" stroke-width="1.5" stroke-linejoin="round"/>
+<defs>
+<radialGradient id="th113">
+<stop offset="0.1" stop-color="#ffe2a0" stop-opacity="0.45"/>
+<stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<circle cx="108" cy="83.2" r="11" fill="url(#th113)"/>
+<path d="M108 77.2Q108 83.2 114 83.2Q108 83.2 108 89.2Q108 83.2 102 83.2Q108 83.2 108 77.2Z" fill="#ffe2a0" stroke="#ffe2a0" stroke-width="1.5" stroke-linejoin="round"/>
+<defs>
+<radialGradient id="th114">
+<stop offset="0.1" stop-color="#ffd98a" stop-opacity="0.6"/>
+<stop offset="1" stop-color="#ffd98a" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<circle cx="147" cy="71.73" r="24" fill="url(#th114)"/>
+<path d="M125 78.73H156L150 87.73H130Z" fill="#fdf4e8"/>
+<path d="M127 81.73H154" stroke="#d9503f" stroke-width="2.4"/>
+<rect x="133" y="70.73" width="12" height="8" rx="1.5" fill="#f3d9bd"/>
+<rect x="136" y="72.73" width="6" height="4" fill="#ffcf6a"/></svg>

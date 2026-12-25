@@ -22,7 +22,7 @@ import { SolveLoading, SolveView } from "./solve-view";
 type Phase =
   // failed は、start で問題を読めなかったあと
   | { kind: "setup"; failed: boolean }
-  // expected は、start に添えた数（読み込み中の絵の月の位置に使う）
+  // expected は、start に添えた数（読み込み中の絵の、今いる場所に使う）
   | { kind: "loading"; expected: number }
   | { kind: "solving"; questions: SolveQuestion[] }
   // missed は Result の「間違えた問題」。見直しから戻っても同じ Result を出すため、review にも持ったままにする。

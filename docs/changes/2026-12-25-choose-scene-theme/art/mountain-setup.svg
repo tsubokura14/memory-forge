@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 184"><defs>
+<linearGradient id="ts12" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#24548a"/>
+<stop offset="0.5" stop-color="#5d93bd"/>
+<stop offset="1" stop-color="#b9d6e2"/>
+</linearGradient>
+</defs>
+<rect width="390" height="184" fill="url(#ts12)"/>
+<path d="M170.0 184.0L300.0 55.2L430.0 184.0Z" fill="#4a719c" opacity="1"/>
+<path d="M300.0 55.2L339.0 93.8L313.0 86.1L294.8 101.6L279.2 83.5L263.6 91.3Z" fill="#fff" opacity="1"/>
+<g transform="translate(226 92) scale(0.8)" fill="#fff" opacity="0.9">
+<circle cx="-24" cy="4" r="12"/>
+<circle cx="-6" cy="-4" r="18"/>
+<circle cx="16" cy="3" r="14"/>
+<rect x="-36" y="3" width="66" height="14" rx="7"/>
+</g>
+<g transform="translate(340 121.44) scale(1.1)" fill="#fff" opacity="0.9">
+<circle cx="-24" cy="4" r="12"/>
+<circle cx="-6" cy="-4" r="18"/>
+<circle cx="16" cy="3" r="14"/>
+<rect x="-36" y="3" width="66" height="14" rx="7"/>
+</g>
+<path d="M0.0 184.0L0.0 146.9L10.0 148.7L20.0 149.5L30.0 149.4L40.0 149.2L50.0 149.8L60.0 151.6L70.0 154.5L80.0 157.7L90.0 160.2L100.0 161.0L110.0 159.7L120.0 156.9L130.0 153.3L140.0 150.2L150.0 148.4L160.0 147.9L170.0 148.2L180.0 148.4L190.0 147.9L200.0 146.4L210.0 144.3L220.0 142.5L230.0 142.2L240.0 143.6L250.0 146.8L260.0 150.9L270.0 154.6L280.0 157.1L290.0 157.8L300.0 157.1L310.0 155.8L320.0 154.8L330.0 154.7L340.0 155.5L350.0 156.3L360.0 156.4L370.0 155.1L380.0 152.2L390.0 148.3L390.0 184.0Z" fill="#355f86" opacity="1"/></svg>

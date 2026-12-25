@@ -10,7 +10,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    // 開いた直後の地と Android の下の帯の色。ここには色を1つしか書けず、選んだテーマはまだ読めないので、
+    // 開いた直後の地と Android の下の帯の色。ここには色を1つしか書けず、選んだ明るさはまだ読めないので、
     // ダークの地にする。ライトのときは帯が黒く見えるのを受け入れる
     background_color: colors.launch,
     theme_color: colors.launch,
