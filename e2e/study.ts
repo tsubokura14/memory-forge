@@ -16,7 +16,7 @@ export function topicQuestions(topic: string, n: number): TestQuestion[] {
   );
 }
 
-// Subject を入れ直し、答えた記録を入れ、その Setup を開いて、読み終えるのを待つ
+// Subject を入れ直し、答えた記録を入れ、その Setup を開いて、読み終えて動き出すのを待つ
 export async function openSetup(
   page: Page,
   questions: TestQuestion[],
@@ -26,6 +26,10 @@ export async function openSetup(
   if (records.length > 0) await insertAnswers(records);
   await page.goto(`/subjects/${id}`);
   await expect(page.getByTestId("setup-loading")).toHaveCount(0);
+  // 動き出すとき、Study の useEffect がページを一番上へ戻すので、先に送ると戻されることがある。
+  // 動き出すまでは全部のテーマの絵が入っていて、1つに減るのは、その useEffect のあと（React は、描き直す前に、残った effect を済ませる）。
+  // 前提：絵（ThemedArt）と Study が、同じ Suspense の中にある
+  await expect(page.locator("[data-art-theme]")).toHaveCount(1);
 }
 
 export function start(page: Page) {
