@@ -233,7 +233,7 @@
 
 ## タスク
 
-- [ ] 1. テーマを覚えて色を変える仕組み：`scene-theme.ts`・`<head>` のスクリプト・上の帯の meta・`tokens.css` の9つの区切り・`app-colors.ts`・Theme から Brightness への名前の変更。`localStorage` の `scene-theme` を書き換えると、紙の色と帯の色が変わったら完了（絵はまだ一晩の旅。今の基準の画像は変わらない）
+- [x] 1. テーマを覚えて色を変える仕組み：`scene-theme.ts`・`<head>` のスクリプト・上の帯の meta・`tokens.css` の9つの区切り・`app-colors.ts`・Theme から Brightness への名前の変更。`localStorage` の `scene-theme` を書き換えると、紙の色と帯の色が変わったら完了（絵はまだ一晩の旅。今の基準の画像は変わらない）
 - [ ] 2. 絵を差し替えられる土台：`art/` の型・共通の形・層の置き方、`night` の移動、`ThemedArt`、`trail.ts` の t。まだ絵のないテーマは一晩の旅で出す。今の基準の画像が1枚も変わらずに通ったら完了
 - [ ] 3. 海の旅・山の旅・雪の夜汽車の絵。`home-`・`setup-`・`solve-`・`result-` の `sea`・`mountain`・`train` の `-mobile.png`（合わせる画像も同じ名前。`-mobile` のないものは PC の幅の見本）を `e2e/scene-themes.spec.ts` で撮り、合っていたら完了
 - [ ] 4. 星の海・桜の川・砂漠の気球の絵。同じく `space`・`sakura`・`desert` を撮り、合っていたら完了
