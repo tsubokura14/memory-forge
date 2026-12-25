@@ -1,5 +1,5 @@
 import type { SolveTrail, TrailMark } from "@/server/solve/trail";
-import { ART_WIDTH, Halo, place } from "./place";
+import { ART_WIDTH, Halo, place, top } from "./place";
 
 // 解く絵の道。t は 0（左の端）〜1（右の端）、x は幅 390 での値、y は絵の高さに対する割合
 export type RoadPoint = { x: number; y: number };
@@ -32,7 +32,8 @@ export function JourneyTrail({
   );
 }
 
-export function Road({ roadAt }: { roadAt: RoadAt }) {
+// dy は、道の高さからさらに下へ動かす長さ（幅 390 での値）
+export function Road({ roadAt, dy }: { roadAt: RoadAt; dy?: number }) {
   const points = Array.from({ length: 41 }, (_, i) => {
     const { x, y } = roadAt(i / 40);
     return `${(x / ART_WIDTH).toFixed(4)} ${y.toFixed(4)}`;
@@ -41,7 +42,8 @@ export function Road({ roadAt }: { roadAt: RoadAt }) {
     <svg
       viewBox="0 0 1 1"
       preserveAspectRatio="none"
-      className="absolute inset-0 size-full"
+      className="absolute left-0 size-full"
+      style={{ top: top(0, dy) }}
     >
       {/* 絵の形に合わせて縦横が別々に伸びるので、点の形と間がゆがまないように、線だけ伸ばさない */}
       <path

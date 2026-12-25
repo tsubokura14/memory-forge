@@ -21,7 +21,7 @@ export type SolveTrail = {
 };
 
 // これより多いと、しるしどうしが詰まって見分けられない
-const MAX_MARKED_QUESTIONS = 12;
+export const MAX_MARKED_QUESTIONS = 12;
 
 // 次へ進むときに、今の問題を TrailStep にする。answer は答え合わせの結果で、答えずに進んだら null
 export function trailStep(answer: { correct: boolean } | null): TrailStep {

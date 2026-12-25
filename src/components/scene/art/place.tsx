@@ -40,13 +40,62 @@ export function At({
 }
 
 // 縦に伸びる層。横は幅 390 での値、縦は絵の高さに対する % で描いた SVG の中身を、絵の全体に広げる。
-// 線を引くときは、太さがゆがまないように vectorEffect="non-scaling-stroke" を付ける
+// 線を引くときは StretchLine を使う
 export function Stretch({ children }: { children: React.ReactNode }) {
   return (
     <svg
       viewBox={`0 0 ${ART_WIDTH} 100`}
       preserveAspectRatio="none"
       className="absolute inset-0 size-full"
+    >
+      {children}
+    </svg>
+  );
+}
+
+// Stretch の中の線。縦横が別々に伸びても太さがゆがまないように、線だけ伸ばさず、width（幅 390 での太さ）を絵の幅に合わせる
+export function StretchLine({
+  d,
+  color,
+  width,
+}: {
+  d: string;
+  color: string;
+  width: number;
+}) {
+  return (
+    <path
+      d={d}
+      fill="none"
+      stroke={color}
+      strokeLinecap="round"
+      vectorEffect="non-scaling-stroke"
+      style={{ strokeWidth: cqw(width) }}
+    />
+  );
+}
+
+// 絵の高さに合わせて、縦にも横にも大きくなる層。下の端の真ん中を (x, y) とし、高さを height（絵の高さに対する割合）にする。
+// 中身は、下の端の真ん中を原点とし、高さ 1・幅 ratio で描く
+export function Upright({
+  x,
+  y,
+  dy,
+  height,
+  ratio,
+  children,
+}: Position & { height: number; ratio: number; children: React.ReactNode }) {
+  return (
+    <svg
+      viewBox={`${-ratio / 2} -1 ${ratio} 1`}
+      className="absolute"
+      style={{
+        left: percent(x / ART_WIDTH),
+        top: top(y - height, dy),
+        height: percent(height),
+        aspectRatio: ratio,
+        translate: "-50%",
+      }}
     >
       {children}
     </svg>
@@ -107,7 +156,7 @@ export function place({
   };
 }
 
-function top(y: number, dy = 0) {
+export function top(y: number, dy = 0) {
   return dy === 0 ? percent(y) : `calc(${percent(y)} + ${cqw(dy)})`;
 }
 

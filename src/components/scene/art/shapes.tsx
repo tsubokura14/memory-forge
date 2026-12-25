@@ -1,4 +1,4 @@
-import { ART_WIDTH, At, Disc, Halo, Stretch } from "./place";
+import { ART_WIDTH, At, Disc, Halo, Stretch, Upright } from "./place";
 
 // いくつかのテーマの絵で使う形。小数を丸めるのは、サーバーとブラウザで sin の最後の桁が違っても、同じ HTML にするため
 
@@ -121,50 +121,53 @@ const SNOW = [
 ];
 
 // 横に並ぶもみの木。y は根元、height は木の高さの目安で、どちらも絵の高さに対する割合。
-// 横の幅は、絵の高さが drawnHeight（幅 390 で描いたときの値）のときに、木の形が決めた形になるようにする
+// 1本ずつ置くのは、広い幅の縦長の絵でも、細長くならずに横にも大きくなるようにするため
 export function Firs({
   y,
   count,
   height,
   color,
   seed,
-  drawnHeight,
 }: {
   y: number;
   count: number;
   height: number;
   color: string;
   seed: number;
-  drawnHeight: number;
 }) {
   const random = seededRandom(seed);
-  const path = Array.from({ length: count }, (_, index) => {
-    const x = ((index + 0.5) * ART_WIDTH) / count + (random() - 0.5) * 9;
-    const tall = height * (0.65 + random() * 0.55);
-    return polygon(
-      FIR.map(([dx, dy]) => [
-        x + dx * tall * drawnHeight,
-        (y + dy * tall) * 100,
-      ]),
-    );
-  }).join("");
-  return (
-    <Stretch>
-      <path d={path} fill={color} />
-    </Stretch>
-  );
+  return Array.from({ length: count }, (_, index) => (
+    <Upright
+      key={index}
+      x={((index + 0.5) * ART_WIDTH) / count + (random() - 0.5) * 9}
+      y={y}
+      // 根元が、手前の丘との境目から浮かないように、少し沈める
+      dy={2}
+      height={height * (0.65 + random() * 0.55)}
+      ratio={0.52}
+    >
+      <path d="M0-1L.182-.5H.104L.26 0H-.26L-.104-.5H-.182Z" fill={color} />
+    </Upright>
+  ));
 }
 
-// 根元の真ん中を原点とし、横も縦も木の高さに対する割合
-const FIR = [
-  [0, -1],
-  [0.182, -0.5],
-  [0.104, -0.5],
-  [0.26, 0.02],
-  [-0.26, 0.02],
-  [-0.104, -0.5],
-  [-0.182, -0.5],
-];
+// ヨット。原点は、船の上の端の真ん中
+export function Yacht({
+  x,
+  y,
+  scale,
+}: {
+  x: number;
+  y: number;
+  scale: number;
+}) {
+  return (
+    <At x={x} y={y} scale={scale}>
+      <path d="M-22 0H22L14 10H-14Z" fill="#0b3a4d" />
+      <path d="M-1-4V-40L-18-4ZM3-4V-32L16-4Z" fill="#fff3dc" />
+    </At>
+  );
+}
 
 // 結果の絵の、得点を書く丸と、まわりの光。位置と大きさは、得点の文字（result-view.tsx の Score）と合わせる
 export function ScoreDisc({
