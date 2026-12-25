@@ -21,6 +21,7 @@ src/
     login/      Login
     subjects/[id]/  Subject の画面。Setup・Solve・Result を、1つの画面の中で切り替える（下の「解く画面の状態」）
   components/   画面の部品（docs/ui.md の部品）
+    scene/art/  テーマごとの絵（1テーマに1ファイル）と、共通の形・置き方・型（下の「絵と紙の入れ物」）
   proxy.ts      すべての画面の前で、ログインしているかを確かめる（下の「ログインの確かめ」）
   server/       サーバーだけで動く処理
     db/         接続（client.ts）と表の定義（schema.ts）
@@ -64,12 +65,19 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 
 ## 絵と紙の入れ物
 
-- 絵と紙の配置は、`src/components/scene/scene-layout.tsx`（`SceneLayout`）にまとめる。画面の種類（`scene`）ごとの大きさは `src/styles/scene.css`、値は `tokens.css` の `--scene-*`、絵の中の形と色は `src/components/scene/night-journey.ts` に書く
+- 絵と紙の配置は、`src/components/scene/scene-layout.tsx`（`SceneLayout`）にまとめる。画面の種類（`scene`）ごとの大きさは `src/styles/scene.css`、値は `tokens.css` の `--scene-*`、絵の中の形と色は `src/components/scene/art/` のテーマごとのファイルに書く
 - 送るのはページ全体（`window`）。紙の中だけを送る入れ物は作らない。640px 以上では、絵を `sticky` で画面の高さに止める
   - 理由：中だけを送ると、下に引っ張っての更新・「戻る」での位置・全体の画像を撮る仕組みが、どれも効かなくなる
   - 前提（崩れたら見直す）：絵（`<header>`）を囲む要素が、ページの下の端まで続いている
 - 640px 以上の `<header>` は z-index 20 で紙の上に重なる。紙の中で浮かせるもの（プルダウンの一覧など）は、それより小さくする
-- 絵の大きさは JavaScript で測らず、割合（%）と絵の幅を基準にした単位（`cqw`）で置く。スマホの幅で絵が低くなる動き（ホーム・解く画面・見直し）も、高さは変えずに `sticky` で上へずらし、`src/components/scene/shrink.tsx` が書く `--scene-shrink`（0〜1）で動かす（理由は `src/components/scene/scene-art.tsx` と `src/styles/scene.css` のコメント）
+- 絵は、空のグラデーションの上に、奥から手前へ層を重ねる。層の置き方は `src/components/scene/art/place.tsx` にまとめ、絵のファイルで `top` などを直に書かない
+  - 形を崩さない層（`At`・`Disc`・`Halo`）：高さの位置だけを絵の高さに対する割合で決め、形の大きさは絵の幅だけに合わせる。`dy` で、そこから決まった長さだけずらせる
+  - 縦に伸びる層（`Stretch`）：長さが絵の高さで決まるもの（雪山、もみの木など）。縦だけ絵の高さに合わせて伸ばす
+  - 理由：同じ絵を、スマホの横長（高さ 130px〜）と、広い幅の縦長（画面の高さ）の両方で使うため
+- 散らすもの（星など）は種を決めた乱数で並べ、`sin` などで計算した値は小数を丸める。サーバーとブラウザで同じ HTML にし、撮るたびに同じ絵にするため
+- 絵の中に `id` を決め打ちで書かない。1つの画面に、いくつものテーマの絵が入るため。光は CSS のグラデーション（`Halo`）で描き、SVG の `id` が要るときは `useId` で作る
+- 解く絵の道の上の場所は、`src/server/solve/trail.ts` が t（0〜1）で決め、絵の中の位置にはテーマの絵が直す。道の形がテーマで違うため
+- 絵の大きさは JavaScript で測らず、割合（%）と絵の幅を基準にした単位（`cqw`）で置く。スマホの幅で絵が低くなる動き（ホーム・解く画面・見直し）も、高さは変えずに `sticky` で上へずらし、`src/components/scene/shrink.tsx` が書く `--scene-shrink`（0〜1）で動かす（理由は `src/components/scene/scene-art.tsx`・`shrink.tsx` と `src/styles/scene.css` のコメント）
 - 絵の上の文字は、絵を暗くして読めるようにする。明るさの差は `e2e/scene.spec.ts` が、文字を消して撮った絵の色から測る（紙の上の文字は `src/styles/tokens.test.ts`）
   - 前提（崩れたら見直す）：測るのは今の絵だけ。絵や、絵の上の文字を足したら、このテストに足す
 
@@ -104,6 +112,9 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 
 - 付けるのは、`src/app/layout.tsx` の `<head>` に直に書いたスクリプト。画面を描く前に付け、OS の明るさの設定が変わったときと、ほかのタブでテーマを選び直したときも付け直す。スクリプトは、上のファイルの関数を文字列にして作る
 - 明るさの名前（`theme`・`data-theme`）は変えない。kinari-md が `data-theme` を読み、覚える名前を変えると、選んだ明るさが消えるため
+- 絵は、サーバーの HTML に全部のテーマの分を入れ、`src/styles/scene.css` が `data-scene-theme` と同じもの（`data-art-theme`）だけを見せる。動き出したら、`src/components/scene/themed-art.tsx` が、選んだ1つだけに減らす
+  - 理由：サーバーは選んだテーマを知らないので、1つだけを入れると、アプリの JavaScript が動くまで違う絵が見えるため。絵を SVG のファイルにして背景に置くと、読み込みが終わるまで絵が空になる
+  - 前提（崩れたら見直す）：1つの絵の HTML が小さい（写真のような重い絵を入れない）
 - 画面の部品は、選んでいるテーマを `localStorage` ではなく `data-scene-theme` から読む。覚えられないブラウザでも、選んだものをその場で出すため
 - スマホの画面のいちばん上の帯の色（`<meta name="theme-color">`）は、テーマごとに1色（トークンの `scene-bar`）で、明るさでは変えない。`<head>` のスクリプトが meta を作り、Next.js の `viewport.themeColor` は使わない
   - 理由：帯の下には画面の上の絵が来て、絵はライトでもダークでも暗い色で始まるので、1色でどの画面ともつながって見えるため。React が作った meta をスクリプトで書き換えると、React が食い違いに気づいて、もう1つ足すため
@@ -328,7 +339,7 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 
 - 決まり：紙・文字・枠・差し色は、`src/styles/tokens.css` に `oklch(0.987 0.007 var(--hue-base))` のように、決まった明るさと濃さ＋色相の変数で書く。色相は `--hue-base`（紙・文字・枠）・`--hue-accent`（身についた線と選んでいるもの、ダークの主な操作）・`--hue-ink`（ライトの主な操作）の3つだけ。緑・赤・黄と、絵の上の色は、決まった値にする。`:root` の色相は一晩の旅のもので、ほかのテーマの区切り（`[data-scene-theme="sea"]` など）が上書きするのは、3つの色相と上の帯の色（`--color-scene-bar`）だけ
 - 理由：テーマごとに3つの色相を上書きするだけで、文字の読みやすさをほぼ保ったまま、全体の色みを変えられるため
-- 前提（崩れたら見直す）：紙の上の文字の明るさの差は、`src/styles/tokens.test.ts` が、`src/components/scene-theme.ts` の一覧にあるすべてのテーマのライトとダークで確かめている。テーマは、この一覧と `tokens.css` の両方に足す
+- 前提（崩れたら見直す）：紙の上の文字の明るさの差は、`src/styles/tokens.test.ts` が、`src/components/scene-theme.ts` の一覧にあるすべてのテーマのライトとダークで確かめている。テーマは、この一覧と `tokens.css`・`scene.css`（見せる絵）・`src/components/scene/art/` に足す
 - 当てはまる場所：`src/styles/tokens.css`
 
 ### 依存パッケージの中の版を、`overrides` で上書きする

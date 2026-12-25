@@ -15,7 +15,7 @@
 - トークンファイル：`src/styles/tokens.css`（Tailwind には `src/styles/globals.css` で登録する）
 - コードでもプロトタイプでも、トークンにない値（`p-[13px]`、`#3366ff` など）を使わない
 - 余白はトークンファイルに書かず、Tailwind の既定の余白（`p-4` など）をトークンとして使う
-- 絵の中の形と色（空・星・山など）は、トークンではなく絵のデータ（`src/components/scene/night-journey.ts`）に書く。「ハンマーと星」の色も、絵の部品（`src/components/hammer-star.tsx`）に書く。絵の上の文字・炎・数の色はトークン（scene-*）
+- 絵の中の形と色（空・星・山など）は、トークンではなく絵のデータ（`src/components/scene/art/`）に書く。「ハンマーと星」の色も、絵の部品（`src/components/hammer-star.tsx`）に書く。絵の上の文字・炎・数の色はトークン（scene-*）
 
 ## 雰囲気
 

@@ -1,7 +1,7 @@
 import { Icon } from "@/components/icons";
 
 // 解く画面の絵の上の端。左に「やめる」、右にここまでの正解・不正解の数と今の問題の番号。
-// 絵のしるしと月は読み上げないので、進み具合はここの数で伝える
+// 絵のしるしと今いる場所は読み上げないので、進み具合はここの数で伝える
 export function SolveNav({
   progress,
   onQuit,

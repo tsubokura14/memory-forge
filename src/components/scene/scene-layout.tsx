@@ -1,17 +1,18 @@
-import type { ArtName } from "./night-journey";
-import { SceneArt, type SolveTrail } from "./scene-art";
+import type { SolveTrail } from "@/server/solve/trail";
+import type { SceneName } from "./art/types";
 import { ShrinkingHeader } from "./shrink";
+import { ThemedArt } from "./themed-art";
 
-// 画面の種類。絵の大きさは src/styles/scene.css が決める。small は問題の管理・取り込み・設定
+// 画面の種類と、使う場面の絵。絵の大きさは src/styles/scene.css が決める。small は問題の管理・取り込み・設定
 const ARTS = {
-  home: "dusk",
-  setup: "evening",
-  solve: "night",
-  review: "evening",
-  result: "dawn",
-  small: "evening",
-  login: "dusk",
-} satisfies Record<string, ArtName>;
+  home: "home",
+  setup: "setup",
+  solve: "solve",
+  review: "setup",
+  result: "result",
+  small: "setup",
+  login: "home",
+} satisfies Record<string, SceneName>;
 
 // スマホの幅で、下へ送ると絵が低くなる画面（scene.css にも同じ3つがある）。ほかの画面の絵は、上へ流れる
 const SHRINKING: (keyof typeof ARTS)[] = ["home", "solve", "review"];
@@ -28,7 +29,7 @@ export function SceneLayout({
   children,
 }: {
   scene: keyof typeof ARTS;
-  // solve だけ。絵の道の上のしるしと月
+  // solve だけ。絵の道の上のしるしと今いる場所
   trail?: SolveTrail;
   // 絵の上に重ねるもの。低くなっても画面の上に残すものは sticky top-0 で囲む。
   // data-shrink="out" は低くなるときに早めに消え、"in" は入れ替わりに出る（scene.css）
@@ -41,7 +42,7 @@ export function SceneLayout({
     <div data-scene={scene}>
       <Header>
         <div data-scene-window>
-          <SceneArt art={ARTS[scene]} trail={trail} />
+          <ThemedArt scene={ARTS[scene]} trail={trail} />
         </div>
         <div data-scene-edge />
         {header}

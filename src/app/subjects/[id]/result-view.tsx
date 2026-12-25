@@ -137,7 +137,7 @@ export function ResultView({
   );
 }
 
-// 絵の丸（night-journey.ts の dawn の disc。真ん中が幅の 50%・高さの 60%）の中の得点。
+// 絵の丸（src/components/scene/art/shapes.tsx の ScoreDisc。真ん中が幅の 50%・高さの 60%）の中の得点。
 // @container は、文字の大きさの cqw を、丸と同じく絵の幅を基準にするため
 function Score({ result }: { result: SessionResult }) {
   return (

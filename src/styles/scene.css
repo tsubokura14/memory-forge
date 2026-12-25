@@ -76,6 +76,27 @@
     overflow: hidden;
   }
 
+  /*
+    選んだテーマの絵だけを見せる（src/components/scene/themed-art.tsx）。テーマを足したら、ここにも足す。
+    1つめは、data-scene-theme を付けるスクリプトが動かないとき
+  */
+  [data-art-theme] {
+    display: none;
+  }
+  :root:not([data-scene-theme]) [data-art-theme="night"],
+  [data-scene-theme="night"] [data-art-theme="night"],
+  [data-scene-theme="sea"] [data-art-theme="sea"],
+  [data-scene-theme="mountain"] [data-art-theme="mountain"],
+  [data-scene-theme="train"] [data-art-theme="train"],
+  [data-scene-theme="space"] [data-art-theme="space"],
+  [data-scene-theme="sakura"] [data-art-theme="sakura"],
+  [data-scene-theme="desert"] [data-art-theme="desert"],
+  [data-scene-theme="forest"] [data-art-theme="forest"],
+  [data-scene-theme="lighthouse"] [data-art-theme="lighthouse"],
+  [data-scene-theme="festival"] [data-art-theme="festival"] {
+    display: block;
+  }
+
   [data-scene-art] {
     position: absolute;
     inset: 0;
