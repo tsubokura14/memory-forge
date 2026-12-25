@@ -6,7 +6,7 @@ import { SIGNED_IN_STATE } from "./test-user";
 
 // テーマごとの絵。一晩の旅は、ほかのテストで全部の画面を撮るので入れない。
 // ほかのテーマは、絵の違う4つの画面を、スマホの幅のライトだけで撮る。テーマの絵を足したら、ここに名前を足す
-const themes = ["sea", "mountain", "train"];
+const themes = ["sea", "mountain", "train", "space", "sakura", "desert"];
 
 const DAY = 24 * 60 * 60 * 1000;
 
