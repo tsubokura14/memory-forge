@@ -1,7 +1,8 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import { Geist_Mono, Noto_Sans_JP, Noto_Serif_JP } from "next/font/google";
 import { BackGuardListener } from "@/components/back-guard";
-import { themeScript } from "@/components/theme";
+import { brightnessScript } from "@/components/brightness";
+import { sceneThemeScript } from "@/components/scene-theme";
 import { readAppColors } from "@/server/app-colors";
 import "@/styles/globals.css";
 
@@ -36,19 +37,21 @@ export const metadata: Metadata = {
   },
 };
 
-// スマホの画面のいちばん上の帯の色。どの画面も上が暗い絵なので、テーマによらず1色にする（docs/design.md の「テーマ」）
-export const viewport: Viewport = { themeColor: readAppColors().bar.night };
-
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="ja"
       className={`${geistMono.variable} ${notoSansJp.variable} ${notoSerifJp.variable}`}
-      // data-theme は、下のスクリプトが React より先に付けるので、サーバーの HTML と食い違う
+      // data-theme と data-scene-theme は、下のスクリプトが React より先に付けるので、サーバーの HTML と食い違う
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript() }} />
+        <script dangerouslySetInnerHTML={{ __html: brightnessScript() }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: sceneThemeScript(readAppColors().bar),
+          }}
+        />
       </head>
       <body className="bg-bg font-ui text-text">
         <BackGuardListener />

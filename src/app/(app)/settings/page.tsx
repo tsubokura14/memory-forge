@@ -10,8 +10,8 @@ import {
 import { linkErrorFromGoogle } from "@/server/auth/google-errors";
 import { getSession } from "@/server/auth/session";
 import { SmallScene } from "../small-scene";
+import { BrightnessPicker } from "./brightness-picker";
 import { GoogleAccounts } from "./google-accounts";
-import { ThemePicker } from "./theme-picker";
 
 // 設定。明るさと、Google アカウント
 export default function SettingsPage({ searchParams }: PageProps<"/settings">) {
@@ -22,7 +22,7 @@ export default function SettingsPage({ searchParams }: PageProps<"/settings">) {
           title="明るさ"
           description="「端末に合わせる」は OS の設定に従います。この端末に保存します。"
         >
-          <ThemePicker />
+          <BrightnessPicker />
         </Section>
         <Section
           title="Google アカウント"

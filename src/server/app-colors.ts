@@ -43,6 +43,11 @@ function oklchToHex(lightness: number, chroma: number, hue: number): string {
   return `#${hex.join("")}`;
 }
 
+// コメントの中の文字を、区切りや値と取り違えない
+function withoutComments(css: string) {
+  return css.replace(/\/\*[\s\S]*?\*\//g, "");
+}
+
 // トークンの色（--color- のあとの名前で選ぶ）を、16進の色で返す。
 // 色相の変数を使う oklch も16進に直すのは、マニフェストを読むブラウザが、oklch を読めるとは限らないため。
 // 見つからない・読めない値なら、違う色のまま出さないように例外を投げて、ビルドを止める
@@ -52,11 +57,16 @@ export function tokenColor(
   name: string,
   sceneTheme = "night",
 ): string {
-  // コメントの中の文字を、区切りや値と取り違えない
-  const source = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const source = withoutComments(css);
   const root = block(source, ":root");
   const dark = block(source, '[data-theme="dark"]');
+  // 一晩の旅の値は :root と @theme にあるので、区切りがない
+  const scene =
+    sceneTheme === "night"
+      ? ""
+      : block(source, `[data-scene-theme="${sceneTheme}"]`);
   const raw =
+    value(scene, `--color-${name}`) ??
     (brightness === "dark" ? value(dark, `--color-${name}`) : undefined) ??
     value(block(source, "@theme"), `--color-${name}`) ??
     value(root, `--color-${name}`);
@@ -64,7 +74,7 @@ export function tokenColor(
   if (/^#[0-9a-f]{6}$/i.test(raw)) return raw.toLowerCase();
 
   const oklch = /^oklch\(([\d.]+) ([\d.]+) var\((--hue-[a-z]+)\)\)$/.exec(raw);
-  const hue = oklch && value(root, oklch[3]);
+  const hue = oklch && (value(scene, oklch[3]) ?? value(root, oklch[3]));
   if (!oklch || !hue) {
     throw new Error(`tokens.css の --color-${name} の値（${raw}）を読めない`);
   }
@@ -73,8 +83,14 @@ export function tokenColor(
 
 // next.config.ts が、ビルドのときに tokens.css の文字から取り出す
 export function extractAppColors(css: string): AppColors {
+  const others = withoutComments(css).matchAll(
+    /\[data-scene-theme="([a-z]+)"\] \{/g,
+  );
+  const names = ["night", ...Array.from(others, (match) => match[1])];
   return {
-    bar: { night: tokenColor(css, "light", "scene-bar") },
+    bar: Object.fromEntries(
+      names.map((name) => [name, tokenColor(css, "light", "scene-bar", name)]),
+    ),
     launch: tokenColor(css, "dark", "bg"),
   };
 }
