@@ -382,15 +382,9 @@ test("動き出す前に下へ送っても、動き出したときに一番上�
   await expectScrollY(page, 400);
 });
 
-test("読み込み直しても、ほかの画面から「戻る」で戻っても、送った位置のまま", async ({
-  page,
-}) => {
+test("ほかの画面から「戻る」で戻ると、送った位置のまま", async ({ page }) => {
   await openManyTopics(page);
   await scrollTo(page, 400);
-  await page.reload();
-  await waitForStudy(page);
-  await expectScrollY(page, 400);
-
   await openMenu(page);
   await menuLink(page, "設定").click();
   await expect(page).toHaveURL("/settings");

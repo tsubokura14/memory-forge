@@ -1,7 +1,7 @@
 "use client";
 
 import { unstable_rethrow, useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { startNotice, topicStats } from "@/server/solve/pick";
 import {
   type MissedQuestion,
@@ -67,8 +67,12 @@ export function Study({
     [],
   );
 
-  // 画面を切り替えたら、一番上から見せる（同じ URL のままなので、ブラウザはスクロールを戻さない）
+  // 画面を切り替えたら、一番上から見せる（同じ URL のままなので、ブラウザはスクロールを戻さない）。
+  // 動き出したときは、切り替えではないので送らない。動き出す前に、もう下へ送っていることがあるため
+  const shownKind = useRef(phase.kind);
   useEffect(() => {
+    if (shownKind.current === phase.kind) return;
+    shownKind.current = phase.kind;
     window.scrollTo(0, 0);
   }, [phase.kind]);
 
