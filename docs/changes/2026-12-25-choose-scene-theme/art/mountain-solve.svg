@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 130"><defs>
+<linearGradient id="ts13" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#173b68"/>
+<stop offset="1" stop-color="#3f739f"/>
+</linearGradient>
+</defs>
+<rect width="390" height="130" fill="url(#ts13)"/>
+<path d="M26.0 150.8L236.0 33.8L446.0 150.8Z" fill="#285583" opacity="1"/>
+<path d="M236.0 33.8L299.0 68.9L257.0 61.9L227.6 75.9L202.4 59.5L177.2 66.6Z" fill="#dcecfa" opacity="1"/>
+<g transform="translate(120 52) scale(0.4)" fill="#cfe3f2" opacity="0.55">
+<circle cx="-24" cy="4" r="12"/>
+<circle cx="-6" cy="-4" r="18"/>
+<circle cx="16" cy="3" r="14"/>
+<rect x="-36" y="3" width="66" height="14" rx="7"/>
+</g>
+<path d="M28.0 96.2L36.4 95.5L44.7 94.9L53.0 94.3L61.4 93.6L69.8 93.0L78.1 92.3L86.4 91.6L94.8 91.0L103.2 90.3L111.5 89.7L119.9 89.0L128.2 88.4L136.6 87.8L144.9 87.1L153.3 86.5L161.6 85.8L169.9 85.2L178.3 84.5L186.7 83.9L195.0 83.2L203.3 82.5L211.7 81.9L220.0 81.3L228.4 80.6L236.8 80.0L245.1 79.3L253.5 78.6L261.8 78.0L270.1 77.3L278.5 76.7L286.9 76.0L295.2 75.4L303.6 74.8L311.9 74.1L320.3 73.4L328.6 72.8L336.9 72.1L345.3 71.5L353.6 70.8L362.0 70.2" fill="none" stroke="#fff" stroke-opacity="0.4" stroke-dasharray="1 6" stroke-width="2" stroke-linecap="round"/>
+<circle cx="44.7" cy="94.9" r="3.6" fill="none" stroke="#ffab9a" stroke-width="1.8"/>
+<defs>
+<radialGradient id="th14">
+<stop offset="0.1" stop-color="#ffe2a0" stop-opacity="0.45"/>
+<stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<circle cx="78.1" cy="92.3" r="11" fill="url(#th14)"/>
+<path d="M78.1 86.3Q78.1 92.3 84.1 92.3Q78.1 92.3 78.1 98.3Q78.1 92.3 72.1 92.3Q78.1 92.3 78.1 86.3Z" fill="#ffe2a0" stroke="#ffe2a0" stroke-width="1.5" stroke-linejoin="round"/>
+<defs>
+<radialGradient id="th15">
+<stop offset="0.1" stop-color="#ffe2a0" stop-opacity="0.45"/>
+<stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<circle cx="111.5" cy="89.7" r="11" fill="url(#th15)"/>
+<path d="M111.5 83.7Q111.5 89.7 117.5 89.7Q111.5 89.7 111.5 95.7Q111.5 89.7 105.5 89.7Q111.5 89.7 111.5 83.7Z" fill="#ffe2a0" stroke="#ffe2a0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M144.9 92.1V69.1" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+<path d="M145.9 69.1L160.9 74.6L145.9 80.1Z" fill="#ff8a5c"/>
+<circle cx="144.9" cy="91.1" r="4.5" fill="#fff" opacity="1"/></svg>
