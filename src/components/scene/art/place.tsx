@@ -164,6 +164,6 @@ function percent(ratio: number) {
   return `${(ratio * 100).toFixed(2)}%`;
 }
 
-function cqw(length: number) {
+export function cqw(length: number) {
   return `${((length * 100) / ART_WIDTH).toFixed(3)}cqw`;
 }
