@@ -6,7 +6,7 @@
 // 角の丸みは、幅 512 の中で 115（幅の 22.5%）
 const ROUNDED = 115;
 
-type Art = {
+type HammerStarProps = {
   // 角を丸く切り抜くか。端末が切り抜くところでは丸めない
   rounded: boolean;
   // ブラウザのタブ用。16px でも形がわかるように、小さい星を描かず、ハンマーと星を大きくする
@@ -16,8 +16,12 @@ type Art = {
   height?: number;
 };
 
-// next/og は、<svg> の中に部品（関数）があると描けないので、部品にせず、要素を返す関数にする
-export function hammerStarSvg({ rounded, tiny = false, ...size }: Art) {
+// next/og は <svg> の中に別の部品があると描けないので、絵を部品に分けない
+export function HammerStar({
+  rounded,
+  tiny = false,
+  ...size
+}: HammerStarProps) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -72,8 +76,4 @@ export function hammerStarSvg({ rounded, tiny = false, ...size }: Art) {
       </g>
     </svg>
   );
-}
-
-export function HammerStar({ className }: { className: string }) {
-  return hammerStarSvg({ rounded: true, className });
 }
