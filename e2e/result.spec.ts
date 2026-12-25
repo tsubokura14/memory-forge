@@ -37,7 +37,7 @@ function score(page: Page) {
   return page.getByRole("banner").getByTestId("score");
 }
 
-// 得点の文字が、絵の丸（scene-art.tsx の dawn）からはみ出していないこと。絵の幅で丸の大きさが変わるので、いちばん狭い幅でも見る
+// 得点の文字が、絵の丸（src/components/scene/art/ の result）からはみ出していないこと。絵の幅で丸の大きさが変わるので、いちばん狭い幅でも見る
 async function expectScoreInDisc(page: Page) {
   const desktop = page.viewportSize()!;
   for (const width of [320, 390, 640, 1280]) {
@@ -350,9 +350,9 @@ async function expectMarks(page: Page, kinds: ("correct" | "incorrect")[]) {
     .toEqual(kinds);
 }
 
-// 今いる場所の月の、横の位置
-async function moonX(page: Page) {
-  return (await page.getByTestId("trail-moon").boundingBox())!.x;
+// 今いる場所の絵（一晩の旅では月）の、横の位置
+async function hereX(page: Page) {
+  return (await page.getByTestId("trail-here").boundingBox())!.x;
 }
 
 test("絵の道のしるしと月は、答え合わせでは動かず、次へ進むと増える。不備にして答えた問題は答えの正解・不正解、飛ばした問題はしるしなし。解き直しでは、その回の分だけになる", async ({
@@ -362,14 +362,14 @@ test("絵の道のしるしと月は、答え合わせでは動かず、次へ�
   await start(page).click();
   await expect(page.getByText("1 / 5", { exact: true })).toBeVisible();
   await expectMarks(page, []);
-  const first = await moonX(page);
+  const first = await hereX(page);
   await answer(page, "C");
   await expectMarks(page, []);
-  expect(await moonX(page)).toBe(first);
+  expect(await hereX(page)).toBe(first);
   await next(page);
   await expect(page.getByText("2 / 5", { exact: true })).toBeVisible();
   await expectMarks(page, ["correct"]);
-  const second = await moonX(page);
+  const second = await hereX(page);
   expect(second).toBeGreaterThan(first);
 
   await answer(page, "A");
@@ -377,13 +377,13 @@ test("絵の道のしるしと月は、答え合わせでは動かず、次へ�
   await next(page);
   await expect(page.getByText("3 / 5", { exact: true })).toBeVisible();
   await expectMarks(page, ["correct", "incorrect"]);
-  const third = await moonX(page);
+  const third = await hereX(page);
 
   await flag(page);
   await button(page, "飛ばす").click();
   await expect(page.getByText("4 / 5", { exact: true })).toBeVisible();
   await expectMarks(page, ["correct", "incorrect"]);
-  expect(await moonX(page)).toBeGreaterThan(third);
+  expect(await hereX(page)).toBeGreaterThan(third);
 
   for (let i = 0; i < 2; i++) {
     await answer(page, "A");

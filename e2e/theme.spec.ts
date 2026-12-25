@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
 import { extractAppColors } from "../src/server/app-colors";
-import { expect, openMenu, test } from "./fixtures";
+import { expect, menuLink, openMenu, test } from "./fixtures";
 import { signedInCookies } from "./session";
 import { SIGNED_IN_STATE } from "./test-user";
 
@@ -58,13 +58,25 @@ test.describe("Settings で選ぶ", () => {
   });
 });
 
-// テーマの絵は scene-themes.spec.ts で撮る。ここでは紙の色と上の帯の色で、代表の海の旅を確かめる
+// 見えている絵のテーマ。サーバーの HTML には、すべてのテーマの絵が入っている
+function visibleArts(page: Page) {
+  return page
+    .locator("[data-art-theme]")
+    .evaluateAll((arts) =>
+      arts
+        .filter((art) => art.checkVisibility())
+        .map((art) => art.getAttribute("data-art-theme")),
+    );
+}
+
+// テーマの絵の形と色は scene-themes.spec.ts で撮る。ここでは、どのテーマの絵が見えているかと、紙の色と上の帯の色で、代表の海の旅を確かめる
 async function expectNight(page: Page) {
   await expect(page.locator("html")).toHaveAttribute(
     "data-scene-theme",
     "night",
   );
   await expect(themeColor(page)).toHaveAttribute("content", colors.bar.night);
+  await expect.poll(() => visibleArts(page)).toEqual(["night"]);
 }
 
 async function expectSea(page: Page) {
@@ -73,6 +85,7 @@ async function expectSea(page: Page) {
   await expect(page.locator("body")).toHaveCSS("background-color", / 215\)$/);
   await expect(themeColor(page)).toHaveCount(1);
   await expect(themeColor(page)).toHaveAttribute("content", colors.bar.sea);
+  await expect.poll(() => visibleArts(page)).toEqual(["sea"]);
 }
 
 function chooseSea(page: Page) {
@@ -132,6 +145,33 @@ test("ほかのタブで選び直すと、開いているタブも変わる", as
   await other.goto("/login");
   await chooseSea(other);
   await expectSea(page);
+  // 動き出したあとは、選んだ1つの絵だけを持つ
+  await expect(page.locator("[data-art-theme]")).toHaveCount(1);
+});
+
+test.describe("ほかの画面から戻る", () => {
+  test.use({ storageState: SIGNED_IN_STATE });
+
+  // 前の画面は、隠れて残っている間、テーマの変化を受け取らない
+  test("隠れている間にテーマが変わっても、戻ると選んだ絵で出る", async ({
+    page,
+    context,
+  }) => {
+    await page.goto("/");
+    await expectNight(page);
+    await openMenu(page);
+    await menuLink(page, "設定").click();
+    await expect(page).toHaveURL("/settings");
+
+    const other = await context.newPage();
+    await other.goto("/login");
+    await chooseSea(other);
+    await expectSea(page);
+
+    await page.getByRole("link", { name: "ホームへ戻る" }).click();
+    await expect(page).toHaveURL("/");
+    await expectSea(page);
+  });
 });
 
 // ログアウトするとセッションが消えるので、保存したログインの状態を使わず、ここで作ったセッションで試す
