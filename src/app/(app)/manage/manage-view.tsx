@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@/components/icons";
+import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useBackGuard } from "@/components/back-guard";
 import { Banner } from "@/components/banner";
@@ -71,7 +72,8 @@ export function ManageView({
       try {
         await selectAction(next);
         setFailed(null);
-      } catch {
+      } catch (error) {
+        unstable_rethrow(error);
         setFailed(next);
       }
     });
@@ -86,7 +88,8 @@ export function ManageView({
       );
       download(fileName, content);
       setExportFailed(null);
-    } catch {
+    } catch (error) {
+      unstable_rethrow(error);
       setExportFailed(name);
     }
   }
@@ -95,7 +98,8 @@ export function ManageView({
     try {
       await unflagAction(question.id, current);
       setUnflagFailed(null);
-    } catch {
+    } catch (error) {
+      unstable_rethrow(error);
       setUnflagFailed(question.questionId);
     }
   }
@@ -129,7 +133,8 @@ export function ManageView({
         }
         // 組み立て直した一覧と一緒に閉じる
         startDelete(() => setDeleting(null));
-      } catch {
+      } catch (error) {
+        unstable_rethrow(error);
         setDeleteFailed(true);
       }
     });

@@ -48,7 +48,9 @@ export function GoogleAccounts({
       let failed = false;
       try {
         failed = (await unlinkGoogleAction(id)).result === "error";
-      } catch {
+      } catch (e) {
+        // Login への移動（ログインが切れていたとき）も、ここに投げられてくるので、Next.js に返す
+        unstable_rethrow(e);
         // サーバーにつながらないとき
         failed = true;
       }
