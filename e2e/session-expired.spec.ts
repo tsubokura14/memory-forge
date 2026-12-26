@@ -74,7 +74,7 @@ async function collectBanners(page: Page) {
 }
 
 for (const { name, path, ready, act } of cases) {
-  test(`ログインが切れたあとに「${name}」と、失敗の帯を出さずに Login に移り、ログインすると元の画面に戻れる`, async ({
+  test(`ログインが切れたあとに「${name}」と、失敗の帯を出さずに、元の画面を next に付けた Login に移る`, async ({
     page,
   }) => {
     await resetQuestions([

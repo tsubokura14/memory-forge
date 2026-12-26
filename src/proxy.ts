@@ -37,7 +37,8 @@ function isServerAction(request: NextRequest) {
   return request.method === "POST" && request.headers.has("next-action");
 }
 
-// サーバーアクションの通信を、アクションの中の redirect と同じ形の返事で、Login に移す。
+// サーバーアクションの通信を、アクションの中の redirect と同じヘッダーで、Login に移す（中身を付けないので、ページごと読み込み直して移る）。
+// 番号は、移るかどうかには関わらない。ログインしていないことを表す 401 にする。
 // 307 で返すと、ブラウザは画面ではなくアクションの返事として /login を読み、画面が移らずにアクションの失敗になる。
 // 前提（崩れたら見直す）：x-action-redirect は Next.js の中の決まりで、公式の文書にはない（next の server-action-reducer.js が読む）。
 // Next.js の版を上げて変わったら、e2e/session-expired.spec.ts で気づける
