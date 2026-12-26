@@ -68,9 +68,10 @@ test("settings-default-mobile：スマホの幅では、明るさのボタンを
     // 文字の高さ（折り返すと2行分になる）と、文字がボタンからはみ出していないこと
     const { lines, overflow } = await picker
       .getByRole("radio", { name })
-      .evaluate((button) => {
+      .evaluate((radio) => {
+        const button = radio.closest("label")!;
         const range = document.createRange();
-        range.selectNodeContents(button);
+        range.selectNodeContents(button.lastChild!);
         const lineHeight = parseFloat(getComputedStyle(button).lineHeight);
         return {
           lines: Math.round(range.getBoundingClientRect().height / lineHeight),

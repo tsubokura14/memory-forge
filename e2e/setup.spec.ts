@@ -398,6 +398,24 @@ test("スマホの幅では、矢印キーで選んだ Topic が見えるとこ�
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
+test("広い幅では、矢印キーで選んだ Topic が、下に固定した「解きはじめる」に隠れない", async ({
+  page,
+}) => {
+  await openManyTopics(page);
+  await page.getByRole("radio", { name: "All" }).focus();
+  // 720px の高さでは、10番目までに、画面の下の端を越える
+  for (let i = 1; i <= 10; i++) {
+    await page.keyboard.press("ArrowDown");
+    const row = page.getByRole("radio", {
+      name: `Topic ${String(i).padStart(2, "0")}`,
+    });
+    await expect(row).toBeChecked();
+    const box = (await row.boundingBox())!;
+    const bar = (await start(page).boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(bar.y);
+  }
+});
+
 // アプリの JavaScript を止めて、画面が見えてから動き出すまでの間を作る。返す関数を呼ぶと動き出す
 async function holdScripts(page: Page) {
   let release = () => {};
