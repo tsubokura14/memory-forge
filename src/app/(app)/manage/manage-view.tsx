@@ -1,11 +1,10 @@
 "use client";
 
 import { Icon } from "@/components/icons";
+import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
-import { useBackGuard } from "@/components/back-guard";
 import { Banner } from "@/components/banner";
 import { Button } from "@/components/button";
-import { Dialog } from "@/components/dialog";
 import { Dropdown } from "@/components/dropdown";
 import { EmptyState } from "@/components/empty-state";
 import { LoadingRows } from "@/components/loading-rows";
@@ -14,24 +13,12 @@ import { QuestionRow } from "@/components/question-row";
 import type { Manage, ManageQuestion } from "@/server/manage/list";
 import { rangeText } from "@/server/manage/pages";
 import type { Saved } from "@/server/manage/selection";
-import {
-  deleteQuestionAction,
-  deleteSubjectAction,
-  deleteTopicAction,
-  exportAction,
-  selectAction,
-  unflagAction,
-} from "./actions";
+import { exportAction, selectAction, unflagAction } from "./actions";
+import { DeleteDialog, type Deleting } from "./delete-dialog";
 import { ManageHeader } from "./manage-header";
 
 // Topic のプルダウンの、すべての Topic の行の key（Topic の名前と重ならないように、名前には入らない空の文字にする）
 const ALL_TOPICS = "";
-
-// 確認のダイアログを開いている、消すもの
-type Deleting =
-  | { kind: "subject" }
-  | { kind: "topic"; topic: string; count: number }
-  | { kind: "question"; question: ManageQuestion };
 
 // 上の export、絞り込みと問題の一覧、削除の確認のダイアログ。
 // 選び方を変える・消すと、サーバーアクションが cookie を書き、サーバーが組み立て直した一覧が届く
@@ -50,10 +37,6 @@ export function ManageView({
   // 印を外せなかった問題の ID。もう一度外せたときと、選び方を変えたときに消す
   const [unflagFailed, setUnflagFailed] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<Deleting | null>(null);
-  // 消している間（返事が来て、組み立て直した一覧が出るまで）は、やめると削除するを押せず、Esc でも外側を押しても閉じない
-  const [deletePending, startDelete] = useTransition();
-  // 「削除できませんでした。」の帯。開き直したときと、もう一度削除するを押したときに消す
-  const [deleteFailed, setDeleteFailed] = useState(false);
 
   const subject = subjects.find((s) => s.id === selected.subjectId);
   const subjectName = subject?.name ?? "";
@@ -71,7 +54,8 @@ export function ManageView({
       try {
         await selectAction(next);
         setFailed(null);
-      } catch {
+      } catch (error) {
+        unstable_rethrow(error);
         setFailed(next);
       }
     });
@@ -86,7 +70,8 @@ export function ManageView({
       );
       download(fileName, content);
       setExportFailed(null);
-    } catch {
+    } catch (error) {
+      unstable_rethrow(error);
       setExportFailed(name);
     }
   }
@@ -95,44 +80,10 @@ export function ManageView({
     try {
       await unflagAction(question.id, current);
       setUnflagFailed(null);
-    } catch {
+    } catch (error) {
+      unstable_rethrow(error);
       setUnflagFailed(question.questionId);
     }
-  }
-
-  function openDelete(target: Deleting) {
-    setDeleteFailed(false);
-    setDeleting(target);
-  }
-
-  function closeDelete() {
-    if (!deletePending) setDeleting(null);
-  }
-  useBackGuard(deleting !== null, closeDelete);
-
-  function confirmDelete() {
-    if (!deleting) return;
-    const target = deleting;
-    setDeleteFailed(false);
-    startDelete(async () => {
-      try {
-        if (target.kind === "subject") {
-          await deleteSubjectAction(selected.subjectId);
-        } else if (target.kind === "topic") {
-          await deleteTopicAction(
-            selected.subjectId,
-            target.topic,
-            selected.flagged,
-          );
-        } else {
-          await deleteQuestionAction(target.question.id, current);
-        }
-        // 組み立て直した一覧と一緒に閉じる
-        startDelete(() => setDeleting(null));
-      } catch {
-        setDeleteFailed(true);
-      }
-    });
   }
 
   const topicTotal = selected.topics.reduce((sum, t) => sum + t.count, 0);
@@ -175,7 +126,14 @@ export function ManageView({
             />
             <DeleteIcon
               label="科目を削除"
-              onClick={() => openDelete({ kind: "subject" })}
+              onClick={() =>
+                setDeleting({
+                  kind: "subject",
+                  name: subjectName,
+                  topicCount: selected.topics.length,
+                  count: subject?.count ?? 0,
+                })
+              }
             />
           </Field>
           <Field label="Topic">
@@ -212,7 +170,7 @@ export function ManageView({
               <DeleteIcon
                 label="Topic を削除"
                 onClick={() =>
-                  openDelete({
+                  setDeleting({
                     kind: "topic",
                     topic: selected.topic!,
                     // flagged の一覧では selected.total が印の数になるので、Topic の全部の問題の数を読む
@@ -298,7 +256,9 @@ export function ManageView({
                 <QuestionRow
                   key={q.id}
                   question={q}
-                  onDelete={() => openDelete({ kind: "question", question: q })}
+                  onDelete={() =>
+                    setDeleting({ kind: "question", question: q })
+                  }
                   onUnflag={() => unflag(q)}
                 />
               ))}
@@ -307,67 +267,13 @@ export function ManageView({
         )}
       </div>
 
-      <Dialog
-        open={deleting !== null}
-        title={deleteTitle(deleting, subjectName)}
-        lead={
-          deleting?.kind === "question" && (
-            // 長いときは折り返して全部出す（どの問題を消すのか確かめられるように）
-            <p className="wrap-break-word">
-              {deleting.question.text.split("\n")[0]}
-            </p>
-          )
-        }
-        description={deleteDescription(
-          deleting,
-          selected.topics.length,
-          subject?.count ?? 0,
-        )}
-        onCancel={closeDelete}
-        actions={
-          <>
-            <Button
-              variant="outline"
-              disabled={deletePending}
-              onClick={closeDelete}
-            >
-              やめる
-            </Button>
-            <Button
-              variant="destructive"
-              disabled={deletePending}
-              onClick={confirmDelete}
-            >
-              削除する
-            </Button>
-          </>
-        }
-      >
-        {deleteFailed && <Banner>削除できませんでした。</Banner>}
-      </Dialog>
+      <DeleteDialog
+        deleting={deleting}
+        current={current}
+        onClose={() => setDeleting(null)}
+      />
     </>
   );
-}
-
-function deleteTitle(deleting: Deleting | null, subjectName: string) {
-  if (deleting?.kind === "question") return "この問題を削除しますか？";
-  const name = deleting?.kind === "topic" ? deleting.topic : subjectName;
-  return `「${name}」を削除しますか？`;
-}
-
-function deleteDescription(
-  deleting: Deleting | null,
-  topicCount: number,
-  questionCount: number,
-) {
-  const end = "元に戻せません。";
-  if (deleting?.kind === "question") {
-    return `この問題の記録も削除します。${end}`;
-  }
-  if (deleting?.kind === "topic") {
-    return `${deleting.count}問と、その記録を削除します。${end}`;
-  }
-  return `${topicCount} の Topic と ${questionCount} 問、その記録を削除します。${end}`;
 }
 
 // Subject・Topic のプルダウンのすぐ右に置く、削除の印だけのボタン

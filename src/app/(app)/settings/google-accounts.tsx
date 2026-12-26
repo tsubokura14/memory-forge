@@ -48,7 +48,8 @@ export function GoogleAccounts({
       let failed = false;
       try {
         failed = (await unlinkGoogleAction(id)).result === "error";
-      } catch {
+      } catch (e) {
+        unstable_rethrow(e);
         // サーバーにつながらないとき
         failed = true;
       }
