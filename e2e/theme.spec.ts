@@ -48,6 +48,37 @@ test.describe("Settings で選ぶ", () => {
     await expect(themeColor(page)).toHaveCount(1);
     await expect(themeColor(page)).toHaveAttribute("content", colors.bar.night);
   });
+
+  test("ほかのタブで明るさを選び直すと、開いているタブの明るさと、選ばれているものも変わる", async ({
+    page,
+    context,
+  }) => {
+    await page.goto("/settings");
+    await expect(
+      page.getByRole("radio", { name: "端末に合わせる" }),
+    ).toBeChecked();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
+    const other = await context.newPage();
+    await other.goto("/settings");
+    await other.getByRole("radio", { name: "ダーク" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.getByRole("radio", { name: "ダーク" })).toBeChecked();
+  });
+
+  test("アプリの JavaScript が動く前は、明るさのどれにも印を付けない", async ({
+    page,
+  }) => {
+    await page.route(/\/_next\/static\/.*\.js/, (route) => route.abort());
+    await page.goto("/settings");
+    const options = page
+      .getByRole("radiogroup", { name: "明るさ" })
+      .getByRole("radio");
+    await expect(options).toHaveCount(3);
+    await expect(
+      options.and(page.getByRole("radio", { checked: true })),
+    ).toHaveCount(0);
+  });
 });
 
 function chooseSea(page: Page) {
