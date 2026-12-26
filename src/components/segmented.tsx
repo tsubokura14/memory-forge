@@ -7,7 +7,8 @@ const WIDTHS = {
 
 // 少しの中から1つ選ぶもの（docs/ui.md の「選ぶもの」の、横に並べたボタン）。Setup の対象・順番・問題数と、設定の明るさで使う。
 // fit は、ボタンの幅の決め方。text は文字の長さに合わせ、余った幅を分け合う（文字は折り返さない）。
-// text-on-mobile は、スマホの幅だけ text、ほかは等分
+// text-on-mobile は、スマホの幅だけ text、ほかは等分。
+// value が options のどれとも違えば（明るさを読み終わるまでの null）、どれも選ばれていない見た目にする
 export function Segmented<T>({
   label,
   options,
@@ -17,7 +18,7 @@ export function Segmented<T>({
 }: {
   label: string;
   options: { value: T; label: React.ReactNode }[];
-  value: T;
+  value: T | null;
   onChange: (value: T) => void;
   fit: keyof typeof WIDTHS;
 }) {

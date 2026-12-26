@@ -37,8 +37,10 @@ const listeners = new Set<() => void>();
 
 export function subscribeBrightness(listener: () => void) {
   listeners.add(listener);
+  window.addEventListener("storage", listener);
   return () => {
     listeners.delete(listener);
+    window.removeEventListener("storage", listener);
   };
 }
 
@@ -54,7 +56,8 @@ export function setBrightness(brightness: Brightness) {
   listeners.forEach((listener) => listener());
 }
 
-// 画面を描く前に動かすスクリプト。OS の設定が変わったときも付け直す（system でなければ、付け直しても同じ値になる）
+// 画面を描く前に動かすスクリプト。OS の設定が変わったときと、ほかのタブで選び直したときも付け直す。
+// どちらも、覚えている値から決め直すだけなので、明るさに関わらない変化で動いても同じ値になる
 export function brightnessScript() {
-  return `(function(){var apply=${applyBrightness.toString()};var key=${JSON.stringify(BRIGHTNESS_KEY)};apply(key);matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){apply(key)})})()`;
+  return `(function(){var apply=${applyBrightness.toString()};var key=${JSON.stringify(BRIGHTNESS_KEY)};apply(key);matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){apply(key)});addEventListener("storage",function(){apply(key)})})()`;
 }

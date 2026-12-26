@@ -118,7 +118,7 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 | テーマ | `scene-theme`（`night`・`sea` など。ないとき・知らない値・読めないときは `night`） | `data-scene-theme` | `src/components/scene-theme.ts` |
 | 明るさ | `theme`（`system`・`light`・`dark`。ないとき・知らない値のときは `system`） | `data-theme`（`light`・`dark`） | `src/components/brightness.ts` |
 
-- 付けるのは、`src/app/layout.tsx` の `<head>` に直に書いたスクリプト。画面を描く前に付け、OS の明るさの設定が変わったときと、ほかのタブでテーマを選び直したときも付け直す。スクリプトは、上のファイルの関数を文字列にして作る
+- 付けるのは、`src/app/layout.tsx` の `<head>` に直に書いたスクリプト。画面を描く前に付け、OS の明るさの設定が変わったときと、ほかのタブでテーマや明るさを選び直したときも付け直す。スクリプトは、上のファイルの関数を文字列にして作る
 - 明るさの名前（`theme`・`data-theme`）は変えない。kinari-md が `data-theme` を読み、覚える名前を変えると、選んだ明るさが消えるため
 - 絵は、サーバーの HTML に全部のテーマの分を入れ、`src/styles/scene.css` が `data-scene-theme` と同じもの（`data-art-theme`）だけを見せる。動き出したら、`src/components/scene/themed-art.tsx` が、選んだ1つだけに減らす
   - 理由：サーバーは選んだテーマを知らないので、1つだけを入れると、アプリの JavaScript が動くまで違う絵が見えるため。絵を SVG のファイルにして背景に置くと、読み込みが終わるまで絵が空になる
