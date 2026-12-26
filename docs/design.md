@@ -356,3 +356,14 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 - 理由：`@vercel/functions` の中の `@vercel/cli-config` が、脆弱性のある `zod` 4.1.11 を決め打ちで使っていて、`@vercel/functions` の新しい版でも直っていないため（#54）。Better Auth も同じ `zod` を使うので、1つの版にそろう
 - 前提（崩れたら見直す）：`@vercel/cli-config` が `zod` 4 の新しい版でも動く。`@vercel/functions` を上げたときに、中の `zod` が 4.6.6 以上になっていれば、この上書きを消す
 - 当てはまる場所：`package.json`（JSON にはコメントを書けないので、理由はここに書く）
+
+### 直さずに残す脆弱性
+
+- 決まり：`npm audit --omit=dev` に出るもののうち、次の2つは残す
+  - `esbuild` 0.18（`drizzle-kit` の中の `@esbuild-kit/esm-loader` の先。GHSA-67mh-4wv8-2f99）
+    - 理由：esbuild の開発用サーバーを立てたときだけの問題で、`drizzle-kit` は `@esbuild-kit` を依存に書いているだけで読み込まない。`npm audit fix --force` は `drizzle-kit` を 0.18.1 まで下げるので、当てない
+    - 前提（崩れたら見直す）：`drizzle-kit` は、形の変更を作る・当てるときだけ動かす。`@esbuild-kit` に頼らない版が出たら上げる
+  - `katex` 0.16（`kinari-md` の中の `remark-math` の先。GHSA-238p-pmpm-9mq7）
+    - 理由：ほかの脆弱性で `Object.prototype` が書き換えられているときだけの問題で、しかもこの `katex` は式を HTML にするのに使っていない。`remark-math` は式の場所を見つけるだけで、HTML にするのは `kinari-md` が直に持つ、直った版の `katex`
+    - 前提（崩れたら見直す）：`kinari-md` の式の変換が、今の作りのまま。この `katex` の版を決めているのは `micromark-extension-math`（`^0.16.0`）なので、直った版を使えるものが出たら上げる（`package-lock.json` の更新だけで済むことも、`kinari-md` の版を上げることもある）
+- 当てはまる場所：`package.json`・`package-lock.json`
