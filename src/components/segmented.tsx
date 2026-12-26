@@ -11,7 +11,7 @@ const WIDTHS = {
 // fit は、ボタンの幅の決め方。text は文字の長さに合わせ、余った幅を分け合う（文字は折り返さない）。
 // text-on-mobile は、スマホの幅だけ text、ほかは等分。
 // value が options のどれとも違えば（明るさを読み終わるまでの null）、どれも選ばれていない見た目にする。
-// 矢印キーと読み上げをブラウザに任せるため、ブラウザの radio を、見えなくしてボタンに重ねる。
+// ブラウザの radio を、見えなくしてボタンに重ねる（理由は src/app/(app)/settings/scene-theme-picker.tsx）。
 // name は組ごとに変える。同じだと、ほかの組のものまで1つの組として扱われるため
 export function Segmented<T>({
   label,
