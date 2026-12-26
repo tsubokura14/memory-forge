@@ -188,6 +188,9 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 ## ログインの確かめ
 
 - ログインしているかは、`src/proxy.ts` で、すべての画面の前に DB まで確かめる。ログインしていなければ `/login?next=<開こうとしていたパス>` に移す
+  - サーバーアクションの通信も、ここで止まる。画面から呼ぶ側の `catch` には、Login への移動もエラーとして届くので、失敗の帯を出す前に `unstable_rethrow` で Next.js に返す
+    - 理由：返さないと、Login に移る前に、失敗の帯が一瞬出る
+    - 前提（崩れたら見直す）：`proxy.ts` が、アクションの中の `redirect` と同じ形で返す（`proxy.ts` の `redirectAction` のコメント）
   - 理由：期限切れも含めて1か所で確かめ、開こうとしていた画面を各画面から渡さずに済ませるため
   - ログインしていなくても開ける画面は `/login` だけ。足すときは、`src/proxy.ts` の一覧に足す
   - Next.js が配るファイル（`/_next/`）と、Google からの戻り先（`/api/auth/`）には動かさない。紐づけではログインしたまま戻ってくるので、`/login` のように「ログインしていたら Home に移す」扱いにはできないため。戻り先が正しいかは、Better Auth が state の cookie で確かめる
@@ -314,7 +317,7 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
   - 同時に受け止めるものは1つだけ。重ねるなら、順番を持つ
   - Next.js が、`popstate` を `useEffect` で `window` に登録して受け（`window` では登録した順に動く）、URL を渡さない `history.pushState` では組み立て直さない。Next.js の版を上げたら、「戻る」の画面のテスト（`e2e/solve-back.spec.ts`・`e2e/manage.spec.ts`）で気づける
   - Chrome が操作のない履歴を飛ばす動きは、テストでは再現できない。作り方を変えたら、Android の端末で確かめる
-- 当てはまる場所：`src/app/subjects/[id]/solve-view.tsx`・`review-view.tsx`、`src/app/(app)/manage/manage-view.tsx`、`src/app/layout.tsx`。確認のダイアログを足すとき
+- 当てはまる場所：`src/app/subjects/[id]/solve-view.tsx`・`review-view.tsx`、`src/app/(app)/manage/delete-dialog.tsx`、`src/app/layout.tsx`。確認のダイアログを足すとき
 
 ### データベースの形の変更は「足す」ものにする
 
