@@ -1,5 +1,14 @@
 import type { Locator, Page } from "@playwright/test";
-import { expect, expectFullPage, menuButton, test } from "./fixtures";
+import {
+  expect,
+  expectFullPage,
+  expectScrollY,
+  menuButton,
+  menuLink,
+  openMenu,
+  scrollTo,
+  test,
+} from "./fixtures";
 import { resetQuestions, type TestQuestion, testQuestion } from "./questions";
 import {
   answerUnselected,
@@ -11,6 +20,7 @@ import {
   segment,
   start,
   topicQuestions,
+  waitForStudy,
 } from "./study";
 import { SIGNED_IN_STATE } from "./test-user";
 
@@ -343,6 +353,45 @@ test("広い幅では、Topic が多くても、絵と解きはじめるは画�
   await expect(page.getByRole("radio", { name: "Topic 30" })).toBeInViewport();
   await expect(start(page)).toBeInViewport({ ratio: 1 });
   expect((await page.getByRole("banner").boundingBox())?.y).toBe(0);
+});
+
+// アプリの JavaScript を止めて、画面が見えてから動き出すまでの間を作る。返す関数を呼ぶと動き出す
+async function holdScripts(page: Page) {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route(/\/_next\/static\/.*\.js/, async (route) => {
+    await released;
+    await route.continue();
+  });
+  return release;
+}
+
+test("動き出す前に下へ送っても、動き出したときに一番上へ戻らない", async ({
+  page,
+}) => {
+  await openManyTopics(page);
+  const release = await holdScripts(page);
+  // 読み込みが終わるのは動き出したあとなので、待たない
+  await page.goto(page.url(), { waitUntil: "commit" });
+  await expect(page.getByRole("radio", { name: "Topic 30" })).toBeVisible();
+  await scrollTo(page, 400);
+  await expectScrollY(page, 400);
+
+  release();
+  await waitForStudy(page);
+  await expectScrollY(page, 400);
+});
+
+test("ほかの画面から「戻る」で戻ると、送った位置のまま", async ({ page }) => {
+  await openManyTopics(page);
+  await scrollTo(page, 400);
+  await openMenu(page);
+  await menuLink(page, "設定").click();
+  await expect(page).toHaveURL("/settings");
+  await expect(page.getByRole("heading", { name: "明るさ" })).toBeVisible();
+  await page.goBack();
+  await expect(start(page)).toBeVisible();
+  await expectScrollY(page, 400);
 });
 
 test("長い科目の名前は、スマホの幅では2行までで切り、広い幅では全部出す", async ({
