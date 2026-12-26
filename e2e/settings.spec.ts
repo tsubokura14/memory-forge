@@ -131,6 +131,23 @@ test("テーマは、Tab で選んでいるものに移り、矢印キーで選�
   await expectSea(page);
 });
 
+test("明るさは、Tab で選んでいるものに移り、矢印キーで選べる", async ({
+  page,
+}) => {
+  await openSettings(page);
+  await sceneTheme(page, "一晩の旅").focus();
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("radio", { name: "端末に合わせる" }),
+  ).toBeFocused();
+
+  await page.keyboard.press("ArrowLeft");
+  const dark = page.getByRole("radio", { name: "ダーク" });
+  await expect(dark).toBeFocused();
+  await expect(dark).toBeChecked();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
 test("settings-dark：dark を押すと、その場で暗くなる", async ({ page }) => {
   await openSettings(page);
   await page.getByRole("radio", { name: "ダーク" }).click();

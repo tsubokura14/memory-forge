@@ -355,6 +355,49 @@ test("広い幅では、Topic が多くても、絵と解きはじめるは画�
   expect((await page.getByRole("banner").boundingBox())?.y).toBe(0);
 });
 
+test("Topic・対象・順番・問題数は、Tab で選んでいるものに移り、矢印キーで別々に選べる", async ({
+  page,
+}) => {
+  await openSetup(page, python, pythonAnswers);
+  await menuButton(page).focus();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("radio", { name: "All" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  const basics = page.getByRole("radio", { name: "Basics" });
+  await expect(basics).toBeFocused();
+  await expect(basics).toBeChecked();
+
+  for (const [group, from, to] of [
+    ["対象", "すべて", "未出題"],
+    ["順番", "順番どおり", "ばらばら"],
+    ["問題数", "10問", "20問"],
+  ] as const) {
+    await page.keyboard.press("Tab");
+    await expect(segment(page, group, from)).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(segment(page, group, to)).toBeFocused();
+    await expect(segment(page, group, to)).toBeChecked();
+  }
+  // ほかの組で選んでも、前に選んだものは変わらない
+  await expect(basics).toBeChecked();
+  await expect(segment(page, "対象", "未出題")).toBeChecked();
+  await expect(segment(page, "順番", "ばらばら")).toBeChecked();
+});
+
+test("スマホの幅では、矢印キーで選んだ Topic が見えるところまで、一覧の中だけが送られる", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await openManyTopics(page);
+  await page.getByRole("radio", { name: "All" }).focus();
+  // 一番上から上へ移ると、一番下に回る
+  await page.keyboard.press("ArrowUp");
+  const last = page.getByRole("radio", { name: "Topic 30" });
+  await expect(last).toBeChecked();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
 // アプリの JavaScript を止めて、画面が見えてから動き出すまでの間を作る。返す関数を呼ぶと動き出す
 async function holdScripts(page: Page) {
   let release = () => {};
