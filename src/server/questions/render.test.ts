@@ -105,8 +105,7 @@ describe("renderExplanation", () => {
     expect(html).not.toContain('class="katex"');
   });
 
-  // 数式の HTML は kinari-md の中の katex が作り、見た目は src/styles/globals.css が直に読む katex の CSS で決まるので、
-  // 版がずれると式が崩れる
+  // docs/design.md の「問題文・選択肢・解説の表示」
   test("package.json の katex は、kinari-md が使う版と同じ", () => {
     const katexIn = (path: string) =>
       JSON.parse(readFileSync(path, "utf8")).dependencies.katex;

@@ -227,7 +227,7 @@
   white-space: pre;
 }
 
-/* 面の中の面は、角を小さくする。外と中の角の丸みが同じだと、隅のすき間が不ぞろいに見えるため */
+/* 面の中の面（docs/ui.md の「本文とコード」） */
 .question-body[data-body="choice"] pre,
 .question-body[data-body="preview-choice"] pre,
 .question-body[data-body="preview"] :is(pre, .table-scroll, .callout),
@@ -458,7 +458,7 @@
   margin-top: calc(var(--spacing) * 1.5);
 }
 
-/* 数式。大きさと上下の余白は katex.min.css にも書かれているので、このファイルを後に読み込んで上書きする */
+/* 数式 */
 .question-body .katex {
   font-size: 1.1em;
 }
