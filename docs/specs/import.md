@@ -81,7 +81,7 @@
   - 変わらない：同じ ID の問題があり、中身がすべて同じ
 - 置き換わる問題の見出しは「置き換える問題」。印の付いた問題が置き換わるときは、その問題の行の右に、warning の flag の印と文字で「印と記録をリセット」と出す
 - 置き換わる問題ごとに、変わった項目（topic・type・text・choice A〜H・correct・explanation）の前と後を出す。正解は「A, C」のように出す。選択肢の数が変わったときは、ない側を空にする
-  - text・choice A〜H・explanation の前と後は、Solve と同じ書き方・見た目（`docs/specs/solve.md` の「Solve」の問題文・選択肢・解説とコードブロックの色）で出す。text と choice は文の中のコードとコードブロックだけ、explanation はすべての書き方。```` ``` ```` の記号は出さない
+  - text・choice A〜H・explanation の前と後は、Solve と同じ書き方・見た目（`docs/specs/solve.md` の「Solve」の問題文・選択肢・解説とコードブロックの色）で出す。text と choice は文の中のコードとコードブロックだけ、explanation はすべての書き方。文もコードも sm の大きさにそろえる。```` ``` ```` の記号は出さない
     - 文字は、文もコードも sm の大きさ。コードブロックに行番号と枠は付けない
     - text と explanation は明朝、choice は Solve の選択肢と同じ画面の部品の書体（ゴシック）で出す
   - topic・type・correct は、書かれた文字のまま、画面の部品の書体で出す

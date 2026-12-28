@@ -221,6 +221,24 @@ export async function next(page: Page) {
   await page.getByRole("button", { name: /^(次の問題へ|結果を見る)/ }).click();
 }
 
+// 3問を答えて（2問正解・1問不正解）、何も選んでいない4問目（k3f9a2）まで進める
+export async function toFourthUnselected(page: Page, questions = decorators) {
+  await startDecorators(page, questions);
+  await answer(page, "A");
+  await next(page);
+  await answer(page, "A");
+  await next(page);
+  await answer(page, "B");
+  await next(page);
+  await expect(page.getByText("4 / 10", { exact: true })).toBeVisible();
+}
+
+// 4問目で B を選んだところまで進める
+export async function toFourth(page: Page, questions = decorators) {
+  await toFourthUnselected(page, questions);
+  await choice(page, "B").click();
+}
+
 // 「不備」を押して旗を付ける・外し、保存が通って見た目が変わるのを待つ
 export async function flag(page: Page) {
   await button(page, "不備").click();

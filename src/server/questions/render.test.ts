@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { renderChoice, renderExplanation, renderQuestionText } from "./render";
 
@@ -96,6 +97,21 @@ describe("renderExplanation", () => {
     expect(html).toContain('data-callout="tip"');
     expect(html).toContain('class="katex"');
     expect(html).toContain('href="https://example.com"');
+  });
+
+  test("数式として読めない式は、書いたままの文字で出す", () => {
+    const html = renderExplanation("読めない式：$\\frac{1$");
+    expect(html).toContain('<span class="math-error">$\\frac{1$</span>');
+    expect(html).not.toContain('class="katex"');
+  });
+
+  // docs/design.md の「問題文・選択肢・解説の表示」
+  test("package.json の katex は、kinari-md が使う版と同じ", () => {
+    const katexIn = (path: string) =>
+      JSON.parse(readFileSync(path, "utf8")).dependencies.katex;
+    expect(katexIn("package.json")).toBe(
+      katexIn("node_modules/kinari-md/package.json"),
+    );
   });
 
   // pre に data-mermaid の印は付くが、図に描くのはブラウザの drawMermaid なので、呼ばなければコードブロックのまま

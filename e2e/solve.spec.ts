@@ -23,6 +23,8 @@ import {
   segment,
   start,
   startDecorators,
+  toFourth,
+  toFourthUnselected,
   unflag,
 } from "./study";
 import { SIGNED_IN_STATE } from "./test-user";
@@ -253,24 +255,6 @@ test("solve-loading：問題を受け取るまで、点滅する枠を出す", a
   await expect(page.getByRole("button", { name: "やめる" })).toBeDisabled();
   await expectFullPage(page, "solve-loading.png");
 });
-
-// 3問を答えて（2問正解・1問不正解）、何も選んでいない4問目（k3f9a2）まで進める
-async function toFourthUnselected(page: Page, questions = decorators) {
-  await startDecorators(page, questions);
-  await answer(page, "A");
-  await next(page);
-  await answer(page, "A");
-  await next(page);
-  await answer(page, "B");
-  await next(page);
-  await expect(page.getByText("4 / 10", { exact: true })).toBeVisible();
-}
-
-// 4問目で B を選んだところまで進める（solve-error と solve-quit の画像の状態）
-async function toFourth(page: Page, questions = decorators) {
-  await toFourthUnselected(page, questions);
-  await choice(page, "B").click();
-}
 
 test("solve-no-language：言語の名前のないコードは、色を付けずに行番号だけ付ける", async ({
   page,

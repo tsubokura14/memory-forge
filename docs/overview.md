@@ -74,7 +74,7 @@
 | ログイン | Better Auth | Google でのログインと紐づけ、DB に持つセッションを、同じ仕組みで扱える |
 | テスト | Vitest、Playwright | Vitest で中の決まりを速く確かめ、Playwright で画面を通したテストと画像の比べをする |
 | 見た目 | Tailwind CSS 4 | トークンを Tailwind の値として登録して部品にそのまま書け、トークンにない値を Lint で見つけやすい |
-| 問題文・選択肢・解説の表示 | kinari-md（シリーズで共通の Markdown の変換と本文の見た目。中で highlight.js が色分けする） | md-leaf と同じ組み方で出せ、表示を直すときにシリーズのアプリをまとめて直せる。サーバーで変換するので、最初の表示から色が付く |
+| 問題文・選択肢・解説の表示 | kinari-md（シリーズで共通の Markdown の変換。中で highlight.js が色分けし、KaTeX が数式を組む）。見た目はこのアプリの CSS と、数式の katex の CSS | 書き方の決まりを md-leaf と共通にし、見た目はほかの画面とそろえられる。サーバーで変換するので、最初の表示から色が付く |
 | 整形・Lint | Prettier、ESLint（`eslint-config-next`） | Next.js の公式のルールと、Tailwind のクラスを調べるルールが使える |
 | デプロイ先 | Vercel | main は本番に、PR は確かめ用の URL に自動で公開される |
 

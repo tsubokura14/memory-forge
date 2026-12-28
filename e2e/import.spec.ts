@@ -38,6 +38,7 @@ const stored = [
   testQuestion("b4m7q1", { topic: "Generators" }),
   testQuestion("k3f9a2", {
     text: decoratorText("print(add(1, 2))"),
+    choices: ["call add", "add", "None", "`call add`"],
     flagged: true,
   }),
 ];
@@ -47,7 +48,7 @@ const stored = [
 const next = [
   testQuestion("k3f9a2", {
     text: decoratorText("print(add.__name__)"),
-    choices: ["call add", "add", "None", "None"],
+    choices: ["call add", "add", "None", "`None`"],
   }),
   testQuestion("a1x9k2"),
   testQuestion("b4m7q1", {
@@ -151,8 +152,8 @@ test("取り込む前の確認で、数と置き換わる問題の前と後を�
   await expect(
     page.getByRole("button", { name: "すべて取り込む" }),
   ).toBeVisible();
-  // 前と後の問題文は、サーバーで変換した HTML を kinari-md の本文の入れ物で出す
-  const preview = page.locator('.kinari-body[data-body="preview"]');
+  // 前と後の問題文は、サーバーで変換した HTML を本文の入れ物で出す
+  const preview = page.locator('.question-body[data-body="preview"]');
   await expect(preview.locator(".hljs-keyword").first()).toBeVisible();
   await expectFullPage(page, "import-preview.png");
 
