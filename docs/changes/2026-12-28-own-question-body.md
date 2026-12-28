@@ -159,10 +159,10 @@ Markdown の変換は kinari-md のまま使い、見た目だけをこのアプ
 ### トークン
 
 - `@theme` に足す：`--radius-xs`、`--color-callout-abstract`・`-important`・`-caution`（ダークの値は `[data-theme="dark"]`）、行間（`--leading-explanation` 1.9、`--leading-question` 1.7、`--leading-compact` 1.65（選択肢と取り込む前の確認）、`--leading-code` 1.6、`--leading-table` 1.6、`--leading-heading` 1.4、`--leading-callout-title` 1.5、`--leading-caption` 1.5、`--leading-footnote` 1.7）
-- `--leading-*: initial` で、Tailwind の既定の行間を消す（使っているのは、消えない `leading-none` だけ）。理由：設定漏れのまま既定値が使われないように、ほかの既定値と同じ扱いにする。残す場所：`tokens.css` の既存の `initial` の並び（`docs/design.md` の「トークンにない値は、ESLint で止める」に含まれる）
+- `--leading-*: initial` で、Tailwind の既定の行間を消す（使っているのは、消えない `leading-none` だけ）。理由：設定漏れのまま既定値が使われないように、ほかの既定値と同じ扱いにする。残す場所：`tokens.css` の既存の `initial` の並び（`docs/design.md` の「トークンにない値は、ESLint で止める」に含まれる）。消すのは、kinari-md の `body.css` の読み込みをやめるタスク2で行う（`body.css` が既定の行間を読むので、先に消すと今の本文の行間が崩れる）
 - `--color-info` のライトの値を変える
 - 表の列の幅 `--table-col-m`・`--table-col-l` は、Tailwind の値ではないので `:root` に置く
-- `--color-code-*` は `:root` から `@theme` に移す。`:root` に置いていたのは、kinari-md の `tokens.css` に勝つためで、読み込みをやめると要らなくなる。移すのは、読み込みをやめるタスクで行う
+- `--color-code-*` は `:root` から `@theme` に移す。`:root` に置いていたのは、kinari-md の `tokens.css` に勝つためで、読み込みをやめると要らなくなる。移すのは、読み込みをやめるタスク2で行う
 
 ### 作り方で決めておくこと
 
@@ -189,6 +189,7 @@ decisions スキルの「AIが決めてよいもの」で、AIが選んだもの
 - 画面の見本の文は、実際の解説と同じ書き方・長さで新しく作った。理由：取り込んだ問題は公開しないので、公開するスクリーンショットに写さないため。画面のテストの見本も、同じ理由で手元の問題を使わない
 - 本文の入れ物のクラスの名前を `kinari-body` から `question-body` に変える。理由：見た目がこのアプリのものになり、kinari-md の名前だと、見た目もパッケージのものに見えるため。比べた案：名前を残す（変える行は少ないが、紛らわしい）
 - コールアウトと取り込む前の確認の中では、文の中のコードをいつも text の色にする。理由：引用や題の色のままだと、テーマによって明るさの差が 4.5:1 に足りないため。比べた案：トークンの muted と warning を濃くする（本文の外の見た目まで変わる）
+- `--leading-*: initial` は、タスク1ではなくタスク2で足す。理由：kinari-md の `body.css` が既定の行間を読んでいる間に消すと、「画面はまだ変えない」に反するため。比べた案：既定の値を一時的に書き足す（すぐ消す行が増える）
 
 ## 確かめ方
 
@@ -209,7 +210,7 @@ decisions スキルの「AIが決めてよいもの」で、AIが選んだもの
 
 ## タスク
 
-- [ ] 1. トークン：`tokens.css` に「トークン」の値（`--color-code-*` の移動を除く）が入り、`tokens.test.ts` が、10個のテーマのライトとダークで、コールアウトの7色の題・中の文（text・muted・accent）と、文の中のコード（置かれる地すべて。色は「作り方で決めておくこと」のとおり）を確かめて通ったら完了。画面はまだ変えない
+- [ ] 1. トークン：`tokens.css` に「トークン」の値（`--color-code-*` の移動と `--leading-*: initial` を除く）が入り、`tokens.test.ts` が、10個のテーマのライトとダークで、コールアウトの7色の題・中の文（text・muted・accent）と、文の中のコード（置かれる地すべて。色は「作り方で決めておくこと」のとおり）を確かめて通ったら完了。画面はまだ変えない
 - [ ] 2. 本文の見た目：`question-body.css` に「見た目の決まり」がすべて入り、kinari-md の CSS を読み込まなくなり、今ある画面の画像が合意した見た目になったら完了
   - 合わせるスクリーンショット：`solve-question.png`・`solve-question-mobile.png`・`solve-answered-multiple.png`・`solve-code-choices.png`・`solve-code-choices-mobile.png`・`solve-code-choices-dark.png`・`solve-answered-code-choices.png`・`import-preview.png`・`import-preview-mobile.png`（解説は `solve-explanation-long*.png` と `solve-explanation-all*.png` の値も見る）
   - 撮り直してよい画像：問題文・選択肢・解説が写っている `solve-*`（`solve-loading` を除く）と `import-preview*`。ほかの画像が変わったら止まる

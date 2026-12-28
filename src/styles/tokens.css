@@ -35,8 +35,11 @@
   --color-danger-soft: #f3dcd8;
   --color-warning: #85560b;
   --color-warning-soft: #f7e9cd;
-  /* kinari-md のコールアウト（note・info）の中だけで使う。値は md-leaf と同じ */
-  --color-info: #3d6ea8;
+  /* 解説のコールアウトの中だけで使う。info は note・info の色。tip・warning・danger は、上の success・warning・danger を使う */
+  --color-info: #345f93;
+  --color-callout-abstract: #1d6670;
+  --color-callout-important: #7a4498;
+  --color-callout-caution: #974509;
   --color-overlay: rgb(14 12 32 / 0.5);
 
   /* 絵の上の文字・炎・数の色。絵はライトでもダークでも暗いので、明るさで変えない */
@@ -88,12 +91,24 @@
   --text-score-label: max(3.1cqw, 10px);
   --text-score-label--line-height: 1.2;
 
+  /* 問題文・選択肢・解説の行間。compact は選択肢と取り込む前の確認 */
+  --leading-explanation: 1.9;
+  --leading-question: 1.7;
+  --leading-compact: 1.65;
+  --leading-code: 1.6;
+  --leading-table: 1.6;
+  --leading-heading: 1.4;
+  --leading-callout-title: 1.5;
+  --leading-caption: 1.5;
+  --leading-footnote: 1.7;
+
   --container-*: initial;
   --container-sm: 24rem;
   --container-md: 28rem;
   --container-page: 60rem;
 
-  /* sm は小さい部品、md はカードと帯。紙の角は、絵に重なる長さ（--scene-overlap）と同じにする */
+  /* xs は文の中のコードとチェックの四角、sm は小さい部品、md はカードと帯。紙の角は、絵に重なる長さ（--scene-overlap）と同じにする */
+  --radius-xs: 4px;
   --radius-sm: 8px;
   --radius-md: 16px;
 
@@ -118,6 +133,10 @@
   --color-code-keyword: oklch(0.83 0.1 var(--hue-accent));
   --color-code-string: #f6e3a1;
   --color-code-comment: oklch(0.72 0.03 var(--hue-base));
+
+  /* 解説の表の列の幅（文字数の段階）。m は中くらい、l は長い列 */
+  --table-col-m: 7em;
+  --table-col-l: 13em;
 
   /* 絵の高さ（スマホの幅）。min は、ホームと解く画面で、送ると低くなったときの高さ */
   --scene-height-home: 281px;
@@ -239,5 +258,8 @@
   --color-warning: #edbd6a;
   --color-warning-soft: #463720;
   --color-info: #86aee0;
+  --color-callout-abstract: #74c3cc;
+  --color-callout-important: #c49ae0;
+  --color-callout-caution: #f0a060;
   --color-code-bg: oklch(0.155 0.03 var(--hue-base));
 }
