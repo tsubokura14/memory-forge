@@ -1,55 +1,540 @@
 /*
-  問題文・選択肢・解説の入れ物（src/components/rich-text.tsx の data-body）ごとに、kinari-md の本文の見た目を上書きする。
-  見た目の作りは kinari-md/body.css に任せ、ここには入れ物ごとの文字の大きさ・書体と、コードの文字の色だけを書く。
-  pre や code の中まで変えるので、Tailwind のクラスではなく CSS に書く（[&_pre] のような書き方は ESLint で止まるため）
+  問題文・選択肢・解説の見た目。入れ物は src/components/rich-text.tsx の .question-body で、data-body で5つに分ける。
+  中の HTML の形とクラスは kinari-md が決める（docs/design.md の「問題文・選択肢・解説の表示」）。
+  Tailwind の層に入れない普通の CSS にする。変換した HTML にはクラスを書き足せず、中の要素をここから選ぶため。
+  細かさ（詳細度）は :where() で低くそろえ、あとに書いたものが勝つようにしている。並びを変えるときは注意する
 */
 
-/* コードブロックは、ライトでも濃い地（code-bg）なので、紙の上の文字の色（text）では読めない */
-.kinari-body pre {
-  color: var(--color-code-text);
+/* 入れ物 */
+.question-body {
+  /* 段落などの間 */
+  --block-gap: calc(var(--spacing) * 5);
+  /* 文の中のコードの文字の色。ふつうは置かれた文字の色を引き継ぐ */
+  --inline-code-color: currentcolor;
+  --inline-code-size: 0.84em;
+
+  color: var(--color-text);
+  font-family: var(--font-body);
+  overflow-wrap: anywhere;
 }
 
-.kinari-body[data-body="question"] {
-  --reading-size: var(--text-lg);
+.question-body[data-body="question"] {
+  font-size: var(--text-lg);
+  line-height: var(--leading-question);
 }
 
-/* kinari-md の 0.82em のままだと lg の文の中で大きく、スマホの幅で横にはみ出しやすいので、今と同じ sm にする */
-.kinari-body[data-body="question"] pre {
+.question-body[data-body="explanation"] {
+  font-size: var(--text-base);
+  line-height: var(--leading-explanation);
+}
+
+.question-body[data-body="choice"],
+.question-body[data-body="preview"],
+.question-body[data-body="preview-choice"] {
+  --block-gap: calc(var(--spacing) * 3);
+  /* 文が sm なので、コードも文と同じ大きさにする（小さくなりすぎるため） */
+  --inline-code-size: 1em;
+
   font-size: var(--text-sm);
+  line-height: var(--leading-compact);
 }
 
-.kinari-body[data-body="explanation"] {
-  --reading-size: var(--text-base);
-}
-
-/* 選択肢の文は画面の部品の書体（sans）にする。kinari-md は本文に --font-body を使うので、入れ物の中だけ当て直す */
-.kinari-body[data-body="choice"] {
-  --reading-size: var(--text-sm);
-  --font-body: var(--font-ui);
-}
-
-/* 文が sm なので、コードも 0.82em にせず文と同じ大きさにする（小さくなりすぎるため） */
-.kinari-body[data-body="choice"] pre,
-.kinari-body[data-body="choice"] :not(pre) > code {
-  font-size: 1em;
+.question-body[data-body="choice"],
+.question-body[data-body="preview-choice"] {
+  font-family: var(--font-ui);
 }
 
 /*
-  取り込む前の確認の前と後（src/components/change-row.tsx）。前と後の箱は sm の文字なので、本文もコードも sm にする。
-  選択肢の項目は Solve の選択肢と同じ書体（sans）にする
+  コールアウトと取り込む前の確認（赤と緑の地）の中では、文の中のコードをいつも text の色にする。
+  引用や題の色のままだと、コードの地を重ねたときに、テーマによって明るさの差が 4.5:1 に足りないため。
+  リンクの中のコードは足りるので、リンクの色のままにする
 */
-.kinari-body[data-body="preview"],
-.kinari-body[data-body="preview-choice"] {
-  --reading-size: var(--text-sm);
+.question-body[data-body="preview"],
+.question-body[data-body="preview-choice"],
+.question-body .callout {
+  --inline-code-color: var(--color-text);
 }
 
-.kinari-body[data-body="preview-choice"] {
-  --font-body: var(--font-ui);
+.question-body :where(a) {
+  --inline-code-color: currentcolor;
 }
 
-.kinari-body[data-body="preview"] pre,
-.kinari-body[data-body="preview"] :not(pre) > code,
-.kinari-body[data-body="preview-choice"] pre,
-.kinari-body[data-body="preview-choice"] :not(pre) > code {
-  font-size: 1em;
+/* 見出し。解説の # も、## と同じ見た目にする */
+.question-body :where(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-heading);
+}
+
+.question-body :where(h1, h2) {
+  font-size: var(--text-lg);
+}
+
+.question-body :where(h3) {
+  font-size: var(--text-base);
+}
+
+/* 間。余白は上にだけ付ける */
+.question-body > * + *,
+.question-body > :where(.katex-display) {
+  margin-top: var(--block-gap);
+  margin-bottom: 0;
+}
+
+.question-body > :where(h1, h2) {
+  margin-top: calc(var(--spacing) * 10);
+}
+
+.question-body > :where(h3) {
+  margin-top: calc(var(--spacing) * 8);
+}
+
+.question-body > :where(h4, h5, h6) {
+  margin-top: calc(var(--spacing) * 6);
+}
+
+.question-body :where(blockquote, .callout-content) > :where(*),
+.question-body
+  :where(li)
+  > :where(
+    p,
+    pre,
+    blockquote,
+    figure,
+    div,
+    details,
+    .katex-display,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6
+  ),
+.question-body :where(h1, h2, h3, h4, h5, h6) + :where(*) {
+  margin-top: calc(var(--spacing) * 3);
+  margin-bottom: 0;
+}
+
+.question-body :where(hr) {
+  margin-block: calc(var(--spacing) * 8);
+  border-top: thin solid var(--color-border);
+}
+
+/* 項目の最初の文は p になることがある。コードなどは、前に文があるかを CSS で見分けられないので、最初でも間を付ける */
+.question-body > :first-child,
+.question-body :where(blockquote, .callout-content) > :first-child,
+.question-body :where(li) > p:first-child {
+  margin-top: 0;
+}
+
+/* リスト */
+.question-body :where(ul, ol) {
+  padding-left: calc(var(--spacing) * 6);
+}
+
+.question-body :where(ul) {
+  list-style: disc;
+}
+
+.question-body :where(li ul) {
+  list-style: circle;
+}
+
+.question-body :where(ol) {
+  list-style: decimal;
+}
+
+.question-body li::marker {
+  color: var(--color-muted);
+  font-family: var(--font-ui);
+}
+
+.question-body :where(li + li, li > ul, li > ol) {
+  margin-top: calc(var(--spacing) * 1.5);
+}
+
+/* チェックの付くリスト。四角は点の代わりに、文の左に置く */
+.question-body :where(.contains-task-list) {
+  padding-left: calc(var(--spacing) * 8);
+}
+
+.question-body :where(.task-list-item) {
+  position: relative;
+  list-style: none;
+}
+
+.question-body :where(.task-list-item) input {
+  position: absolute;
+  left: calc(var(--spacing) * -8);
+  width: 1rem;
+  height: 1rem;
+  /* 1行目の真ん中 */
+  margin-top: calc((1lh - 1rem) / 2);
+  appearance: none;
+  border: thin solid var(--color-border-strong);
+  border-radius: var(--radius-xs);
+}
+
+.question-body :where(.task-list-item) input:checked {
+  border-color: var(--color-mark);
+  background: var(--color-mark);
+}
+
+.question-body :where(.task-list-item) input:checked::before {
+  position: absolute;
+  inset: 0;
+  background: var(--color-bg);
+  content: "";
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+/* 強調・斜体・打ち消し線・リンク */
+.question-body :where(strong) {
+  font-weight: var(--font-weight-bold);
+}
+
+.question-body :where(em) {
+  font-style: italic;
+}
+
+.question-body :where(del) {
+  color: var(--color-muted);
+  text-decoration: line-through;
+}
+
+.question-body :where(a) {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: calc(var(--spacing) * 1);
+}
+
+/* コードブロック。ライトでも濃い地なので、紙の上の文字の色（text）では読めない */
+.question-body pre {
+  overflow-x: auto;
+  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 4.5);
+  border-radius: var(--radius-md);
+  background: var(--color-code-bg);
+  color: var(--color-code-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-code);
+  overflow-wrap: normal;
+  scrollbar-color: var(--color-code-line) transparent;
+  scrollbar-width: thin;
+  white-space: pre;
+}
+
+/* 面の中の面は、角を小さくする。外と中の角の丸みが同じだと、隅のすき間が不ぞろいに見えるため */
+.question-body[data-body="choice"] pre,
+.question-body[data-body="preview-choice"] pre,
+.question-body[data-body="preview"] :is(pre, .table-scroll, .callout),
+.question-body .callout :is(pre, .table-scroll, .callout),
+.question-body li pre {
+  border-radius: var(--radius-sm);
+}
+
+.question-body :where(code) {
+  font-family: var(--font-mono);
+}
+
+/*
+  行番号。番号は CSS のカウンターの ::before で出す。生成した文字は、選んで写すときに入らないため。
+  幅は行数の桁（kinari-md が付ける --line-digits）で決め、何桁でもコードの始まりをそろえる
+*/
+.question-body pre.line-numbers {
+  counter-reset: code-line;
+}
+
+.question-body .code-line::before {
+  display: inline-block;
+  min-width: calc(var(--line-digits) * 1ch);
+  margin-right: calc(var(--spacing) * 4);
+  color: var(--color-code-line);
+  content: counter(code-line);
+  counter-increment: code-line;
+  text-align: right;
+}
+
+/* 色分けは3色だけ。highlight.js の分類を、意味の近い色にまとめる */
+.question-body
+  :where(
+    .hljs-keyword,
+    .hljs-built_in,
+    .hljs-literal,
+    .hljs-type,
+    .hljs-selector-tag
+  ) {
+  color: var(--color-code-keyword);
+}
+
+.question-body :where(.hljs-string, .hljs-regexp, .hljs-symbol) {
+  color: var(--color-code-string);
+}
+
+.question-body :where(.hljs-comment, .hljs-quote) {
+  color: var(--color-code-comment);
+}
+
+/*
+  文の中のコード。地は、置かれた地に文字の色を重ねる（紙・選択肢の面・緑と赤の地の、どこでも見分けられるように）。
+  上下の余白と vertical-align は、画像を撮る環境の等幅の書体で、括弧の上と下のすき間がそろう値
+*/
+.question-body :not(pre) > code {
+  padding: 0.13em 0.3em 0.17em;
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--color-text) 9%, transparent);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: var(--inline-code-color);
+  font-size: var(--inline-code-size);
+  vertical-align: 0.12em;
+}
+
+/* 表。面の中で横に送る */
+.question-body .table-scroll {
+  overflow-x: auto;
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 4.5);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.question-body .callout .table-scroll {
+  background: var(--color-bg);
+}
+
+.question-body table {
+  width: 100%;
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  line-height: var(--leading-table);
+  overflow-wrap: normal;
+  line-break: strict;
+}
+
+.question-body :where(th, td) {
+  padding-block: calc(var(--spacing) * 2.5);
+  padding-right: calc(var(--spacing) * 5);
+  vertical-align: top;
+}
+
+.question-body :where(th, td):last-child {
+  padding-right: 0;
+}
+
+.question-body :where(tbody) :where(th, td) {
+  border-top: thin solid var(--color-border);
+}
+
+.question-body :where(th) {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-bold);
+}
+
+/* 列の揃え（align）を書いていない見出しは、ブラウザの既定（中央）ではなく左に寄せる */
+.question-body th:not([align]) {
+  text-align: left;
+}
+
+/*
+  列の幅（段階のクラスは kinari-md が付ける）。width は余った幅の分け方を決め、min-width より狭くなる分は面の中で横に送る。
+  短い列の 1% は、余った幅を取らせないため（中身より狭くはならない）
+*/
+.question-body .col-s {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.question-body .col-m {
+  width: var(--table-col-m);
+  min-width: var(--table-col-m);
+}
+
+.question-body .col-l {
+  width: var(--table-col-l);
+  min-width: var(--table-col-l);
+}
+
+/* 表の中のコードは、等幅にするだけで地を付けない。長い英数字（コード・URL）は、列の幅の中で折り返す */
+.question-body :is(th, td) code {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  vertical-align: baseline;
+}
+
+.question-body :is(.col-m, .col-l) :is(code, a) {
+  overflow-wrap: anywhere;
+}
+
+/* 引用 */
+.question-body :where(blockquote) {
+  padding-left: calc(var(--spacing) * 4);
+  border-left: 3px solid var(--color-border-strong);
+  color: var(--color-muted);
+}
+
+/* コールアウト。地は、題の色を 10% 混ぜた bg（明るさの差は src/styles/tokens.test.ts が確かめる） */
+.question-body .callout {
+  --callout-color: var(--color-info);
+  padding: calc(var(--spacing) * 3.5) calc(var(--spacing) * 4.5)
+    calc(var(--spacing) * 4);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--callout-color) 10%, var(--color-bg));
+  color: var(--color-text);
+}
+
+.question-body .callout[data-callout="tip"] {
+  --callout-color: var(--color-success);
+}
+
+.question-body .callout[data-callout="warning"] {
+  --callout-color: var(--color-warning);
+}
+
+.question-body .callout[data-callout="danger"] {
+  --callout-color: var(--color-danger);
+}
+
+.question-body .callout[data-callout="abstract"] {
+  --callout-color: var(--color-callout-abstract);
+}
+
+.question-body .callout[data-callout="important"] {
+  --callout-color: var(--color-callout-important);
+}
+
+.question-body .callout[data-callout="caution"] {
+  --callout-color: var(--color-callout-caution);
+}
+
+.question-body .callout-title {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--spacing) * 2);
+  color: var(--callout-color);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-callout-title);
+}
+
+.question-body summary.callout-title {
+  cursor: pointer;
+  list-style: none;
+}
+
+.question-body summary.callout-title::-webkit-details-marker {
+  display: none;
+}
+
+.question-body .callout-title-text {
+  min-width: 0;
+}
+
+.question-body :is(.callout-icon, .callout-chevron) {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  /* 題が2行以上になっても、1行目の真ん中に置く */
+  margin-top: calc((1lh - 1rem) / 2);
+}
+
+.question-body .callout-chevron {
+  margin-left: auto;
+  transition: transform var(--default-transition-duration)
+    var(--default-transition-timing-function);
+}
+
+.question-body .callout[open] > summary .callout-chevron {
+  transform: rotate(90deg);
+}
+
+.question-body .callout-content {
+  margin-top: calc(var(--spacing) * 1.5);
+}
+
+/* 数式。大きさと上下の余白は katex.min.css にも書かれているので、このファイルを後に読み込んで上書きする */
+.question-body .katex {
+  font-size: 1.1em;
+}
+
+.question-body .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* 文の中の長い数式は途中で折り返せないので、画面からはみ出さないように、その段落やリストの中で横に送る。
+   式だけを送ると（inline-block と overflow）、式の高さが文とずれる。li を送ると、点や番号が切れる */
+.question-body
+  :is(p, h1, h2, h3, h4, h5, h6, ul, ol, .callout-title-text):has(.katex) {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.question-body .math-error {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.question-body div.math-error {
+  white-space: pre-wrap;
+}
+
+/* 画像 */
+.question-body :where(img) {
+  display: inline-block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+
+.question-body :where(figure) img {
+  display: block;
+  margin-inline: auto;
+}
+
+.question-body :where(figcaption) {
+  margin-top: calc(var(--spacing) * 2);
+  color: var(--color-muted);
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  line-height: var(--leading-caption);
+  text-align: center;
+}
+
+/* 脚注 */
+.question-body a[data-footnote-ref] {
+  font-family: var(--font-ui);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+}
+
+.question-body > .footnotes {
+  position: relative;
+  margin-top: calc(var(--spacing) * 10);
+  padding-top: calc(var(--spacing) * 4);
+  border-top: thin solid var(--color-border);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-footnote);
+}
+
+/* 「Footnotes」の見出しは読み上げだけに出す。Tailwind の sr-only が付いて出るが、層に入れていない上の見出しの決まりが勝つので、ここでも隠す */
+.question-body .footnotes > h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.question-body .footnotes > ol {
+  margin-top: 0;
 }

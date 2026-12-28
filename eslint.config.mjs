@@ -16,10 +16,10 @@ const eslintConfig = defineConfig([
     },
     // トークンにない値を止める（理由と前提は docs/design.md の「トークンにない値は、ESLint で止める」）
     rules: {
-      // kinari-body は Tailwind のクラスではなく、kinari-md/body.css の本文の入れ物のクラス
+      // question-body は Tailwind のクラスではなく、src/styles/question-body.css の本文の入れ物のクラス
       "better-tailwindcss/no-unknown-classes": [
         "error",
-        { ignore: ["^kinari-body$"] },
+        { ignore: ["^question-body$"] },
       ],
       "better-tailwindcss/no-restricted-classes": [
         "error",

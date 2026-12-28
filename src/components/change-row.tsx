@@ -66,7 +66,7 @@ export function ChangeRow({
   );
 }
 
-// 問題文・選択肢・解説は、サーバーで変換した HTML（src/server/import/import.ts）を Solve と同じ kinari-md の見た目で出す。
+// 問題文・選択肢・解説は、サーバーで変換した HTML（src/server/import/import.ts）を Solve と同じ本文の見た目で出す。
 // 選択肢は Solve の選択肢と同じ書体にする。topic・type・correct は HTML がないので文字のまま出す
 function Side({
   label,

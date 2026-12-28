@@ -7,6 +7,7 @@
   --color-*: initial;
   --font-*: initial;
   --text-*: initial;
+  --leading-*: initial;
   --radius-*: initial;
   --shadow-*: initial;
 
@@ -40,6 +41,13 @@
   --color-callout-abstract: #1d6670;
   --color-callout-important: #7a4498;
   --color-callout-caution: #974509;
+  /* コードブロックの地・文字・行番号・色分け。ライトでも濃い地に明るい文字にする */
+  --color-code-bg: oklch(0.27 0.05 var(--hue-base));
+  --color-code-text: #f1ecff;
+  --color-code-line: oklch(0.65 0.04 var(--hue-base));
+  --color-code-keyword: oklch(0.83 0.1 var(--hue-accent));
+  --color-code-string: #f6e3a1;
+  --color-code-comment: oklch(0.72 0.03 var(--hue-base));
   --color-overlay: rgb(14 12 32 / 0.5);
 
   /* 絵の上の文字・炎・数の色。絵はライトでもダークでも暗いので、明るさで変えない */
@@ -122,17 +130,6 @@
   --hue-base: 305;
   --hue-accent: 38;
   --hue-ink: 295;
-
-  /* kinari-md の本文の文字の大きさ。問題文・選択肢などの入れ物ごとに上書きする（src/styles/question-body.css） */
-  --reading-size: var(--text-base);
-
-  /* コードブロックの色。kinari-md の値を上書きする（docs/design.md の「問題文・選択肢・解説の表示」） */
-  --color-code-bg: oklch(0.27 0.05 var(--hue-base));
-  --color-code-text: #f1ecff;
-  --color-code-line: oklch(0.65 0.04 var(--hue-base));
-  --color-code-keyword: oklch(0.83 0.1 var(--hue-accent));
-  --color-code-string: #f6e3a1;
-  --color-code-comment: oklch(0.72 0.03 var(--hue-base));
 
   /* 解説の表の列の幅（文字数の段階）。m は中くらい、l は長い列 */
   --table-col-m: 7em;

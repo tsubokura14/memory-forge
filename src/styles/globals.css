@@ -1,8 +1,7 @@
 @import "tailwindcss";
-/* コードの色を tokens.css で上書きするので、kinari-md のトークンは先に読み込む */
-@import "kinari-md/tokens.css";
 @import "./tokens.css";
-@import "kinari-md/body.css";
+/* 数式の大きさと余白を question-body.css で上書きするので、katex の CSS は先に読み込む */
+@import "katex/dist/katex.min.css";
 @import "./question-body.css";
 @import "./scene.css";
 
