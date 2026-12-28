@@ -38,6 +38,7 @@ const stored = [
   testQuestion("b4m7q1", { topic: "Generators" }),
   testQuestion("k3f9a2", {
     text: decoratorText("print(add(1, 2))"),
+    choices: ["call add", "add", "None", "`call add`"],
     flagged: true,
   }),
 ];
@@ -47,7 +48,7 @@ const stored = [
 const next = [
   testQuestion("k3f9a2", {
     text: decoratorText("print(add.__name__)"),
-    choices: ["call add", "add", "None", "None"],
+    choices: ["call add", "add", "None", "`None`"],
   }),
   testQuestion("a1x9k2"),
   testQuestion("b4m7q1", {
