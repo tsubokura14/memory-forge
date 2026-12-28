@@ -1,7 +1,12 @@
 import { readFileSync } from "node:fs";
 import type { Locator, Page } from "@playwright/test";
 import { expect, expectFullPage, test } from "./fixtures";
-import type { TestQuestion } from "./questions";
+import {
+  questionFile,
+  resetQuestions,
+  type TestQuestion,
+  testQuestion,
+} from "./questions";
 import {
   answer,
   button,
@@ -118,35 +123,55 @@ async function expectScrollsInside(boxes: Locator, count: number) {
   }
 }
 
-test("幅 320px でも画面全体は横にはみ出さず、長いコード・表・数式は、その枠の中で横に送れる", async ({
-  page,
-}) => {
-  const values = Array.from({ length: 12 }, (_, i) => `value_${i}`).join(", ");
-  const longCode = [`${fence}python`, `result = [${values}]`, fence].join("\n");
+// 幅 320px では枠に収まらない、長いコードと、長いコード・広い表・長い数式のある解説。name を変えると、違う中身になる
+function wideContent(name: string) {
+  const values = Array.from({ length: 12 }, (_, i) => `${name}_${i}`);
+  const code = [
+    `${fence}python`,
+    `result = [${values.join(", ")}]`,
+    fence,
+  ].join("\n");
   // 分数の中では折り返せない
   const terms = Array.from({ length: 16 }, (_, i) => `x_{${i}}`).join(" + ");
-  const longMath = `\\frac{${terms}}{n}`;
+  const math = `\\frac{${terms}}{n}`;
   const explanation = [
-    longCode,
+    code,
     "",
     "| 名前 | 説明 | もう1つの説明 | 計算量 |",
     "| --- | --- | --- | --- |",
     "| `append` | 末尾に1つ足す。リストそのものを変えて、`None` を返す | 決めた場所に入れる。後ろの要素を1つずつずらす | 平均 $O(1)$ |",
     "",
     "$$",
-    longMath,
+    math,
     "$$",
     "",
-    `文の中の長い数式 $${longMath}$ が続く。`,
+    `文の中の長い数式 $${math}$ が続く。`,
     "",
-    `- 項目の中の長い数式 $${longMath}$ が続く。`,
+    `- 項目の中の長い数式 $${math}$ が続く。`,
   ].join("\n");
+  return { code, explanation };
+}
+
+// wideContent の解説が入った count 個の入れ物で、長いコード・表・数式が、それぞれの枠の中で横に送れることを確かめる
+async function expectExplanationScrollsInside(body: Locator, count: number) {
+  await expectScrollsInside(body.locator("pre"), count);
+  await expectScrollsInside(body.locator(".table-scroll"), count);
+  await expectScrollsInside(body.locator(".katex-display"), count);
+  // 文の中の数式は、段落やリストごと送る
+  await expectScrollsInside(body.locator("> p"), count);
+  await expectScrollsInside(body.locator("> ul"), count);
+}
+
+test("幅 320px でも画面全体は横にはみ出さず、長いコード・表・数式は、その枠の中で横に送れる", async ({
+  page,
+}) => {
+  const { code, explanation } = wideContent("value");
   await page.setViewportSize({ width: 320, height: 700 });
   await toFourthUnselected(
     page,
     withFourth({
-      text: `次のコードの結果はどれか。\n${longCode}`,
-      choices: [longCode, `前の文\n${longCode}`, "`None`", "エラー"],
+      text: `次のコードの結果はどれか。\n${code}`,
+      choices: [code, `前の文\n${code}`, "`None`", "エラー"],
       explanation,
     }),
   );
@@ -158,11 +183,44 @@ test("幅 320px でも画面全体は横にはみ出さず、長いコード・�
   await button(page, "解説を見る").click();
   await expect(page.getByText("解説", { exact: true })).toBeVisible();
   await expectNoPageOverflow(page);
-  const body = page.locator('[data-body="explanation"]');
-  await expectScrollsInside(body.locator("pre"), 1);
-  await expectScrollsInside(body.locator(".table-scroll"), 1);
-  await expectScrollsInside(body.locator(".katex-display"), 1);
-  // 文の中の数式は、段落やリストごと送る
-  await expectScrollsInside(body.locator("> p"), 1);
-  await expectScrollsInside(body.locator("> ul"), 1);
+  await expectExplanationScrollsInside(
+    page.locator('[data-body="explanation"]'),
+    1,
+  );
+});
+
+test("取り込む前の確認も、幅 320px で画面全体は横にはみ出さず、前と後の長いコード・表・数式は、その枠の中で横に送れる", async ({
+  page,
+}) => {
+  const question = (name: string) => {
+    const { code, explanation } = wideContent(name);
+    return testQuestion("k3f9a2", {
+      text: code,
+      choices: [code, "add", "None", "エラー"],
+      explanation,
+    });
+  };
+  await resetQuestions([{ name: "Python", questions: [question("before")] }]);
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/manage/import");
+  await page.getByTestId("file-input").setInputFiles({
+    name: "python-decorators.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(questionFile("Python", [question("after")])),
+  });
+  await expect(button(page, "すべて取り込む")).toBeVisible();
+  await expectNoPageOverflow(page);
+
+  // どれも、前と後の2つ。表があるのは解説だけ
+  const table = page.locator(".table-scroll");
+  const preview = page.locator('[data-body="preview"]');
+  await expectScrollsInside(
+    preview.filter({ hasNot: table }).locator("pre"),
+    2,
+  );
+  await expectScrollsInside(
+    page.locator('[data-body="preview-choice"] pre'),
+    2,
+  );
+  await expectExplanationScrollsInside(preview.filter({ has: table }), 2);
 });
