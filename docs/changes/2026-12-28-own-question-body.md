@@ -142,11 +142,41 @@ Markdown の変換は kinari-md のまま使い、見た目だけをこのアプ
 
 ## 設計
 
-<!--
-変えるファイル、データの変更、やり方を選んだ理由。
-理由と前提には、仕上げたあとに残す場所も書く（そのコードだけに関わるならコメント、複数の場所に関わるなら docs/design.md）。
-docs/design.md と食い違う設計になるなら、そのことも書く
--->
+データの変更はない。変換（`src/server/questions/render.ts`）と、HTML を入れる場所（`RichText` の呼び出し側）も変えない。
+
+| ファイル | 変えること |
+| --- | --- |
+| `package.json`・`package-lock.json` | `dependencies` に `katex` を `0.19.1`（範囲の記号なし）で足す |
+| `src/styles/tokens.css` | 「見た目の決まり」のトークンを足す（下の「トークン」） |
+| `src/styles/globals.css` | `kinari-md/tokens.css`・`kinari-md/body.css` の読み込みをやめ、`katex/dist/katex.min.css` を `question-body.css` の前に読み込む |
+| `src/styles/question-body.css` | 本文の見た目をすべてここに書く（上書きではなく、全体）。Tailwind の層に入れない普通の CSS で、値はトークンと `--spacing` の段階だけを使う |
+| `src/components/rich-text.tsx` | 入れ物のクラスを `kinari-body` から `question-body` に変える。`data-body` の5つの値は今のまま |
+| `eslint.config.mjs` | 知らないクラスを止める規則の例外を `question-body` に変える |
+| `src/styles/tokens.test.ts` | コールアウトと文の中のコードの、明るさの差を足す |
+| `src/server/questions/render.test.ts` | `katex` の版が、kinari-md の使う版と同じことを確かめる |
+| `e2e/` | `kinari-body` を読むところを直す。解説の見本と、はみ出し・写し・開閉のテストを足す |
+
+### トークン
+
+- `@theme` に足す：`--radius-xs`、`--color-callout-abstract`・`-important`・`-caution`（ダークの値は `[data-theme="dark"]`）、行間（`--leading-explanation` 1.9、`--leading-question` 1.7、`--leading-compact` 1.65（選択肢と取り込む前の確認）、`--leading-code` 1.6、`--leading-table` 1.6、`--leading-heading` 1.4、`--leading-callout-title` 1.5、`--leading-caption` 1.5、`--leading-footnote` 1.7）
+- `--leading-*: initial` で、Tailwind の既定の行間を消す（使っているのは、消えない `leading-none` だけ）。理由：設定漏れのまま既定値が使われないように、ほかの既定値と同じ扱いにする。残す場所：`tokens.css` の既存の `initial` の並び（`docs/design.md` の「トークンにない値は、ESLint で止める」に含まれる）
+- `--color-info` のライトの値を変える
+- 表の列の幅 `--table-col-m`・`--table-col-l` は、Tailwind の値ではないので `:root` に置く
+- `--color-code-*` は `:root` から `@theme` に移す。`:root` に置いていたのは、kinari-md の `tokens.css` に勝つためで、読み込みをやめると要らなくなる。移すのは、読み込みをやめるタスクで行う
+
+### 作り方で決めておくこと
+
+- HTML の形とクラスは kinari-md（`node_modules/kinari-md/src/markdown/`）が決める。使うクラスと属性：`pre.line-numbers`（`--line-digits`）・`.code-line`・`.hljs-*`・`.table-scroll`・`.col-s/m/l`・`.callout[data-callout]`・`.callout-title`・`.callout-icon`・`.callout-chevron`・`.callout-content`・`.math-error`・`.katex`・`.katex-display`・`figure`・`figcaption`、GFM の `.contains-task-list`・`.task-list-item`・`.footnotes`。前提（kinari-md の版を上げたら、この形が変わっていないか見る）は `docs/design.md` に残す
+- 文の中のコードの色は、置かれた文字の色を引き継ぐ。ただし、コールアウトの中（題も）と取り込む前の確認の中では、リンクの中のものを除いて text にする。理由：引用や題の色のままだと、コードの地を重ねたときに 4.5:1 に足りない（いちばん低い組で 3.8）。残す場所：`question-body.css` のコメント
+- 表のセルの中のコードは、地を付けず等幅にするだけにする（スクリーンショットのとおり）
+- 「Footnotes」の見出しは、Tailwind の `sr-only` のクラスが付いて出るが、本文の CSS は層に入れていないので、見出しの決まりが `sr-only` に勝つ。脚注の見出しには、隠す決まりを `question-body.css` にも書く。残す場所：同じところのコメント
+- チェックの四角は、`input` の `appearance` を消して描き、check は bg の色で塗った印を重ねる
+- 数式の大きさと上下の余白は `katex.min.css` にも書かれているので、本文の CSS を後に読み込んで上書きする
+- 折り返せない長い数式が文の中（段落・リストの項目）にあっても、画面全体は横にはみ出さない
+
+### `docs/` に反映すること（仕上げで行う）
+
+`docs/design.md`（「問題文・選択肢・解説の表示」、フォルダの説明）、`docs/ui.md`（先頭のシリーズと揃えるもの、「色の使い分け」、「余白・面・角」の角、「文字」、「本文とコード」）、`docs/libraries/kinari-md.md`、`docs/libraries/katex.md`（新しく）、`docs/overview.md` と `CLAUDE.project.md` の「技術」、`docs/specs/solve.md`、`docs/specs/import.md`。
 
 ## AIが決めたこと
 
@@ -157,15 +187,32 @@ decisions スキルの「AIが決めてよいもの」で、AIが選んだもの
 
 - 数式の CSS は、katex を `package.json` に直に足して読み込む。版は kinari-md が使うもの（0.19.1）に固定で合わせる。理由：kinari-md の中の katex を当てにすると、置き場所が変わったときに黙って違う版の CSS を読むため。katex は中にいくつかの版が入っている。比べた案：CSS と書体をこのリポジトリに写す（版を上げるときに写し忘れる）
 - 画面の見本の文は、実際の解説と同じ書き方・長さで新しく作った。理由：取り込んだ問題は公開しないので、公開するスクリーンショットに写さないため。画面のテストの見本も、同じ理由で手元の問題を使わない
+- 本文の入れ物のクラスの名前を `kinari-body` から `question-body` に変える。理由：見た目がこのアプリのものになり、kinari-md の名前だと、見た目もパッケージのものに見えるため。比べた案：名前を残す（変える行は少ないが、紛らわしい）
+- コールアウトと取り込む前の確認の中では、文の中のコードをいつも text の色にする。理由：引用や題の色のままだと、テーマによって明るさの差が 4.5:1 に足りないため。比べた案：トークンの muted と warning を濃くする（本文の外の見た目まで変わる）
 
 ## 確かめ方
 
-<!-- 受け入れ条件ごとに「テスト」「触って確かめる」「コードを見て確かめる」のどれか。選び方は testing スキル -->
-
--
+| 受け入れ条件 | 確かめ方 |
+| --- | --- |
+| 本文が、合意した見た目で出る。見直しでも同じ | テスト（画像を比べる）：`solve-*`・`solve-review*`・`import-preview*`。合意したスクリーンショットと見比べる |
+| 行間は、決まった値になる | コードを見て確かめる：`tokens.css` の `--leading-*` と `question-body.css` |
+| 解説のすべての書き方が見分けられ、崩れない | テスト（画像を比べる）：`solve-explanation-all`（PC・スマホ・ダーク）。開閉するコールアウトは、押すと中身が出ることも画面のテスト |
+| 読めない式は、書いたままの文字で出る | テスト（Vitest）：`render.test.ts` |
+| 問題文と選択肢で使える書き方は今と同じ | テスト（今ある `render.test.ts`） |
+| 問題文のコードだけに行番号が付き、写したときに番号が入らない | テスト：付くかは今ある `render.test.ts`、写した文字は画面のテスト |
+| 色を付けられない言語は1色、mermaid は図にしない | テスト（今ある `render.test.ts`）と画像（`solve-no-language`・`solve-explanation-all`） |
+| 長いコード・表・数式は枠の中だけで送れ、幅 320px でも画面全体ははみ出さない | テスト（画面） |
+| 10個のテーマのライトとダークで 4.5:1 以上 | テスト（`tokens.test.ts`） |
+| 文の中のコードは、どこに置かれても見分けられる | 触って確かめる（画像でも見られる：`solve-answered-multiple`・`solve-explanation-all`・`import-preview`） |
+| 本文の外の見た目は変わらない | テスト（画像を比べる）：本文のない画面の画像が、撮り直さずに通る。本文のある画面は、撮り直した画像で本文の外を見比べる |
+| ログイン・読み込み中・エラーは変わらない | テスト（今ある画面のテスト） |
 
 ## タスク
 
-<!-- 機能全体で1つのブランチ・1つの PR。タスクはその中のコミットのまとまりで、implementer が1回で作り終えられる、「〜ができたら完了」と1文で言える大きさ。データと画面は分ける。画面のタスクには合わせるスクリーンショットを書く -->
-
-- [ ]
+- [ ] 1. トークン：`tokens.css` に「トークン」の値（`--color-code-*` の移動を除く）が入り、`tokens.test.ts` が、10個のテーマのライトとダークで、コールアウトの7色の題・中の文（text・muted・accent）と、文の中のコード（置かれる地すべて。色は「作り方で決めておくこと」のとおり）を確かめて通ったら完了。画面はまだ変えない
+- [ ] 2. 本文の見た目：`question-body.css` に「見た目の決まり」がすべて入り、kinari-md の CSS を読み込まなくなり、今ある画面の画像が合意した見た目になったら完了
+  - 合わせるスクリーンショット：`solve-question.png`・`solve-question-mobile.png`・`solve-answered-multiple.png`・`solve-code-choices.png`・`solve-code-choices-mobile.png`・`solve-code-choices-dark.png`・`solve-answered-code-choices.png`・`import-preview.png`・`import-preview-mobile.png`（解説は `solve-explanation-long*.png` と `solve-explanation-all*.png` の値も見る）
+  - 撮り直してよい画像：問題文・選択肢・解説が写っている `solve-*`（`solve-loading` を除く）と `import-preview*`。ほかの画像が変わったら止まる
+- [ ] 3. 解説のすべての書き方：見本の文（`explanation-long.md`・`explanation-all.md`）を画面のテストに入れ、`solve-explanation-long`・`solve-explanation-all`（それぞれ PC・`-mobile`・`-dark`）と `solve-question-mobile` を新しく撮り、合意したスクリーンショットと同じ見た目になり、幅 320px のはみ出し・行番号を写さないこと・コールアウトの開閉のテストが通ったら完了
+  - 合わせるスクリーンショット：`solve-explanation-long*.png`・`solve-explanation-all*.png`・`solve-question-mobile.png`
+  - 見本の画像は、ログインなしで読めるアプリの中の `/icon/192` を使う
