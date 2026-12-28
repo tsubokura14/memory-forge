@@ -4,7 +4,7 @@
 
 ## 簡単な説明
 
-シリーズのアプリ（md-leaf、memory-forge）で共有する、Markdown の変換と本文の見た目のパッケージ。npm には公開しておらず、GitHub のタグを指定して入れる。TypeScript のまま配られるので、`next.config.ts` の `transpilePackages` でアプリの Next.js がビルドする。
+シリーズのアプリ（md-leaf、memory-forge）で共有する、Markdown の変換と本文の見た目のパッケージ。memory-forge は、変換だけを使う。npm には公開しておらず、GitHub のタグを指定して入れる。TypeScript のまま配られるので、`next.config.ts` の `transpilePackages` でアプリの Next.js がビルドする。
 
 中で unified（remark・rehype）・highlight.js・KaTeX などを使う。HTML のタグは文字のまま出し、決まった形のほかのリンクと画像は通さない。
 
@@ -19,5 +19,5 @@
   - 解説：`syntax: "all"`（すべての書き方）
 - `resolve`（リンクと画像の書き換え）と、戻り値の `title`・`headings`・`brokenLinks`・`brokenImages` は使わない
 - `kinari-md/mermaid`（`drawMermaid`）は使わない。```` ```mermaid ```` はコードブロックのまま出る
-- 本文の見た目は、`src/styles/globals.css` で `kinari-md/tokens.css`（コードの色など）と `kinari-md/body.css`（`.kinari-body` の中の見た目）を、memory-forge の `tokens.css` のあとに読み込む。`body.css` は memory-forge のトークン（`--color-surface`・`--font-ui`・`--reading-size` など）を読むため
-  - HTML は `src/components/rich-text.tsx` が `.kinari-body` の入れ物に入れる。入れ物ごとの文字の大きさ・書体・枠の上書きは `src/styles/question-body.css`（`data-body` で分ける）
+- 本文の見た目（`kinari-md/body.css`・`kinari-md/tokens.css`）は使わない。変換した HTML は `src/components/rich-text.tsx` が `.question-body` の入れ物に入れ、見た目は `src/styles/question-body.css` に書く
+- 数式は、変換の中の KaTeX が HTML にする。その CSS は、アプリが直に入れた `katex`（`docs/libraries/katex.md`）から読み込む

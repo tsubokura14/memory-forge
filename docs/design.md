@@ -31,8 +31,8 @@ src/
   styles/
     tokens.css  トークン（色・余白・文字の値はここにだけ書く）
     scene.css   絵と紙の入れ物の位置と大きさ（下の「絵と紙の入れ物」）
-    globals.css Tailwind の読み込みと、トークンの登録。kinari-md のトークンと本文の CSS も読み込む
-    question-body.css  問題文・選択肢・解説の入れ物ごとに、kinari-md の本文の見た目を上書きする（下の「問題文・選択肢・解説の表示」）
+    globals.css Tailwind の読み込みと、トークンの登録。数式の CSS（katex）も読み込む
+    question-body.css  問題文・選択肢・解説の本文の見た目（下の「問題文・選択肢・解説の表示」）
   **/*.test.ts  Vitest のテスト。確かめるファイルの横に置く
 drizzle/        形の変更（マイグレーション）のファイル。drizzle-kit が作る
 e2e/            Playwright のテスト（*.spec.ts）。画像を比べるテストもここ
@@ -52,13 +52,12 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 
 ## 問題文・選択肢・解説の表示
 
-- Markdown の変換と本文の見た目は、シリーズで共通のパッケージ kinari-md（`docs/libraries/kinari-md.md`）に任せる。表示を直すときは、memory-forge に変換や上書きを足さず、kinari-md で直す
-  - memory-forge で上書きするのは、入れ物ごとの文字の大きさ・書体（`src/styles/question-body.css`。入れ物は `src/components/rich-text.tsx` の `data-body` で分ける）と、コードの色だけ
-  - 理由：md-leaf と同じ組み方を、アプリごとに書き分けずに保つため
-  - コードの色：コードブロックは、ライトでも濃い地に明るい文字で出す。地と色分け（`--color-code-*`）は `src/styles/tokens.css` の、`@theme` の外の `:root` と `[data-theme="dark"]` で上書きし、コードの文字の色（`--color-code-text`）は `question-body.css` で当てる
-    - 理由：`@theme` に書いた値は CSS の層（layer）に入り、層に入っていない `kinari-md/tokens.css` の値に負けるため
-    - 前提（崩れたら見直す）：`src/styles/globals.css` で、`kinari-md/tokens.css` を `tokens.css` より前に読み込む。逆にすると、kinari-md の色に戻る
-  - 前提（崩れたら見直す）：kinari-md の本文の CSS が読むトークン（`--color-surface`・`--font-ui`・`--reading-size`・`--color-info` など）を、memory-forge の `tokens.css` が同じ名前で持つ。kinari-md の版を上げて読むトークンが増えたら、`tokens.css` に足す
+- Markdown の変換は、シリーズで共通のパッケージ kinari-md（`docs/libraries/kinari-md.md`）に任せ、見た目はこのアプリの `src/styles/question-body.css` だけで決める。kinari-md の CSS（`body.css`・`tokens.css`）は読み込まない。入れ物は `src/components/rich-text.tsx` の `.question-body` で、`data-body` で分ける
+  - 理由：本文の行間・角・色を、このアプリのほかの面とそろえるため。変換は、アプリごとに書き分けずに共通のものを使う
+  - 前提（崩れたら見直す）：変換した HTML の形とクラス（`pre.line-numbers`・`.code-line`・`.hljs-*`・`.table-scroll`・`.col-s/m/l`・`.callout*`・`.math-error`・`figure` と、GFM の `.task-list-item`・`.footnotes` など）は、kinari-md が決める。`question-body.css` はそれを読むので、kinari-md の版を上げたら、変わっていないか見る（画面のテストの `solve-explanation-all` の画像で気づける）
+  - 数式の見た目は、`katex` の CSS と書体を直に読み込む（`src/styles/globals.css`）。`package.json` の `katex` は、kinari-md が使う版と同じに固定する
+    - 理由：HTML を作る katex と CSS の版が違うと、数式が崩れることがあるため。kinari-md の中の katex を当てにすると、`node_modules` での置き場所が変わったときに、違う版の CSS を読んでも気づけない
+    - 前提（崩れたら見直す）：kinari-md の版を上げて katex の版が変わったら、`package.json` も合わせる。違うと `src/server/questions/render.test.ts` が失敗する
 - 変換はサーバーで行う。問題を画面に渡すサーバーの関数（`src/server/solve/start.ts`・`retry.ts`・`answer.ts`、`src/server/import/import.ts`）が、元の文字に加えて、`src/server/questions/render.ts` で変換した HTML を返す。Result の見直しは、答えたときに受け取った解説の HTML を持つ（`src/server/solve/result.ts`）。画面の部品は HTML を入れるだけにする
   - 理由：kinari-md の中の unified・highlight.js・KaTeX は、ブラウザに送ると大きい（数百 KB）。スマホでも解くので、ブラウザには HTML だけを送る。そのため `render.ts` は画面の部品から読み込まない
   - 前提（崩れたら見直す）：開くたびに変換しても重くない（1回に最大100問）。重くなったら、変換した HTML をデータベースに持つかを決め直す
@@ -119,7 +118,7 @@ questions/      問題づくりの作業場所。Git に入れない（下の「
 | 明るさ | `theme`（`system`・`light`・`dark`。ないとき・知らない値のときは `system`） | `data-theme`（`light`・`dark`） | `src/components/brightness.ts` |
 
 - 付けるのは、`src/app/layout.tsx` の `<head>` に直に書いたスクリプト。画面を描く前に付け、OS の明るさの設定が変わったときと、ほかのタブでテーマや明るさを選び直したときも付け直す。スクリプトは、上のファイルの関数を文字列にして作る
-- 明るさの名前（`theme`・`data-theme`）は変えない。kinari-md が `data-theme` を読み、覚える名前を変えると、選んだ明るさが消えるため
+- 明るさの名前（`theme`・`data-theme`）は変えない。覚える名前を変えると、選んだ明るさが消えるため
 - 絵は、サーバーの HTML に全部のテーマの分を入れ、`src/styles/scene.css` が `data-scene-theme` と同じもの（`data-art-theme`）だけを見せる。動き出したら、`src/components/scene/themed-art.tsx` が、選んだ1つだけに減らす
   - 理由：サーバーは選んだテーマを知らないので、1つだけを入れると、アプリの JavaScript が動くまで違う絵が見えるため。絵を SVG のファイルにして背景に置くと、読み込みが終わるまで絵が空になる
   - 前提（崩れたら見直す）：1つの絵の HTML が小さい（写真のような重い絵を入れない）
