@@ -11,7 +11,7 @@ const css = readFileSync("src/styles/tokens.css", "utf8");
 // 地の色ごとの、その上に置く文字の色
 const TEXT_ON: Record<string, string[]> = {
   bg: ["text", "muted", "accent", "success", "danger", "warning", "info"],
-  surface: ["text", "muted", "success", "danger", "warning"],
+  surface: ["text", "muted", "accent", "success", "danger", "warning"],
   "accent-soft": ["text", "muted", "warning"],
   // muted はダークで足りないので、pick の上の文字には使わない
   pick: ["text"],
@@ -20,8 +20,8 @@ const TEXT_ON: Record<string, string[]> = {
   danger: ["on-accent"],
   success: ["on-accent"],
   text: ["bg"],
-  "success-soft": ["text", "muted", "success"],
-  "danger-soft": ["text", "danger"],
+  "success-soft": ["text", "muted", "accent", "success"],
+  "danger-soft": ["text", "muted", "accent", "danger"],
   "warning-soft": ["text", "muted", "warning"],
   "code-bg": [
     "code-text",
@@ -30,6 +30,29 @@ const TEXT_ON: Record<string, string[]> = {
     "code-string",
     "code-comment",
   ],
+};
+
+// コールアウトの題の色（data-callout ごと。note・info は info）
+const CALLOUTS = [
+  "info",
+  "success",
+  "warning",
+  "danger",
+  "callout-abstract",
+  "callout-important",
+  "callout-caution",
+];
+
+// 文の中のコードが置かれる地ごとの、コードの文字の色。
+// 紙の上では、置かれた文字の色（引用の muted、リンクの accent など）を引き継ぐ。
+// 取り込む前の確認（success-soft・danger-soft）とコールアウトの中では、リンクの中のほかは text
+const INLINE_CODE_ON: Record<string, string[]> = {
+  bg: ["text", "muted", "accent"],
+  surface: ["text"],
+  // 指を乗せた選択肢
+  "accent-soft": ["text"],
+  "success-soft": ["text", "accent"],
+  "danger-soft": ["text", "accent"],
 };
 
 function luminance(hex: string) {
@@ -78,5 +101,47 @@ describe.each(cases)("%s の %s", (sceneTheme, brightness) => {
     const success = color("success");
     const ground = mix(success, color("success-soft"), 0.15);
     expect(contrast(success, ground)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // コールアウトの地は、題の色を 10% 混ぜた bg（src/styles/question-body.css）
+  const calloutGround = (callout: string) =>
+    mix(color(callout), color("bg"), 0.1);
+  // 文の中のコードの地は、置かれた地に text を 9% 重ねる
+  const codeGround = (ground: string) => mix(color("text"), ground, 0.09);
+
+  test.each(CALLOUTS)(
+    "%s のコールアウトの題と中の文は、その地の上で 4.5:1 以上",
+    (callout) => {
+      const ground = calloutGround(callout);
+      for (const text of [callout, "text", "muted", "accent"]) {
+        expect(
+          contrast(color(text), ground),
+          `${text} の文字`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    },
+  );
+
+  test.each(CALLOUTS)(
+    "%s のコールアウトの、文の中のコードは 4.5:1 以上",
+    (callout) => {
+      const ground = codeGround(calloutGround(callout));
+      for (const text of ["text", "accent"]) {
+        expect(
+          contrast(color(text), ground),
+          `${text} の文字`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    },
+  );
+
+  test.each(
+    Object.entries(INLINE_CODE_ON).flatMap(([ground, texts]) =>
+      texts.map((text) => [text, ground]),
+    ),
+  )("%s の文の中のコードは、%s の地の上で 4.5:1 以上", (text, ground) => {
+    expect(
+      contrast(color(text), codeGround(color(ground))),
+    ).toBeGreaterThanOrEqual(4.5);
   });
 });
