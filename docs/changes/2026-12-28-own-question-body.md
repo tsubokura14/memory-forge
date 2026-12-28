@@ -215,7 +215,7 @@ decisions スキルの「AIが決めてよいもの」で、AIが選んだもの
 ## タスク
 
 - [x] 1. トークン：`tokens.css` に「トークン」の値（`--color-code-*` の移動と `--leading-*: initial` を除く）が入り、`tokens.test.ts` が、10個のテーマのライトとダークで、コールアウトの7色の題・中の文（text・muted・accent）と、文の中のコード（置かれる地すべて。色は「作り方で決めておくこと」のとおり）を確かめて通ったら完了。画面はまだ変えない
-- [ ] 2. 本文の見た目：`question-body.css` に「見た目の決まり」がすべて入り、kinari-md の CSS を読み込まなくなり、`tokens.css` で `--color-code-*` が `@theme` に移って `--leading-*: initial` が入り、今ある画面の画像が合意した見た目になったら完了
+- [x] 2. 本文の見た目：`question-body.css` に「見た目の決まり」がすべて入り、kinari-md の CSS を読み込まなくなり、`tokens.css` で `--color-code-*` が `@theme` に移って `--leading-*: initial` が入り、今ある画面の画像が合意した見た目になったら完了
   - 合わせるスクリーンショット：`solve-question.png`・`solve-question-mobile.png`・`solve-answered-multiple.png`・`solve-code-choices.png`・`solve-code-choices-mobile.png`・`solve-code-choices-dark.png`・`solve-answered-code-choices.png`・`import-preview.png`・`import-preview-mobile.png`（解説は `solve-explanation-long*.png` と `solve-explanation-all*.png` の値も見る）
   - 撮り直してよい画像：問題文・選択肢・解説が写っている `solve-*`（`solve-loading` を除く）と `import-preview*`。ほかの画像が変わったら止まる
 - [ ] 3. 解説のすべての書き方：見本の文（`explanation-long.md`・`explanation-all.md`）を画面のテストに入れ、`solve-explanation-long`・`solve-explanation-all`（それぞれ PC・`-mobile`・`-dark`）と `solve-question-mobile` を新しく撮り、合意したスクリーンショットと同じ見た目になり、幅 320px のはみ出し・行番号を写さないこと・コールアウトの開閉のテストが通ったら完了
