@@ -7,7 +7,7 @@ export type DayStreak = {
   days: number;
   // done：今日答えた、keep：今日まだで日数が1以上、none：日数が0
   today: "done" | "keep" | "none";
-  // 今日までの7日分に、答えたか。古い順で、最後が今日
+  // 今日のある週の、日曜から土曜までの7日に答えたか。まだ来ていない日は false
   week: boolean[];
 };
 
@@ -28,6 +28,11 @@ function addDays(date: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+// 日付の曜日。0 が日曜
+function weekday(date: string): number {
+  return new Date(`${date}T00:00:00Z`).getUTCDay();
+}
+
 export function dayStreak(answeredDays: string[], today: string): DayStreak {
   const answered = new Set(answeredDays);
   const doneToday = answered.has(today);
@@ -39,23 +44,21 @@ export function dayStreak(answeredDays: string[], today: string): DayStreak {
     day = addDays(day, -1);
   }
 
+  const sunday = addDays(today, -weekday(today));
+
   return {
     days,
     today: doneToday ? "done" : days > 0 ? "keep" : "none",
-    week: Array.from({ length: 7 }, (_, i) =>
-      answered.has(addDays(today, i - 6)),
-    ),
+    week: Array.from({ length: 7 }, (_, i) => answered.has(addDays(sunday, i))),
   };
 }
 
-// 7日分（DayStreak の week）の読み上げの名前。絵の上の炎は見た目だけなので、解いた日を文字で並べる
+// 今週の7日分（DayStreak の week）の読み上げの名前。絵の上の炎は見た目だけなので、解いた日を文字で並べる
 export function weekLabel(week: boolean[]): string {
-  const days = week.flatMap((answered, i) => {
-    if (!answered) return [];
-    const ago = week.length - 1 - i;
-    return [ago === 0 ? "今日" : ago === 1 ? "昨日" : `${ago}日前`];
-  });
+  const days = week.flatMap((answered, i) =>
+    answered ? [`${"日月火水木金土"[i]}曜日`] : [],
+  );
   return days.length === 0
-    ? "7日間に解いた日はありません"
-    : `7日間のうち解いた日：${days.join("、")}`;
+    ? "今週解いた日はありません"
+    : `今週解いた日：${days.join("、")}`;
 }
