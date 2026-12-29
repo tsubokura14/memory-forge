@@ -55,40 +55,43 @@ describe("dayStreak", () => {
     ).toBe(4);
   });
 
-  test("今日までの7日分を古い順に返す。7日より前は入れず、日数が切れていても答えた日は残す", () => {
+  test("今日のある週の、日曜から土曜までを返す。年をまたいでも、日数が切れていても、答えた日は残す", () => {
+    // 2026-01-02 は金曜。前の週の土曜（2025-12-27）は入れない
     expect(
       dayStreak(
-        ["2026-01-02", "2025-12-29", "2025-12-27", "2025-12-26"],
+        ["2026-01-02", "2025-12-30", "2025-12-28", "2025-12-27"],
         "2026-01-02",
       ).week,
-    ).toEqual([true, false, true, false, false, false, true]);
+    ).toEqual([true, false, true, false, false, true, false]);
   });
 
-  test("今日まだなら、7日分の右端だけが false", () => {
-    expect(
-      dayStreak(
-        [
-          "2026-01-09",
-          "2026-01-10",
-          "2026-01-11",
-          "2026-01-12",
-          "2026-01-13",
-          "2026-01-14",
-        ],
-        "2026-01-15",
-      ).week,
-    ).toEqual([true, true, true, true, true, true, false]);
+  test("土曜は右端が今日で、次の日曜には新しい週になり、左端が今日になる", () => {
+    const answered = ["2026-01-16", "2026-01-17", "2026-01-18"];
+    expect(dayStreak(answered, "2026-01-17").week).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+    ]);
+    expect(dayStreak(answered, "2026-01-18")).toEqual({
+      days: 3,
+      today: "done",
+      week: [true, false, false, false, false, false, false],
+    });
   });
 });
 
 describe("weekLabel", () => {
-  test("解いた日を、古い順に、今日から数えた日で並べる", () => {
+  test("解いた日を、日曜から順に、曜日で並べる", () => {
     expect(weekLabel([true, false, false, false, false, true, true])).toBe(
-      "7日間のうち解いた日：6日前、昨日、今日",
+      "今週解いた日：日曜日、金曜日、土曜日",
     );
   });
 
   test("解いた日がなければ、ないと書く", () => {
-    expect(weekLabel(Array(7).fill(false))).toBe("7日間に解いた日はありません");
+    expect(weekLabel(Array(7).fill(false))).toBe("今週解いた日はありません");
   });
 });

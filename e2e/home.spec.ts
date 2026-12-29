@@ -133,7 +133,7 @@ test.describe("ログインした状態を保存したもので開く", () => {
     await expect(bigStreak(page)).toHaveText("12日連続");
     await expect(
       page.getByRole("img", {
-        name: "7日間のうち解いた日：6日前、5日前、4日前、3日前、2日前、昨日、今日",
+        name: "今週解いた日：日曜日、月曜日、火曜日、水曜日、木曜日",
       }),
     ).toBeVisible();
     const python = subjects.getByRole("link", { name: "Python" });
@@ -185,12 +185,12 @@ test.describe("ログインした状態を保存したもので開く", () => {
   test("home-no-streak：0日のときは文にし、低くなった絵には何も残さない", async ({
     page,
   }) => {
-    // 3日前だけ答え、昨日も今日も答えていない
+    // 3日前（月曜）だけ答え、昨日も今日も答えていない
     await resetWithAnswers(defaultSubjects(), daysAgo(3));
     await page.goto("/");
     await expect(bigStreak(page)).toHaveText("今日解くと連続日数が始まります");
     await expect(
-      page.getByRole("img", { name: "7日間のうち解いた日：3日前" }),
+      page.getByRole("img", { name: "今週解いた日：月曜日" }),
     ).toBeVisible();
     await expectFullPage(page, "home-no-streak.png");
 

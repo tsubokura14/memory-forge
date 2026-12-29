@@ -2,7 +2,7 @@ import { Icon } from "@/components/icons";
 import { SceneVeil } from "@/components/scene/scene-veil";
 import { type DayStreak, weekLabel } from "@/server/streak/day-streak";
 
-// ホームの絵の上の連続日数と、今日までの7日分の炎（右端が今日）
+// ホームの絵の上の連続日数と、今週の7日分の炎（左端が日曜）
 export function DayStreakHero({ streak }: { streak: DayStreak }) {
   return (
     <div className="relative isolate w-fit">
